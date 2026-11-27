@@ -51,7 +51,8 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
   svih pet komponenti Panchavargiya Bale.
-- Snaga svih sedam planeta: natalna Uchcha Bala te Panchavargiya i Harsha Bala
+- Snaga svih sedam planeta: natalni SB/Shadbala sa šest sastavnica, rupama,
+  omjerom potrebne snage i poretkom te Panchavargiya i Harsha Bala
   u godišnjoj i svakoj mjesečnoj karti, s brojčanim vrijednostima i sastavnicama.
 - Tajika aspekti i popis podržanih aktivnih yoga u Varshaphali i svakoj Masa
   Praveši, bez odabira kuće; djelomičan popis yoga jasno navodi nepotvrđene
@@ -89,7 +90,7 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**145 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
+**180 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
 Ispravljena je i pogreška simulatora: Swiss Ephemeris tiho odbacuje putanje
@@ -137,3 +138,7 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 [Numerička provjera osam novih PL9 izvještaja](docs/PL9_UPLOADED_REPORT_AUDIT.md).
 
 [Provjera natalnog Shadbala izvještaja i SB omjera](docs/PL9_SHADBALA_AUDIT.md).
+
+[Nativni SB izračun, prikaz i preostale PL9 razlike](docs/SHADBALA_NATIVE.md).
+
+[Literatura i izvori provjere PL9 formula](docs/PL9_LITERATURE.md).

@@ -4,8 +4,10 @@
 birth case, not the 2026–2027 Varshaphala strength report. Its printed arithmetic
 is internally consistent within the precision of the displayed values. The
 native app's existing seven natal Uchcha values also match at the printed
-hundredth-virupa resolution. This does **not** establish that native full
-Shadbala, Bhava Bala or PL9's SB ratio is implemented.
+hundredth-virupa resolution. This source audit alone does not establish full
+PL9 parity. A subsequent change implements six native Shadbala strengths and
+replaces the standalone Uchcha display; its actual model and remaining
+differences are recorded in [SHADBALA_NATIVE.md](SHADBALA_NATIVE.md).
 
 ## Source and chart identity
 
@@ -117,15 +119,18 @@ ascendant/MC cardinal geometry; and the seven Ayana values using tropical eclipt
 longitudes. For Ayana, actual planetary latitude/equatorial
 declination produced different results; the matching diagnostic uses the sine
 of tropical ecliptic longitude, with no Sun doubling. These diagnostics are
-**not newly implemented native features or additional native test coverage**.
+**not additional native test coverage in this original audit**. The later
+native implementation has its own component and integration tests.
 
 The sheet's Naisargika constants match percentages rounded to one decimal
 before multiplying by 60 (`100, 85.7, 28.6, 42.9, 57.1, 71.4, 14.3` percent),
 not exact multiples of 60/7 at the printed precision. The printed Sun Chesta
 equals its Ayana and Moon Chesta equals its Paksha. Those equalities alone do
-not identify a complete general algorithm. Standard Chesta variants did not
-reproduce the supplied values reliably, and Nata-Unnata also remains
-unresolved. In particular, Ishta cannot simply be asserted to equal
+not identify a complete general algorithm. At this initial audit stage,
+standard Chesta variants did not reproduce the supplied values reliably,
+and Nata-Unnata was unresolved. The subsequent compatibility implementation
+resolves both for this reference, as recorded in `SHADBALA_NATIVE.md`.
+In particular, Ishta cannot simply be asserted to equal
 `sqrt(printed Uchcha × printed Chesta)`: for Sun that gives about 1.50, whereas
 the report prints 11.01. No formula is changed to force this case to match.
 
@@ -151,8 +156,9 @@ contributions subtract. No planet-specific fitted offset is applied.
 All seven round to the source's hundredths; the maximum unrounded residual is
 0.004272 virupa. Earlier diagnostic variants missed special-aspect intervals
 and/or applied the wrong weighting. This resolves this Drig reference check,
-but does not add a Drig calculator to the native application or resolve Chesta,
-the remaining Kaala conventions or the complete Ishta/Kashta formulas.
+and provided the basis for the later native Drig implementation. The follow-up
+compatibility specification also establishes the day and motion rules needed
+for the native six-component total. Ishta/Kashta are outside the current UI.
 
 ## Reproduce the bounded checks
 

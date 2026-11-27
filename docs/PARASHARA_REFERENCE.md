@@ -47,7 +47,7 @@ Both targets share `NativeCalculations` and the core package. They select:
 | Sahams | `tajikaSripati`: corrected Roga operand and Sripati cusp longitudes, retaining whole-sign house lords | Fifteen shared Sahams from the external reports |
 | Annual/monthly lords | Sign-aspect qualification; chart-relative Tajika Panchavargiya; monthly candidates include annual lord | Annual Year Lord and strength matrix match; 10/12 monthly lords match, 4 and 9 unresolved |
 | Muntha | Full natal degree plus completed years; continuous monthly progression | All twelve printed positions compared; small absolute starting-degree residual remains |
-| Planet strength | Natal Uchcha component; annual/monthly Panchavargiya and Harsha | Full annual matrix matches `st.pdf`; complete Shadbala/SB ratio not implemented |
+| Planet strength | Native six-component natal SB; annual/monthly Panchavargiya and Harsha | Annual matrix matches `st.pdf`; the complete supplied natal SB matrix matches within 0.005 virupa; broader comparison limits are in `SHADBALA_NATIVE.md` |
 
 The application now exposes **only the PL9 reference profile**. Its requests
 cannot select another time model; old saved model preferences are ignored.
@@ -153,7 +153,7 @@ case is daytime; its night reversal remains the inherited convention.
 
 ## Validation
 
-All **145 core XCTest tests pass** in Linux Debug and Release. They include
+All **180 core XCTest tests pass** in Linux Debug and Release. They include
 external report checks, historical-forecast values from a separately compiled
 authoritative source, time-mode isolation, Sripati/lord selection, degree-based
 Vimshottari balance and the original unchanged Python-reference checks.

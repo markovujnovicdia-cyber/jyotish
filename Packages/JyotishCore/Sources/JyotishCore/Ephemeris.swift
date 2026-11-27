@@ -43,6 +43,15 @@ public struct Chart: Codable, Sendable {
     }
 }
 
+/// Apparent geocentric tropical coordinates. These are separate from the
+/// sidereal longitudes used to draw charts; latitude is ecliptic latitude.
+public struct TropicalPosition: Codable, Equatable, Sendable {
+    public let longitude: Double
+    public let latitude: Double
+    public let distanceAU: Double
+    public let speed: Double
+}
+
 public enum EphemerisError: Error, LocalizedError {
     case invalidCoordinates, unsupportedDate, missingResources, calculation(String), unavailableHorizon
     case resourcePathTooLong, resourcePreparation(String), conflictingResourceOverride
@@ -148,6 +157,24 @@ public enum Ephemeris {
         }
         return result
     }
+    public static func tropicalPositions(julianDay: Double,
+                                         timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> [String: TropicalPosition] {
+        lock.lock(); defer { lock.unlock() }
+        try configure(julianDay: julianDay, timeConvention: timeConvention)
+        var result: [String: TropicalPosition] = [:]
+        for (name, code) in codes where code != 10 {
+            var output = [Double](repeating: 0, count: 6)
+            var error = [CChar](repeating: 0, count: 256)
+            let status = jy_calc_tropical(julianDay, code, &output, &error)
+            guard status >= 0, status & 2 != 0, output.allSatisfy(\.isFinite), output[2] > 0 else {
+                throw EphemerisError.calculation("Tropski položaj \(name): \(String(cString: error))")
+            }
+            result[name] = TropicalPosition(longitude: Astro.normalize(output[0]), latitude: output[1],
+                                            distanceAU: output[2], speed: output[3])
+        }
+        return result
+    }
+
     public static func ascendant(julianDay: Double, latitude: Double, longitude: Double,
                                   timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Double {
         lock.lock(); defer { lock.unlock() }

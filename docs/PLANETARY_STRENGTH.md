@@ -6,20 +6,26 @@ Ketu are not assigned invented Harsha, Panchavargiya or Shadbala values.
 
 ## Natal D1
 
-The natal card shows **Uchcha Bala**, from 0 to 60 virupas, with exact numeric
-values and proportional bars. It is the shortest angular distance from the
-planet's point of debilitation divided by three. Exaltation, debilitation and
-own-sign flags are shown separately. The source remains natal D1 when another
-divisional chart is selected.
+The natal card now shows **SB / Shadbala**, replacing the standalone Uchcha
+card. Every classical planet has its calculated total in rupas, ratio to its
+required minimum and relative rank. A disclosure shows Sthana, Dig, Kaala,
+Chesta, Naisargika and signed Drig values, plus total and minimum in virupas.
+The source remains natal D1 when another divisional chart is selected.
 
-Uchcha is one component of Shadbala, not a complete Shadbala total or PL9's SB
-ratio. The card says this explicitly. The subsequently supplied `sb.pdf` now
-provides the natal six-component Shadbala breakdown. Its values, source
-arithmetic, ratio/rank conventions and comparison with the existing natal
-Uchcha calculation are recorded in [the Shadbala audit](PL9_SHADBALA_AUDIT.md).
-The new reference is not a completed six-component native implementation;
-the app still displays only its independently calculated Uchcha component.
-Natural-friendship dignity is not labelled as PL9's compound Status column.
+SB ratio 1.00 means 100% of the required strength. Totals and ratios retain
+full precision; printed-page ranking follows the displayed two-decimal ratios
+and documented tie order. Numbers and VoiceOver retain the complete ratio;
+only the decorative bar uses a fixed 0–200% scale.
+
+All six strengths are computed from the chart and instant, not loaded from the
+reference PDF. The complete supplied natal SB matrix now matches at its
+printed hundredths, including Chesta and Nata-Unnata. Finite motion-series
+bounds, unsupported high latitudes and ambiguous exact planetary-war ties
+produce an SB-specific unavailable message while the rest of the natal chart
+remains usable. See [the native SB implementation and residuals](SHADBALA_NATIVE.md)
+for the precise scope; this is not certification of every PL9 calculation.
+The independently transcribed `sb.pdf` remains an external oracle in
+[the original audit](PL9_SHADBALA_AUDIT.md).
 
 ## Varshaphala and Masa Pravesha
 
@@ -58,7 +64,8 @@ gender-house and day/night condition. Rounding happens only for presentation.
 The cards retain the shared high-contrast palette and use visible numbers,
 not color alone. Narrow windows and accessibility Dynamic Type sizes use a
 vertical layout; wide normal-text windows use compact horizontal rows.
-VoiceOver names the planet, metric, value, scale and natal dignity flags.
+VoiceOver names the planet, metric and value; natal rows report SB ratio,
+rupas and rank rather than describing the old Uchcha metric.
 
 Core reference tests compare the complete supplied strength matrix. Native
 bridge tests verify that the app forwards the Tajika profile and computes all

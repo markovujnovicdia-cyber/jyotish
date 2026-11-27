@@ -1,0 +1,513 @@
+{
+  "source": "Unaffiliated Ganaka PL9 printout transcription; numerical data only, no implementation code copied",
+  "repository": "https://github.com/rhuan28/ganaka",
+  "commit": "08589fa0c0b2b75bb4c99303016f1c651f610035",
+  "licenseOfSourceRepository": "AGPL-3.0-or-later",
+  "cases": [
+    {
+      "id": "ref-0004",
+      "input": {
+        "jdUt": 2423726.5357049,
+        "latitude": 32.8668,
+        "longitudeEast": -77.7669
+      },
+      "sourceFixture": "packages/oracle/fixtures-shadbala/ref-0004.json",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "ayanamsha": "Lahiri",
+        "method": "FOR print model, PDF read by read-strengths.py",
+        "extractedOn": "2026-10-16"
+      },
+      "rows": {
+        "Sunce": {
+          "nataUnnata": 20.42,
+          "paksha": 34.71,
+          "tribhaga": 0.0,
+          "varsha": 15.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 60.0,
+          "ayana": 10.89,
+          "yuddha": 0.0,
+          "total": 141.02
+        },
+        "Mjesec": {
+          "nataUnnata": 39.58,
+          "paksha": 25.29,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 12.24,
+          "yuddha": 0.0,
+          "total": 137.11
+        },
+        "Mars": {
+          "nataUnnata": 39.58,
+          "paksha": 34.71,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 24.73,
+          "yuddha": 0.0,
+          "total": 99.02
+        },
+        "Merkur": {
+          "nataUnnata": 60.0,
+          "paksha": 34.71,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 45.69,
+          "yuddha": 0.0,
+          "total": 140.4
+        },
+        "Jupiter": {
+          "nataUnnata": 20.42,
+          "paksha": 25.29,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 5.36,
+          "yuddha": 0.0,
+          "total": 111.08
+        },
+        "Venera": {
+          "nataUnnata": 20.42,
+          "paksha": 25.29,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 45.0,
+          "hora": 0.0,
+          "ayana": 5.88,
+          "yuddha": 0.0,
+          "total": 96.59
+        },
+        "Saturn": {
+          "nataUnnata": 39.58,
+          "paksha": 34.71,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 30.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 42.7,
+          "yuddha": 0.0,
+          "total": 146.99
+        }
+      }
+    },
+    {
+      "id": "ref-0025",
+      "input": {
+        "jdUt": 2445468.2658479,
+        "latitude": -12.2803,
+        "longitudeEast": 93.2613
+      },
+      "sourceFixture": "packages/oracle/fixtures-shadbala/ref-0025.json",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "ayanamsha": "Lahiri",
+        "method": "FOR print model, PDF read by read-strengths.py",
+        "extractedOn": "2026-10-16"
+      },
+      "rows": {
+        "Sunce": {
+          "nataUnnata": 3.14,
+          "paksha": 55.85,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 30.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 53.78,
+          "yuddha": 0.0,
+          "total": 142.77
+        },
+        "Mjesec": {
+          "nataUnnata": 56.86,
+          "paksha": 4.15,
+          "tribhaga": 0.0,
+          "varsha": 15.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 2.84,
+          "yuddha": 0.0,
+          "total": 78.85
+        },
+        "Mars": {
+          "nataUnnata": 56.86,
+          "paksha": 55.85,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 55.38,
+          "yuddha": 0.0,
+          "total": 168.08
+        },
+        "Merkur": {
+          "nataUnnata": 60.0,
+          "paksha": 55.85,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 53.23,
+          "yuddha": 0.0,
+          "total": 169.08
+        },
+        "Jupiter": {
+          "nataUnnata": 3.14,
+          "paksha": 4.15,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 60.0,
+          "ayana": 2.22,
+          "yuddha": 0.0,
+          "total": 129.51
+        },
+        "Venera": {
+          "nataUnnata": 3.14,
+          "paksha": 4.15,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 45.0,
+          "hora": 0.0,
+          "ayana": 59.89,
+          "yuddha": 0.0,
+          "total": 172.19
+        },
+        "Saturn": {
+          "nataUnnata": 56.86,
+          "paksha": 55.85,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 44.78,
+          "yuddha": 0.0,
+          "total": 157.49
+        }
+      }
+    },
+    {
+      "id": "ref-0067",
+      "input": {
+        "jdUt": 2442005.6375114,
+        "latitude": 39.6472,
+        "longitudeEast": 68.5355
+      },
+      "sourceFixture": "packages/oracle/fixtures-shadbala/ref-0067.json",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "ayanamsha": "Lahiri",
+        "method": "FOR print model, PDF read by read-strengths.py",
+        "extractedOn": "2026-10-16"
+      },
+      "rows": {
+        "Sunce": {
+          "nataUnnata": 40.42,
+          "paksha": 37.81,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 4.94,
+          "yuddha": 0.0,
+          "total": 83.17
+        },
+        "Mjesec": {
+          "nataUnnata": 19.58,
+          "paksha": 22.19,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 30.0,
+          "vaara": 45.0,
+          "hora": 60.0,
+          "ayana": 24.84,
+          "yuddha": 0.0,
+          "total": 201.6
+        },
+        "Mars": {
+          "nataUnnata": 19.58,
+          "paksha": 37.81,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 42.97,
+          "yuddha": 0.0,
+          "total": 100.37
+        },
+        "Merkur": {
+          "nataUnnata": 60.0,
+          "paksha": 22.19,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 49.51,
+          "yuddha": 0.0,
+          "total": 191.7
+        },
+        "Jupiter": {
+          "nataUnnata": 40.42,
+          "paksha": 22.19,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 5.84,
+          "yuddha": 0.0,
+          "total": 128.45
+        },
+        "Venera": {
+          "nataUnnata": 40.42,
+          "paksha": 22.19,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 0.85,
+          "yuddha": 0.0,
+          "total": 63.45
+        },
+        "Saturn": {
+          "nataUnnata": 19.58,
+          "paksha": 37.81,
+          "tribhaga": 0.0,
+          "varsha": 15.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 0.07,
+          "yuddha": 0.0,
+          "total": 72.46
+        }
+      }
+    },
+    {
+      "id": "ref-0031",
+      "input": {
+        "jdUt": 2456579.040927,
+        "latitude": 61.0789,
+        "longitudeEast": -43.2429
+      },
+      "sourceFixture": "packages/oracle/fixtures-shadbala/ref-0031.json",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "ayanamsha": "Lahiri",
+        "method": "FOR print model, PDF read by read-strengths.py",
+        "extractedOn": "2026-10-16"
+      },
+      "rows": {
+        "Sunce": {
+          "nataUnnata": 51.53,
+          "paksha": 23.05,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 30.0,
+          "vaara": 45.0,
+          "hora": 0.0,
+          "ayana": 19.56,
+          "yuddha": 0.0,
+          "total": 229.15
+        },
+        "Mjesec": {
+          "nataUnnata": 8.47,
+          "paksha": 36.95,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 60.0,
+          "ayana": 52.57,
+          "yuddha": 0.0,
+          "total": 157.99
+        },
+        "Mars": {
+          "nataUnnata": 8.47,
+          "paksha": 23.05,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 45.52,
+          "yuddha": 0.0,
+          "total": 77.04
+        },
+        "Merkur": {
+          "nataUnnata": 60.0,
+          "paksha": 23.05,
+          "tribhaga": 0.0,
+          "varsha": 15.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 51.24,
+          "yuddha": 0.0,
+          "total": 149.29
+        },
+        "Jupiter": {
+          "nataUnnata": 51.53,
+          "paksha": 36.95,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 58.27,
+          "yuddha": 0.0,
+          "total": 206.76
+        },
+        "Venera": {
+          "nataUnnata": 51.53,
+          "paksha": 36.95,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 2.52,
+          "yuddha": 0.0,
+          "total": 91.0
+        },
+        "Saturn": {
+          "nataUnnata": 8.47,
+          "paksha": 23.05,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 49.84,
+          "yuddha": 0.0,
+          "total": 81.36
+        }
+      }
+    },
+    {
+      "id": "ref-0020",
+      "input": {
+        "jdUt": 2413936.9496187,
+        "latitude": -64.4498,
+        "longitudeEast": 118.0773
+      },
+      "sourceFixture": "packages/oracle/fixtures-shadbala/ref-0020.json",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "ayanamsha": "Lahiri",
+        "method": "FOR print model, PDF read by read-strengths.py",
+        "extractedOn": "2026-10-16"
+      },
+      "rows": {
+        "Sunce": {
+          "nataUnnata": 27.48,
+          "paksha": 24.42,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 2.3,
+          "yuddha": 0.0,
+          "total": 54.19
+        },
+        "Mjesec": {
+          "nataUnnata": 32.52,
+          "paksha": 35.58,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 11.0,
+          "yuddha": 0.0,
+          "total": 79.1
+        },
+        "Mars": {
+          "nataUnnata": 32.52,
+          "paksha": 24.42,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 45.0,
+          "hora": 0.0,
+          "ayana": 58.48,
+          "yuddha": 0.0,
+          "total": 160.42
+        },
+        "Merkur": {
+          "nataUnnata": 60.0,
+          "paksha": 24.42,
+          "tribhaga": 0.0,
+          "varsha": 15.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 53.09,
+          "yuddha": 0.0,
+          "total": 152.51
+        },
+        "Jupiter": {
+          "nataUnnata": 27.48,
+          "paksha": 35.58,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 40.41,
+          "yuddha": 0.0,
+          "total": 163.46
+        },
+        "Venera": {
+          "nataUnnata": 27.48,
+          "paksha": 35.58,
+          "tribhaga": 0.0,
+          "varsha": 0.0,
+          "maasa": 30.0,
+          "vaara": 0.0,
+          "hora": 60.0,
+          "ayana": 17.97,
+          "yuddha": 0.0,
+          "total": 171.03
+        },
+        "Saturn": {
+          "nataUnnata": 32.52,
+          "paksha": 24.42,
+          "tribhaga": 60.0,
+          "varsha": 0.0,
+          "maasa": 0.0,
+          "vaara": 0.0,
+          "hora": 0.0,
+          "ayana": 55.5,
+          "yuddha": 0.0,
+          "total": 172.44
+        }
+      }
+    }
+  ]
+}

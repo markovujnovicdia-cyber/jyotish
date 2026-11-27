@@ -151,4 +151,30 @@ final class ShadbalaUploadedReportTests: XCTestCase {
             XCTAssertEqual(planet.uchchaBala, expected[index], accuracy: 0.005 + 1e-9, planet.planet)
         }
     }
+
+    func testNativeCompleteSBMatchesAllPrintedStrengthsTotalsRatiosAndRanks() throws {
+        let value = try fixture()
+        let input = value.chartIdentification
+        let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: input.birthUTCFromEarlierConfirmedSettings))
+        let chart = try Ephemeris.chart(date: birth, latitude: input.latitude, longitude: input.longitude,
+                                       nodeConvention: .meanTropicalTrueAyanamsa,
+                                       timeConvention: .historical2019Forecast)
+        let report = try Shadbala.calculate(chart: chart, latitude: input.latitude, longitude: input.longitude,
+                                            timeConvention: .historical2019Forecast)
+        XCTAssertEqual(report.map(\.planet), value.planetOrder)
+        let fields: [(String, KeyPath<ShadbalaRow, Double>)] = [
+            ("sthana", \.sthana), ("dig", \.dig), ("kaala", \.kaala),
+            ("chesta", \.chesta), ("naisargika", \.naisargika), ("drig", \.drig),
+            ("total", \.total), ("rupas", \.rupas), ("requiredRatio", \.requiredRatio)
+        ]
+        for (index, planet) in report.enumerated() {
+            for (key, path) in fields {
+                let expected = try row(key, in: value)[index]
+                XCTAssertEqual(planet[keyPath: path], expected, accuracy: 0.005 + 1e-9,
+                               "\(planet.planet) \(key): independently transcribed sb.pdf")
+            }
+            XCTAssertEqual(planet.minimumRequired, try row("minimumRequired", in: value)[index])
+            XCTAssertEqual(planet.rank, Int(try row("rank", in: value)[index]))
+        }
+    }
 }

@@ -181,9 +181,15 @@ final class BirthInputTests: XCTestCase {
         let natalOutput = try NativeCalculations.calculate(CalculationRequest(
             person: person, kind: .natal, year: 2026, referenceDate: birth
         ))
-        XCTAssertEqual(natalOutput.natalStrength.count, 7)
-        XCTAssertTrue(natalOutput.natalStrength.allSatisfy { (0...60).contains($0.uchchaBala) })
-        XCTAssertNotEqual(natalOutput.natalStrength, annualOutput.annualStrength)
+        XCTAssertNil(natalOutput.shadbalaError)
+        let sb = try XCTUnwrap(natalOutput.natalShadbala)
+        XCTAssertEqual(sb.map(\.planet), PlanetaryStrength.planets)
+        XCTAssertEqual(Set(sb.map(\.rank)), Set(1...7))
+        XCTAssertTrue(sb.allSatisfy { $0.total.isFinite && $0.minimumRequired > 0 })
+        for row in sb {
+            XCTAssertEqual(row.rupas, row.total / 60, accuracy: 1e-10)
+            XCTAssertEqual(row.requiredRatio, row.total / row.minimumRequired, accuracy: 1e-10)
+        }
     }
 
 

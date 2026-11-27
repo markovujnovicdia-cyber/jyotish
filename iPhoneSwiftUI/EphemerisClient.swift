@@ -116,7 +116,8 @@ struct CalculationOutput: Sendable {
     let vimshottariYear: VimshottariYearConvention
     let annualTajika: TajikaChartReport?
     let monthlyTajika: [Int: TajikaChartReport]
-    let natalStrength: [PlanetaryStrengthRow]
+    let natalShadbala: [ShadbalaRow]?
+    let shadbalaError: String?
     let annualStrength: [PlanetaryStrengthRow]
     let monthlyStrength: [Int: [PlanetaryStrengthRow]]
 }
@@ -143,15 +144,19 @@ enum NativeCalculations {
         var ashtakavarga: AshtakavargaResult?
         var annualTajika: TajikaChartReport?
         var monthlyTajika: [Int: TajikaChartReport] = [:]
-        var natalStrength: [PlanetaryStrengthRow] = []
+        var natalShadbala: [ShadbalaRow]?
+        var shadbalaError: String?
         var annualStrength: [PlanetaryStrengthRow] = []
         var monthlyStrength: [Int: [PlanetaryStrengthRow]] = [:]
         switch request.kind {
         case .natal:
             special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeConvention: timeConvention)
-            natalStrength = try PlanetaryStrength.calculate(chart: natal, isDaytime: Ephemeris.isDaytime(
-                julianDay: natal.julianDay, latitude: person.latitude, longitude: person.longitude,
-                timeConvention: timeConvention))
+            do {
+                natalShadbala = try Shadbala.calculate(chart: natal, latitude: person.latitude,
+                                                      longitude: person.longitude, timeConvention: timeConvention)
+            } catch {
+                shadbalaError = error.localizedDescription
+            }
         case .dasha:
             guard request.referenceDate >= person.birthDate else {
                 throw InputError.message("Za pregled daša odaberite datum nakon rođenja.")
@@ -196,7 +201,8 @@ enum NativeCalculations {
         try Task.checkCancellation()
         return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
                                  annualTajika: annualTajika, monthlyTajika: monthlyTajika,
-                                 natalStrength: natalStrength, annualStrength: annualStrength, monthlyStrength: monthlyStrength)
+                                 natalShadbala: natalShadbala, shadbalaError: shadbalaError,
+                                 annualStrength: annualStrength, monthlyStrength: monthlyStrength)
     }
 }
 

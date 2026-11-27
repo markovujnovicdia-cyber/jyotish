@@ -25,6 +25,9 @@ const char *jy_version(void) {
 int jy_calc(double jd, int body, double *values, char *error) {
     return swe_calc_ut(jd, body, SEFLG_SIDEREAL | SEFLG_SWIEPH | SEFLG_SPEED, values, error);
 }
+int jy_calc_tropical(double jd, int body, double *values, char *error) {
+    return swe_calc_ut(jd, body, SEFLG_SWIEPH | SEFLG_SPEED, values, error);
+}
 int jy_mean_node_true_ayanamsa(double jd, double *values, char *error) {
     double ayanamsha, before, after;
     if (!isfinite(jd)) {

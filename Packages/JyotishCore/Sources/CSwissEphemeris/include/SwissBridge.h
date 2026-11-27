@@ -9,6 +9,8 @@ const char *jy_version(void);
 double jy_historical_2019_forecast_seconds(double jd);
 int jy_set_time_convention(double jd, int historical_forecast);
 int jy_calc(double jd, int body, double *values, char *error);
+/* Apparent geocentric tropical coordinates, SWIEPH|SPEED; values[0..5]. */
+int jy_calc_tropical(double jd, int body, double *values, char *error);
 /* Mean tropical node (without nutation) minus true Lahiri ayanamsha.
  * Applies the corresponding ayanamsha derivative to longitudinal speed. */
 int jy_mean_node_true_ayanamsa(double jd, double *values, char *error);

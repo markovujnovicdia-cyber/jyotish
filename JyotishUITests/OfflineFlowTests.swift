@@ -125,7 +125,11 @@ final class OfflineFlowTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "natal-results")
             .firstMatch.waitForExistence(timeout: 30))
-        revealResult(app.descendants(matching: .any).matching(identifier: "natal-planet-strength").firstMatch, in: app)
+        let sb = app.descendants(matching: .any).matching(identifier: "natal-shadbala").firstMatch
+        revealResult(sb, in: app)
+        XCTAssertFalse(app.staticTexts["Uchcha Bala · natalna D1 · 0–60 virupa"].exists)
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "natal-planet-strength").firstMatch.exists)
+        XCTAssertTrue(sb.staticTexts["SB · Shadbala · natalna D1"].exists)
 
         revealScreen("annual", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)

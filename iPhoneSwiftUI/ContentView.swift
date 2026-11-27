@@ -290,7 +290,8 @@ struct ContentView: View {
     @ViewBuilder private func results(_ output: CalculationOutput, person: Person) -> some View {
         switch screen {
         case .natal:
-            NatalView(chart: output.natal, special: output.specialPoints, strength: output.natalStrength)
+            NatalView(chart: output.natal, special: output.specialPoints,
+                      shadbala: output.natalShadbala, shadbalaError: output.shadbalaError)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("natal-results")
         case .dasha:
@@ -339,7 +340,8 @@ private struct ErrorCard: View {
 private struct NatalView: View {
     let chart: Chart
     let special: NatalSpecialPoints?
-    let strength: [PlanetaryStrengthRow]
+    let shadbala: [ShadbalaRow]?
+    let shadbalaError: String?
     @State private var varga: Varga = .d1
     var body: some View {
         DataCard {
@@ -349,7 +351,7 @@ private struct NatalView: View {
             Text(Ephemeris.backendDescription).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         ChartDataView(chart: chart, varga: varga)
-        PlanetStrengthCard(rows: strength, natal: true, identifier: "natal-planet-strength")
+        ShadbalaCard(rows: shadbala, error: shadbalaError)
         if let special {
             DataCard {
                 Text("Posebne točke · D1").font(.headline)
@@ -363,11 +365,94 @@ private struct NatalView: View {
     }
 }
 
-/// Strength always belongs to the original D1 chart, including when a natal
-/// divisional chart is selected. Annual/monthly values use their own positions.
+/// SB always belongs to natal D1, even when another divisional chart is shown.
+private struct ShadbalaCard: View {
+    let rows: [ShadbalaRow]?
+    let error: String?
+    @Environment(\.monitorLayout) private var wide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        DataCard {
+            Text("SB · Shadbala · natalna D1").font(.headline)
+            if let rows {
+                Text("SB omjer 1,00× znači 100 % potrebne snage. Jedna rupa ima 60 virupa.")
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                ForEach(rows, id: \.planet) { row in
+                    VStack(alignment: .leading, spacing: 8) {
+                        if wide && !dynamicTypeSize.isAccessibilitySize {
+                            HStack(spacing: 16) {
+                                Text(row.planet).fontWeight(.semibold).frame(width: 110, alignment: .leading)
+                                ratioBar(row)
+                                Text("\(row.requiredRatio, specifier: "%.2f")×")
+                                    .fontWeight(.bold).monospacedDigit().foregroundStyle(AppPalette.accent)
+                                Text("\(row.rupas, specifier: "%.2f") rupa").monospacedDigit()
+                                Text("Poredak \(row.rank)")
+                            }
+                        } else {
+                            HStack(alignment: .firstTextBaseline) {
+                                Text(row.planet).fontWeight(.semibold)
+                                Spacer()
+                                Text("SB \(row.requiredRatio, specifier: "%.2f")×")
+                                    .fontWeight(.bold).monospacedDigit().foregroundStyle(AppPalette.accent)
+                            }
+                            HStack {
+                                Text("\(row.rupas, specifier: "%.2f") rupa").monospacedDigit()
+                                Spacer()
+                                Text("Poredak \(row.rank)")
+                            }
+                            ratioBar(row)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(Text("\(row.planet), SB omjer \(row.requiredRatio, specifier: "%.2f"), \(row.rupas, specifier: "%.2f") rupa, poredak \(row.rank)"))
+                    .accessibilityIdentifier("natal-shadbala-\(row.planet)")
+                    Divider()
+                }
+                DisclosureGroup("Šest sastavnica SB-a") {
+                    ForEach(rows, id: \.planet) { row in
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(row.planet).font(.headline)
+                            component("Sthana Bala", row.sthana)
+                            component("Dig Bala", row.dig)
+                            component("Kaala Bala", row.kaala)
+                            component("Chesta Bala", row.chesta)
+                            component("Naisargika Bala", row.naisargika)
+                            component("Drig Bala", row.drig)
+                            Divider()
+                            component("Ukupno virupa", row.total)
+                            component("Potrebno virupa", row.minimumRequired)
+                        }
+                        .font(.subheadline).monospacedDigit()
+                        Divider()
+                    }
+                }
+                Text("Izračun uključuje šest sastavnica Shadbale. Poredak prati SB omjer prikazan na dvije decimale.")
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            } else {
+                Text(error ?? "SB izračun nije dostupan za ovu kartu.")
+                    .foregroundStyle(AppPalette.secondaryText)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("natal-shadbala")
+    }
+
+    private func ratioBar(_ row: ShadbalaRow) -> some View {
+        // Numbers and VoiceOver retain the full ratio; only the visual bar has
+        // a fixed 0–200% scale so seven planets remain visually comparable.
+        ProgressView(value: min(2, max(0, row.requiredRatio)), total: 2)
+            .tint(AppPalette.accent).accessibilityHidden(true)
+    }
+
+    private func component(_ name: String, _ value: Double) -> some View {
+        LabeledContent(name) { Text(value, format: .number.precision(.fractionLength(2))) }
+    }
+}
+
+/// Tajika strength uses each annual/monthly chart's own positions and day/night.
 private struct PlanetStrengthCard: View {
     let rows: [PlanetaryStrengthRow]
-    let natal: Bool
     let identifier: String
     @Environment(\.monitorLayout) private var wide
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -375,55 +460,46 @@ private struct PlanetStrengthCard: View {
     var body: some View {
         DataCard {
             Text("Snaga planeta").font(.headline)
-            Text(natal ? "Uchcha Bala · natalna D1 · 0–60 virupa"
-                       : "Panchavargiya Bala · 0–20 · Harsha Bala · 0–20")
+            Text("Panchavargiya Bala · 0–20 · Harsha Bala · 0–20")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(rows, id: \.planet) { row in
                 VStack(alignment: .leading, spacing: 8) {
                     if wide && !dynamicTypeSize.isAccessibilitySize {
                         HStack(spacing: 16) {
                             Text(row.planet).fontWeight(.semibold).frame(width: 110, alignment: .leading)
-                            strengthBar(row)
-                            if !natal { harshaValue(row) }
+                            ProgressView(value: row.panchavargiya.total, total: 20)
+                                .tint(AppPalette.accent).accessibilityHidden(true)
+                            Text(row.panchavargiya.total, format: .number.precision(.fractionLength(2)))
+                                .monospacedDigit().fontWeight(.semibold)
+                            harshaValue(row)
                         }
                     } else {
                         HStack {
                             Text(row.planet).fontWeight(.semibold)
                             Spacer()
-                            Text(value(row), format: .number.precision(.fractionLength(2)))
+                            Text(row.panchavargiya.total, format: .number.precision(.fractionLength(2)))
                                 .monospacedDigit().fontWeight(.semibold)
                         }
-                        ProgressView(value: value(row), total: natal ? 60 : 20)
+                        ProgressView(value: row.panchavargiya.total, total: 20)
                             .tint(AppPalette.accent).accessibilityHidden(true)
-                        if !natal { harshaValue(row) }
-                    }
-                    if natal, let dignity = dignityFlag(row) {
-                        Text(dignity).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                        harshaValue(row)
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(natal
-                    ? Text("\(row.planet), Uchcha Bala \(value(row), specifier: "%.2f") od 60 virupa")
-                    : Text("\(row.planet), Panchavargiya Bala \(value(row), specifier: "%.2f") od 20, Harsha Bala \(row.harsha.total) od 20"))
-                .accessibilityValue(natal ? (dignityFlag(row) ?? "") : "")
+                .accessibilityLabel(Text("\(row.planet), Panchavargiya Bala \(row.panchavargiya.total, specifier: "%.2f") od 20, Harsha Bala \(row.harsha.total) od 20"))
                 .accessibilityIdentifier("\(identifier)-\(row.planet)")
                 Divider()
             }
-            if natal {
-                Text("Uchcha Bala je jedna sastavnica Shadbale. Ukupni SB omjer nije prikazan.")
-                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-            } else {
-                DisclosureGroup("Sastavnice snage") {
-                    ForEach(rows, id: \.planet) { row in
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(row.planet).fontWeight(.semibold)
-                            Text("Graha \(row.panchavargiya.kshetra, specifier: "%.2f") · Uchcha \(row.panchavargiya.uchcha, specifier: "%.2f") · Hudda \(row.panchavargiya.hadda, specifier: "%.2f") · Drekkana \(row.panchavargiya.drekkana, specifier: "%.2f") · Navamsha \(row.panchavargiya.navamsa, specifier: "%.2f")")
-                            Text("Harsha: \(row.harsha.first) + \(row.harsha.second) + \(row.harsha.third) + \(row.harsha.fourth) = \(row.harsha.total)")
-                        }
-                        .font(.subheadline).monospacedDigit()
-                        .accessibilityElement(children: .combine)
-                        Divider()
+            DisclosureGroup("Sastavnice snage") {
+                ForEach(rows, id: \.planet) { row in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(row.planet).fontWeight(.semibold)
+                        Text("Graha \(row.panchavargiya.kshetra, specifier: "%.2f") · Uchcha \(row.panchavargiya.uchcha, specifier: "%.2f") · Hudda \(row.panchavargiya.hadda, specifier: "%.2f") · Drekkana \(row.panchavargiya.drekkana, specifier: "%.2f") · Navamsha \(row.panchavargiya.navamsa, specifier: "%.2f")")
+                        Text("Harsha: \(row.harsha.first) + \(row.harsha.second) + \(row.harsha.third) + \(row.harsha.fourth) = \(row.harsha.total)")
                     }
+                    .font(.subheadline).monospacedDigit()
+                    .accessibilityElement(children: .combine)
+                    Divider()
                 }
             }
         }
@@ -431,29 +507,9 @@ private struct PlanetStrengthCard: View {
         .accessibilityIdentifier(identifier)
     }
 
-    private func value(_ row: PlanetaryStrengthRow) -> Double {
-        natal ? row.uchchaBala : row.panchavargiya.total
-    }
-
-    private func strengthBar(_ row: PlanetaryStrengthRow) -> some View {
-        HStack(spacing: 12) {
-            ProgressView(value: value(row), total: natal ? 60 : 20)
-                .tint(AppPalette.accent).accessibilityHidden(true)
-            Text(value(row), format: .number.precision(.fractionLength(2)))
-                .monospacedDigit().fontWeight(.semibold).frame(width: 64, alignment: .trailing)
-        }
-    }
-
     private func harshaValue(_ row: PlanetaryStrengthRow) -> some View {
         Text("Harsha \(row.harsha.total)/20").monospacedDigit()
             .foregroundStyle(AppPalette.secondaryText)
-    }
-
-    private func dignityFlag(_ row: PlanetaryStrengthRow) -> String? {
-        if row.isExalted { return "U znaku uzvišenja" }
-        if row.isDebilitated { return "U znaku pada" }
-        if row.isOwnSign { return "U vlastitom znaku" }
-        return nil
     }
 }
 
@@ -787,7 +843,7 @@ private struct AnnualView: View {
     }
     var body: some View {
         ChartDataView(chart: annual.chart)
-        PlanetStrengthCard(rows: strength, natal: false, identifier: "annual-planet-strength")
+        PlanetStrengthCard(rows: strength, identifier: "annual-planet-strength")
         MonitorColumns {
             yogasCard
         } right: {
@@ -959,7 +1015,7 @@ private struct MasaView: View {
             }
             ChartDataView(chart: month.chart)
             if let strength = strengthReports[month.monthNumber] {
-                PlanetStrengthCard(rows: strength, natal: false, identifier: "monthly-planet-strength")
+                PlanetStrengthCard(rows: strength, identifier: "monthly-planet-strength")
             }
             if let report = tajikaReports[month.monthNumber] {
                 MonitorColumns {
