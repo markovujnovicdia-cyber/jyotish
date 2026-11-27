@@ -51,10 +51,10 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
   svih pet komponenti Panchavargiya Bale.
-- Tajika aspekti, postojeće računske provjere 11 yoga za odabrani par i tri
-  globalne provjere; svih 20 sahama i Mudda do sljedećeg solarnog povratka.
+- Tajika aspekti i popis podržanih aktivnih yoga u Varshaphali i svakoj Masa
+  Praveši, bez odabira kuće; svih 20 sahama i Mudda razdoblja.
 - Svih 12 Masa Praveša te zajednički natalni/tranzitni dijagram s kućama od lagne i Mjeseca.
-- Ashtakavarga: svih sedam BAV tablica, SAV, graf po znakovima i ukupno 337 bindua.
+- Ashtakavarga: svih sedam BAV tablica, SAV i graf po znakovima, bez stalnih zbrojeva u sučelju.
 - Offline odabir mjesta rođenja iz 36.895 zapisa, s automatskim koordinatama i IANA zonom.
 - Lokalno spremanje, uređivanje i brisanje osoba; računanje u pozadini.
 
@@ -73,8 +73,8 @@ korekcije u istoj jezgri. Potvrđene postavke uključuju Vimshottari godinu od
 365,25 dana i ostatak prema stupnju Mjeseca; referentni model vremena daje
 povratak 27.12.2026. u 07:43:23,18, a 15 zajedničkih Sahama provjereno je s
 izvještajem. Za usporedbu ove osobe ručno unesite širinu 45,45 i dužinu
-16,3666666667, uz Europe/Zagreb. U aplikaciji se može odabrati aktualni ili
-referentni model vremena. To nije potpuno podudaranje svih PL9 izračuna:
+16,3666666667, uz Europe/Zagreb. Aplikacija koristi isključivo PL9 referentni profil;
+izbor drugog modela uklonjen je. To nije potpuno podudaranje svih PL9 izračuna:
 preostale razlike, točnost vremenskih usporedbi i nedostajuće postavke navedene
 su u [referentnoj usporedbi](docs/PARASHARA_REFERENCE.md).
 
@@ -85,7 +85,7 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**109 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
+**118 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
 Ispravljena je i pogreška simulatora: Swiss Ephemeris tiho odbacuje putanje
@@ -124,3 +124,6 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 [Odabir gradova, novi tranziti i Ashtakavarga](docs/CITIES_TRANSITS_ASHTAKAVARGA.md).
 
 [Dokaz i ograničenja Xcode provjera](docs/XCODE_VALIDATION.md).
+
+
+[PL9 prikazi yoga i aspekata te čitljivije sučelje](docs/PL9_REPORTS_ACCESSIBILITY.md).

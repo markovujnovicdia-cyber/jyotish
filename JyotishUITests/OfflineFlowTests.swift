@@ -100,9 +100,75 @@ final class OfflineFlowTests: XCTestCase {
         let overlay = app.descendants(matching: .any).matching(identifier: "transit-overlay-chart").firstMatch
         XCTAssertTrue(overlay.waitForExistence(timeout: 30))
         revealScreen("ashtakavarga", in: app)
-        let total = app.descendants(matching: .any).matching(identifier: "ashtakavarga-total").firstMatch
-        XCTAssertTrue(total.waitForExistence(timeout: 30))
-        XCTAssertTrue(total.label.contains("337"))
+        let report = app.descendants(matching: .any).matching(identifier: "ashtakavarga-results").firstMatch
+        XCTAssertTrue(report.waitForExistence(timeout: 30))
+        let signValue = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label BEGINSWITH %@ AND label CONTAINS %@", "Ovan, kuća", "bindua"
+        )).firstMatch
+        revealResult(signValue, in: app)
+        XCTAssertTrue(signValue.label.contains("bindua"), "SAV values per sign must remain available")
+        XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "ashtakavarga-total").firstMatch.exists)
+        XCTAssertFalse(app.staticTexts["Σ"].exists)
+    }
+
+    func testAnnualAndMonthlyReportsShowActiveYogasAndAspectsWithoutModelOrHouseSelection() throws {
+        let app = freshApp()
+        let add = app.buttons["add-person"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        let name = app.textFields["person-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Annual and monthly UI reference")
+        let save = app.buttons["save-person"]
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "natal-results")
+            .firstMatch.waitForExistence(timeout: 30))
+
+        revealScreen("annual", in: app)
+        let annualYogas = app.descendants(matching: .any).matching(identifier: "annual-active-yogas").firstMatch
+        let annualAspects = app.descendants(matching: .any).matching(identifier: "annual-tajika-aspects").firstMatch
+        revealResult(annualYogas, in: app)
+        XCTAssertFalse(annualYogas.staticTexts["Nije primjenjivo"].exists)
+        XCTAssertFalse(annualYogas.staticTexts["Ne"].exists)
+        revealResult(annualAspects, in: app)
+        assertNoModelOrQuestionHouseSelector(in: app)
+
+        revealScreen("masa", in: app)
+        let monthlyYogas = app.descendants(matching: .any).matching(identifier: "monthly-active-yogas").firstMatch
+        let monthlyAspects = app.descendants(matching: .any).matching(identifier: "monthly-tajika-aspects").firstMatch
+        revealResult(monthlyYogas, in: app)
+        XCTAssertFalse(monthlyYogas.staticTexts["Nije primjenjivo"].exists)
+        XCTAssertFalse(monthlyYogas.staticTexts["Ne"].exists)
+        revealResult(monthlyAspects, in: app)
+        assertNoModelOrQuestionHouseSelector(in: app)
+    }
+
+    private func revealResult(_ element: XCUIElement, in app: XCUIApplication) {
+        let scroll = app.scrollViews["calculation-results-scroll"].firstMatch
+        XCTAssertTrue(scroll.waitForExistence(timeout: 30), "The calculation report scroll view did not appear")
+        _ = element.waitForExistence(timeout: 30)
+        for _ in 0..<16 {
+            if element.isHittable { break }
+            // Changing reports can preserve a vertical scroll position. Move
+            // toward an existing offscreen card instead of assuming it is below.
+            if element.exists && element.frame.maxY < scroll.frame.minY {
+                scroll.swipeDown()
+            } else {
+                scroll.swipeUp()
+            }
+        }
+        XCTAssertTrue(element.exists, "The expected report card is absent: \(element.identifier)")
+        XCTAssertTrue(element.isHittable, "The report card could not be reached: \(element.identifier)")
+    }
+
+    private func assertNoModelOrQuestionHouseSelector(in app: XCUIApplication) {
+        for label in ["Model vremena", "Kuća Karyeshe"] {
+            XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(
+                format: "label BEGINSWITH %@", label
+            )).firstMatch.exists, "PL9 reports must not require selecting \(label)")
+        }
     }
 
     private func revealScreen(_ kind: String, in app: XCUIApplication) {

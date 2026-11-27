@@ -87,15 +87,20 @@ struct CalculationRequest: Hashable, Sendable {
     let kind: CalculationKind
     let year: Int
     let referenceDate: Date
-    let timeConvention: EphemerisTimeConvention
+}
 
-    init(person: Person, kind: CalculationKind, year: Int, referenceDate: Date,
-         timeConvention: EphemerisTimeConvention = .historical2019Forecast) {
-        self.person = person
-        self.kind = kind
-        self.year = year
-        self.referenceDate = referenceDate
-        self.timeConvention = timeConvention
+/// One chart's PL9-profile presentation, computed off the UI thread. A monthly
+/// chart gets its own report rather than reusing the annual chart's formations.
+struct TajikaChartReport: Equatable, Sendable {
+    let activeYogas: [TajikaYogaGroup]
+    let ithasala: [TajikaRelation]
+    let isarapha: [TajikaRelation]
+
+    init(chart: Chart) throws {
+        activeYogas = try Tajika.activeYogas(positions: chart.positions, ascendantSign: chart.ascendantSign,
+                                            speedConvention: .ephemeris, aspectConvention: .longitudeBothOrbs)
+        ithasala = try Tajika.ithasala(positions: chart.positions, aspectConvention: .longitudeBothOrbs)
+        isarapha = try Tajika.isarapha(positions: chart.positions, aspectConvention: .longitudeBothOrbs)
     }
 }
 
@@ -109,13 +114,18 @@ struct CalculationOutput: Sendable {
     let transit: Chart?
     let ashtakavarga: AshtakavargaResult?
     let vimshottariYear: VimshottariYearConvention
+    let annualTajika: TajikaChartReport?
+    let monthlyTajika: [Int: TajikaChartReport]
 }
 
 enum NativeCalculations {
+    // The app exposes one tested profile. Legacy core options remain only for
+    // numerical regression/reference tests and cannot be chosen by a request.
+    static let pl9TimeConvention = EphemerisTimeConvention.historical2019Forecast
     static func calculate(_ request: CalculationRequest) throws -> CalculationOutput {
         try Task.checkCancellation()
         let person = request.person
-        let timeConvention = request.timeConvention
+        let timeConvention = pl9TimeConvention
         let vimshottariYear = VimshottariYearConvention.julian
         try person.validate()
         let natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude,
@@ -128,6 +138,8 @@ enum NativeCalculations {
         var current: [DashaPeriod] = []
         var transit: Chart?
         var ashtakavarga: AshtakavargaResult?
+        var annualTajika: TajikaChartReport?
+        var monthlyTajika: [Int: TajikaChartReport] = [:]
         switch request.kind {
         case .natal:
             special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeConvention: timeConvention)
@@ -148,10 +160,15 @@ enum NativeCalculations {
                 timeConvention: timeConvention, varsheshwaraConvention: .signAspect
             )
             try Task.checkCancellation()
+            if let annual { annualTajika = try TajikaChartReport(chart: annual.chart) }
             if request.kind == .masa, let annual, let sun = natal.positions["Sunce"] {
                 months = try Annual.masa(natalSunLongitude: sun.longitude, annualJulianDay: annual.chart.julianDay, latitude: person.latitude, longitude: person.longitude,
                                          nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention,
                                          annualContext: annual)
+                for month in months {
+                    try Task.checkCancellation()
+                    monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart)
+                }
             }
         case .transit:
             transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude,
@@ -160,7 +177,8 @@ enum NativeCalculations {
             ashtakavarga = try Ashtakavarga.calculate(chart: natal)
         }
         try Task.checkCancellation()
-        return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear)
+        return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
+                                 annualTajika: annualTajika, monthlyTajika: monthlyTajika)
     }
 }
 

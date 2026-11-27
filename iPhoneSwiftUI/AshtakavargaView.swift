@@ -7,7 +7,6 @@ struct AshtakavargaView: View {
     @State private var selected = "SAV"
 
     private var values: [Int] { selected == "SAV" ? result.sarva : (result.bhinna[selected] ?? []) }
-    private var total: Int { values.reduce(0, +) }
     private var scale: Double { selected == "SAV" ? 56 : 8 }
 
     var body: some View {
@@ -22,44 +21,32 @@ struct AshtakavargaView: View {
 
     private var summary: some View {
         card {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Sarvashtakavarga").font(.headline)
-                    Text("SAV · zbroj sedam BAV tablica").font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Text("\(result.total)").font(.largeTitle.bold()).monospacedDigit()
-                    .accessibilityLabel("Ukupno \(result.total) bindua")
-                    .accessibilityIdentifier("ashtakavarga-total")
-            }
+            Text("Sarvashtakavarga").font(.headline)
+            Text("SAV · bindui po znakovima").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             Text("Izvori: sedam klasičnih planeta i Lagna. Rahu i Ketu nisu uključeni. Bez Trikona i Ekadhipatya redukcija.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 
     private var distribution: some View {
         card {
             Picker("Tablica", selection: $selected) {
-                Text("SAV · ukupno").tag("SAV")
+                Text("SAV · svi planeti").tag("SAV")
                 ForEach(Ashtakavarga.planetOrder, id: \.self) { planet in
                     Text("BAV · \(planet)").tag(planet)
                 }
             }.pickerStyle(.menu)
-            HStack {
-                Text(selected == "SAV" ? "Bindui po znaku" : "\(selected) · bindui po znaku")
-                    .font(.headline)
-                Spacer()
-                Text("Σ \(total)").font(.subheadline).monospacedDigit()
-            }
+            Text(selected == "SAV" ? "Bindui po znaku" : "\(selected) · bindui po znaku")
+                .font(.headline)
             ForEach(0..<min(12, values.count), id: \.self) { sign in
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(Astro.signs[sign]).font(.subheadline)
                         Text("Kuća \(Astro.house(sign: sign, ascendantSign: ascendantSign))")
-                            .font(.caption2).foregroundStyle(.secondary)
+                            .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     }.frame(width: 90, alignment: .leading)
                     ProgressView(value: Double(values[sign]), total: scale)
-                        .tint(.teal).accessibilityHidden(true)
+                        .tint(AppPalette.accent).accessibilityHidden(true)
                     Text("\(values[sign])").font(.subheadline.weight(.semibold))
                         .monospacedDigit().frame(width: 28, alignment: .trailing)
                 }
@@ -72,7 +59,7 @@ struct AshtakavargaView: View {
     private var table: some View {
         card {
             Text("Bhinna i Sarva · sve vrijednosti").font(.headline)
-            Text("Pomičite tablicu vodoravno za svih 12 znakova.").font(.caption).foregroundStyle(.secondary)
+            Text("Pomičite tablicu vodoravno za svih 12 znakova.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             AshtakavargaMatrix(result: result)
         }
     }
@@ -86,7 +73,7 @@ struct AshtakavargaView: View {
 }
 
 /// Separate concrete rows keep SwiftUI's generic expressions small enough for
-/// Xcode to type-check, while retaining all twelve columns and their sums.
+/// Xcode to type-check, while retaining all twelve sign columns.
 private struct AshtakavargaMatrix: View {
     let result: AshtakavargaResult
     var body: some View {
@@ -111,8 +98,7 @@ private struct AshtakavargaMatrixHeader: View {
             ForEach(0..<12, id: \.self) { sign in
                 Text(Astro.signs[sign]).frame(width: 72)
             }
-            Text("Σ").frame(width: 44, alignment: .trailing)
-        }.font(.caption.bold())
+        }.font(.subheadline.bold())
     }
 }
 
@@ -128,10 +114,9 @@ private struct AshtakavargaMatrixRow: View {
                 Text("\(values[sign])").frame(width: 72)
                     .accessibilityLabel("\(label), \(Astro.signs[sign]), \(values[sign]) bindua")
             }
-            Text("\(values.reduce(0, +))").frame(width: 44, alignment: .trailing)
         }
         .font(.subheadline.weight(isTotal ? .bold : .medium))
-        .foregroundStyle(isTotal ? Color.teal : Color.primary)
+        .foregroundStyle(isTotal ? AppPalette.accent : Color.primary)
         .monospacedDigit()
     }
 }

@@ -16,7 +16,7 @@ struct CityPickerView: View {
         NavigationStack {
             VStack(spacing: 0) {
                 HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(AppPalette.secondaryText)
                     TextField("Grad, država ili oznaka države", text: $query)
                         .textInputAutocapitalization(.words)
                         .autocorrectionDisabled()
@@ -26,7 +26,7 @@ struct CityPickerView: View {
                     if !query.isEmpty {
                         Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
                             .accessibilityLabel("Obriši pretragu")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(AppPalette.secondaryText)
                     }
                 }
                 .padding(12)
@@ -43,12 +43,12 @@ struct CityPickerView: View {
                 } else if cities.isEmpty {
                     ContentUnavailableView.search(text: query)
                     Text("Grad nije u bazi? Vratite se i unesite koordinate i vremensku zonu ručno.")
-                        .font(.footnote).foregroundStyle(.secondary).padding()
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText).padding()
                 } else {
                     cityList
                 }
                 Text("GeoNames · offline baza. Odaberite mjesto rođenja, zatim provjerite podatke u obrascu.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading).padding()
             }
             .background(Color(uiColor: .systemGroupedBackground))
@@ -64,7 +64,7 @@ struct CityPickerView: View {
                 Button("U redu", role: .cancel) { selectionError = nil }
             } message: { Text(selectionError ?? "") }
         }
-        .tint(.teal)
+        .tint(AppPalette.accent)
     }
 
     private var cityList: some View {
@@ -81,14 +81,14 @@ struct CityPickerView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text(city.name).font(.headline).foregroundStyle(.primary)
                         Spacer(minLength: 8)
-                        Text(city.regionLabel).font(.caption).foregroundStyle(.secondary)
+                        Text(city.regionLabel).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     }
-                    Text(city.countryName).font(.subheadline).foregroundStyle(.primary)
+                    Text(city.countryName).font(.body).foregroundStyle(.primary)
                     Text("\(city.latitude, specifier: "%.4f")°, \(city.longitude, specifier: "%.4f")° · \(city.timeZone)")
-                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
                     if TimeZone(identifier: city.timeZone) == nil {
                         Label("Vremenska zona nije podržana na ovom uređaju", systemImage: "exclamationmark.triangle")
-                            .font(.caption).foregroundStyle(.orange)
+                            .font(.subheadline).foregroundStyle(AppPalette.accent)
                     }
                 }
                 .padding(.vertical, 5)

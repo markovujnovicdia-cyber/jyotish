@@ -133,20 +133,36 @@ final class BirthInputTests: XCTestCase {
     }
 
 
-    func testChangingTimeModelChangesRequestAndRecomputesAnnualReturn() throws {
+    func testPL9OnlyPipelineUsesTheSameReportForAnnualAndFirstMonth() throws {
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
-        let person = Person(name: "Annual reference", birthDate: birth,
+        let person = Person(name: "Annual and monthly reference", birthDate: birth,
                             latitude: 45.45, longitude: 16.0 + 22.0 / 60.0, timeZone: "Europe/Zagreb")
-        let reference = CalculationRequest(person: person, kind: .annual, year: 2026, referenceDate: birth)
-        let current = CalculationRequest(person: person, kind: .annual, year: 2026, referenceDate: birth,
-                                         timeConvention: .currentSwiss)
-        XCTAssertNotEqual(reference, current)
-        let referenceOutput = try XCTUnwrap(NativeCalculations.calculate(reference).annual)
-        let currentOutput = try XCTUnwrap(NativeCalculations.calculate(current).annual)
-        XCTAssertEqual(currentOutput.timeConvention, .currentSwiss)
-        XCTAssertGreaterThan(currentOutput.returnDate.timeIntervalSince(referenceOutput.returnDate), 13)
-        XCTAssertLessThan(currentOutput.returnDate.timeIntervalSince(referenceOutput.returnDate), 14)
+        let annualOutput = try NativeCalculations.calculate(CalculationRequest(
+            person: person, kind: .annual, year: 2026, referenceDate: birth
+        ))
+        let monthlyOutput = try NativeCalculations.calculate(CalculationRequest(
+            person: person, kind: .masa, year: 2026, referenceDate: birth
+        ))
+        let annual = try XCTUnwrap(annualOutput.annual)
+        let monthlyAnnual = try XCTUnwrap(monthlyOutput.annual)
+        XCTAssertEqual(annual.timeConvention, .historical2019Forecast)
+        XCTAssertEqual(monthlyAnnual.timeConvention, .historical2019Forecast)
+        XCTAssertEqual(annual.timeConvention, NativeCalculations.pl9TimeConvention)
+        XCTAssertEqual(monthlyOutput.months.first?.returnDate, annual.returnDate)
+        let annualReport = try XCTUnwrap(annualOutput.annualTajika)
+        let firstMonthReport = try XCTUnwrap(monthlyOutput.monthlyTajika[1])
+        let secondMonthReport = try XCTUnwrap(monthlyOutput.monthlyTajika[2])
+        XCTAssertEqual(annualReport, firstMonthReport,
+                       "The first monthly chart is the annual chart and must use the same supported yoga/aspect rules")
+        XCTAssertNotEqual(annualReport, secondMonthReport,
+                          "Monthly reports must be calculated from their own chart, not copied from the annual report")
+        XCTAssertEqual(monthlyOutput.monthlyTajika.count, monthlyOutput.months.count)
+        XCTAssertFalse(annualReport.activeYogas.isEmpty)
+        XCTAssertTrue(annualReport.activeYogas.allSatisfy { !$0.formations.isEmpty })
+        XCTAssertEqual(annualReport.ithasala, annual.ithasala)
+        XCTAssertEqual(annualReport.isarapha, annual.isarapha)
     }
+
 
     func testVimshottariYearMatchesConfirmedPLSettings() throws {
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))

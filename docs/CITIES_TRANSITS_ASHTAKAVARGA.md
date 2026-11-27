@@ -48,7 +48,8 @@ be a UTC `Date` displayed in the person's chosen IANA timezone.
 The **Ashtakavarga** screen computes the unreduced natal D1 tables:
 
 - Seven Bhinna (BAV) rows, each with twelve zodiac-sign values.
-- Sarva (SAV), the seven-row sum, with total **337**.
+- Sarva (SAV), the seven-row sum, displayed as twelve per-sign values. The
+  invariant total 337 remains a core validation check and is not shown in the UI.
 - Eight contributors per BAV: Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn
   and Lagna. Rahu/Ketu are excluded.
 - The existing Kakshya order and activation predicates are ported in the core.
@@ -56,7 +57,7 @@ The **Ashtakavarga** screen computes the unreduced natal D1 tables:
 
 The bar view can select SAV or any BAV row. Each sign also identifies its natal
 house. A horizontally scrollable full table preserves all 84 BAV values, SAV
-values and row sums. BAV has a maximum of eight per sign; SAV's theoretical
+values. Constant grand totals and fixed BAV row sums are omitted from the UI. BAV has a maximum of eight per sign; SAV's theoretical
 maximum is 56. No Trikona/Ekadhipatya reductions or changed source tables are
 introduced.
 

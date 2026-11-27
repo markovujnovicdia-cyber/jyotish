@@ -30,7 +30,6 @@ private enum Screen: String, CaseIterable, Identifiable {
 struct ContentView: View {
     @StateObject private var store: PersonStore
     @StateObject private var calculations = CalculationModel()
-    @AppStorage("calculation.timeConvention") private var timeConvention: EphemerisTimeConvention = .historical2019Forecast
     @State private var selectedID: UUID?
     @State private var screen: Screen = .natal
     @State private var year = Calendar.current.component(.year, from: .now)
@@ -59,7 +58,7 @@ struct ContentView: View {
     private var person: Person? { store.people.first(where: { $0.id == selectedID }) ?? store.people.first }
     private var request: CalculationRequest? {
         guard let person else { return nil }
-        return CalculationRequest(person: person, kind: screen.kind, year: year, referenceDate: referenceDate, timeConvention: timeConvention)
+        return CalculationRequest(person: person, kind: screen.kind, year: year, referenceDate: referenceDate)
     }
     private var birthYear: Int {
         guard let person else { return 1800 }
@@ -70,7 +69,7 @@ struct ContentView: View {
 
     var body: some View {
         navigation
-            .tint(.teal)
+            .tint(AppPalette.accent)
     }
 
     @ViewBuilder private var navigation: some View {
@@ -110,17 +109,6 @@ struct ContentView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         personHeader
-                        DataCard {
-                            Picker("Model vremena", selection: $timeConvention) {
-                                Text("PL9 · referentni model").tag(EphemerisTimeConvention.historical2019Forecast)
-                                Text("Aktualni Swiss").tag(EphemerisTimeConvention.currentSwiss)
-                            }
-                            .pickerStyle(.menu)
-                            Text(timeConvention == .historical2019Forecast
-                                 ? "Povijesni model ΔT za usporedbu sa starijim izvještajima."
-                                 : "Aktualni model ΔT iz ugrađenih efemerida.")
-                                .font(.caption).foregroundStyle(.secondary)
-                        }
                         if let message = store.storageError { ErrorCard(message: message) }
                         if let person {
                             controls(for: person)
@@ -136,12 +124,12 @@ struct ContentView: View {
                         } else {
                             ContentUnavailableView("Vaša prva karta", systemImage: "sparkles", description: Text("Dodajte podatke rođenja. Svi izračuni i spremljene osobe ostaju na ovom uređaju."))
                             Button("Dodaj osobu", systemImage: "plus") { showAdd = true }
-                                .buttonStyle(.borderedProminent).frame(maxWidth: .infinity)
+                                .buttonStyle(.borderedProminent).foregroundStyle(AppPalette.onAccent).frame(maxWidth: .infinity)
                         }
                         Button("O aplikaciji i licencama", systemImage: "info.circle") { showLicenses = true }
-                            .font(.footnote).frame(maxWidth: .infinity)
-                        Text("Lahiri · siderealni zodijak · mean Rahu · Whole Sign")
-                            .font(.caption).foregroundStyle(.secondary)
+                            .font(.subheadline).frame(maxWidth: .infinity)
+                        Text("Model PL9 · Lahiri · mean Rahu · Whole Sign")
+                            .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                             .frame(maxWidth: .infinity, alignment: .center)
                     }
                     .padding(window.size.width >= 820 ? 20 : 16)
@@ -149,6 +137,7 @@ struct ContentView: View {
                     .frame(maxWidth: .infinity)
                     .environment(\.monitorLayout, window.size.width >= 820)
                 }
+                .accessibilityIdentifier("calculation-results-scroll")
                 .background(Color(uiColor: .systemGroupedBackground))
             }
         }
@@ -187,15 +176,6 @@ struct ContentView: View {
             }
             if let person, !hasManualAnnualYear { await selectCurrentAnnualYear(for: person) }
         }
-        .onChange(of: timeConvention) { _, _ in
-            // Keep the selected comparison year and invalidate an older
-            // automatic selection still running with the previous model.
-            annualSelectionGeneration = UUID()
-            annualSelectionError = nil
-            if !hasManualAnnualYear, let person {
-                Task { await selectCurrentAnnualYear(for: person) }
-            }
-        }
         .onChange(of: person, initial: true) { _, _ in
             year = min(2398, max(birthYear, year))
             if let person, referenceDate < person.birthDate { referenceDate = person.birthDate }
@@ -210,8 +190,8 @@ struct ContentView: View {
                         Label(item.rawValue, systemImage: item.symbol)
                             .font(.subheadline.weight(.semibold))
                             .padding(.horizontal, 14).padding(.vertical, 11)
-                            .background(screen == item ? Color.teal : Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
-                            .foregroundStyle(screen == item ? Color.white : Color.primary)
+                            .background(screen == item ? AppPalette.accent : Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
+                            .foregroundStyle(screen == item ? AppPalette.onAccent : Color.primary)
                     }
                     .accessibilityAddTraits(screen == item ? .isSelected : [])
                     .accessibilityIdentifier("screen-\(item.kind.rawValue)")
@@ -227,7 +207,7 @@ struct ContentView: View {
                 Text(screen.rawValue).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                 if screen == .annual || screen == .masa {
                     Text("Godišnji ciklus \(String(year))–\(String(year + 1))")
-                        .font(.headline).foregroundStyle(.secondary)
+                        .font(.headline).foregroundStyle(AppPalette.secondaryText)
                 }
                 if let person {
                     Menu {
@@ -240,11 +220,11 @@ struct ContentView: View {
                         Label(person.name, systemImage: "person.crop.circle").font(.headline)
                     }
                     Text("\(BirthMoment.display(person.birthDate, zoneID: person.timeZone)) · \(person.timeZone)")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     Text("Koordinate: \(person.latitude, specifier: "%.7f")°, \(person.longitude, specifier: "%.7f")°")
-                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                        .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
                     if let place = person.birthPlace, !place.isEmpty {
-                        Text(place).font(.caption).foregroundStyle(.secondary)
+                        Text(place).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     }
                 }
             }
@@ -267,16 +247,16 @@ struct ContentView: View {
                     hasManualAnnualYear = false
                     Task { await selectCurrentAnnualYear(for: person) }
                 }
-                if let annualSelectionError { Text(annualSelectionError).font(.caption).foregroundStyle(.red) }
+                if let annualSelectionError { Text(annualSelectionError).font(.subheadline).foregroundStyle(AppPalette.error) }
                 Text("Godišnja karta počinje u trenutku solarnog povratka, ne 1. siječnja.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             }
         }
         if screen == .dasha || screen == .transit {
             DataCard {
                 DatePicker("Trenutak pregleda", selection: $referenceDate, in: BirthMoment.supportedDates, displayedComponents: [.date, .hourAndMinute])
                     .environment(\.timeZone, TimeZone(identifier: person.timeZone) ?? BirthMoment.utc)
-                Text(person.timeZone).font(.caption).foregroundStyle(.secondary)
+                Text(person.timeZone).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             }
         }
     }
@@ -286,7 +266,7 @@ struct ContentView: View {
         annualSelectionGeneration = token
         annualSelectionError = nil
         let now = Date.now
-        let selectedTimeConvention = timeConvention
+        let selectedTimeConvention = NativeCalculations.pl9TimeConvention
         let work = Task.detached(priority: .userInitiated) {
             guard let zone = TimeZone(identifier: selected.timeZone) else { throw InputError.message("Nepoznata vremenska zona.") }
             if now < selected.birthDate {
@@ -316,9 +296,9 @@ struct ContentView: View {
         case .dasha:
             DashaView(periods: output.mahaDashas, current: output.currentDashas, referenceDate: referenceDate, zoneID: person.timeZone, yearConvention: output.vimshottariYear)
         case .annual:
-            if let annual = output.annual { AnnualView(annual: annual, zoneID: person.timeZone) }
+            if let annual = output.annual { AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika) }
         case .masa:
-            MasaView(months: output.months, zoneID: person.timeZone)
+            MasaView(months: output.months, zoneID: person.timeZone, tajikaReports: output.monthlyTajika)
         case .transit:
             if let transit = output.transit {
                 TransitComparisonView(natal: output.natal, transit: transit, date: referenceDate, zoneID: person.timeZone)
@@ -346,7 +326,7 @@ private struct ErrorCard: View {
     let message: String
     var body: some View {
         DataCard {
-            Label("Provjerite podatke", systemImage: "exclamationmark.triangle").font(.headline).foregroundStyle(.orange)
+            Label("Provjerite podatke", systemImage: "exclamationmark.triangle").font(.headline).foregroundStyle(AppPalette.warning)
             Text(message).font(.subheadline)
         }
     }
@@ -361,7 +341,7 @@ private struct NatalView: View {
             Picker("Divizijska karta", selection: $varga) {
                 ForEach(Varga.allCases) { option in Text(option.label).tag(option) }
             }.pickerStyle(.menu)
-            Text(Ephemeris.backendDescription).font(.caption).foregroundStyle(.secondary)
+            Text(Ephemeris.backendDescription).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         ChartDataView(chart: chart, varga: varga)
         if let special {
@@ -401,7 +381,7 @@ private struct ChartDataView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                Text("Divizijsku kartu nije moguće izračunati.").foregroundStyle(.red)
+                Text("Divizijsku kartu nije moguće izračunati.").foregroundStyle(AppPalette.error)
             }
         }
     }
@@ -417,7 +397,7 @@ private struct ChartDataView: View {
                     Text("Kuća")
                 }
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(AppPalette.secondaryText)
                 Divider().gridCellColumns(4)
                 ForEach(Astro.planetOrder, id: \.self) { name in
                     if let position = chart.positions[name], let sign = try? varga.signIndex(longitude: position.longitude) {
@@ -429,7 +409,7 @@ private struct ChartDataView: View {
                         }
                         if varga == .d1, let nak = try? Nakshatra.at(longitude: position.longitude) {
                             Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                                 .gridCellColumns(4)
                         }
                     }
@@ -444,7 +424,7 @@ private struct ChartDataView: View {
         LabeledContent("Lagna", value: Astro.signs[ascendantSign])
         if varga == .d1 {
             Text("\(AstroMath.position(chart.ascendantLongitude)) · JD \(chart.julianDay, specifier: "%.7f")")
-                .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
         }
         Divider()
         ForEach(Astro.planetOrder, id: \.self) { name in
@@ -461,11 +441,11 @@ private struct ChartDataView: View {
                             .font(.body).monospacedDigit()
                         if let nak = try? Nakshatra.at(longitude: position.longitude) {
                             Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
-                                .font(.subheadline).foregroundStyle(.secondary)
+                                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                         }
                     } else {
                         Text("Kuća \(Astro.house(sign: sign, ascendantSign: ascendantSign)) · natalna dužina \(position.longitude, specifier: "%.5f")°")
-                            .font(.subheadline).monospacedDigit().foregroundStyle(.secondary)
+                            .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
                     }
                 }
                 .accessibilityElement(children: .combine)
@@ -513,15 +493,15 @@ private struct NorthIndianChart: View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
             ZStack {
-                NorthIndianChartFrame().stroke(Color.teal.opacity(0.65), lineWidth: 1)
+                NorthIndianChartFrame().stroke(AppPalette.outline, lineWidth: 2)
                 ForEach(0..<12, id: \.self) { index in
                     VStack(spacing: 2) {
                         Text("\((ascendantSign + index) % 12 + 1)")
-                            .font(.system(size: max(12, side * 0.036), weight: .semibold))
+                            .font(.system(size: max(14, side * 0.036), weight: .semibold))
                         Text(names(in: index + 1))
                             .font(.system(size: max(14, side * 0.044), weight: .bold))
                             .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.85)
+                            .minimumScaleFactor(0.95)
                             .lineLimit(3)
                     }
                     .frame(width: side * 0.20, height: side * 0.16)
@@ -544,7 +524,7 @@ private struct GulikaRows: View {
             if let mandi = gulika.mandiLongitude { LabeledContent("Mandi", value: AstroMath.position(mandi)) }
             if let ghatikas = gulika.mandiGhatikas { LabeledContent("Mandi · ghatike", value: String(format: "%.2f", ghatikas)) }
         } else if let error {
-            Text("Gulika / Mandi: \(error)").font(.caption).foregroundStyle(.secondary)
+            Text("Gulika / Mandi: \(error)").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 }
@@ -559,14 +539,14 @@ private struct DashaView: View {
     var body: some View {
         DataCard {
             Text("Vimshottari · 5 razina").font(.headline)
-            Text(BirthMoment.display(referenceDate, zoneID: zoneID, seconds: true)).font(.caption).foregroundStyle(.secondary)
+            Text(BirthMoment.display(referenceDate, zoneID: zoneID, seconds: true)).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(Array(current.enumerated()), id: \.offset) { index, period in
                 PeriodRow(period: period, title: "\(levels[min(index, levels.count - 1)]) · \(period.lord)", zoneID: zoneID)
             }
         }
         DataCard {
             Text("Mahadaše i podrazdoblja").font(.headline)
-            Text("Godina = \(yearConvention == .julian ? "365,25" : "365,2425") dana. Prvo puno razdoblje može početi prije rođenja.").font(.caption).foregroundStyle(.secondary)
+            Text("Godina = \(yearConvention == .julian ? "365,25" : "365,2425") dana. Prvo puno razdoblje može početi prije rođenja.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(Array(periods.enumerated()), id: \.offset) { _, period in
                 DashaDisclosure(period: period, depth: 0, zoneID: zoneID)
             }
@@ -606,15 +586,96 @@ private struct PeriodRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title ?? period.lord).font(.subheadline.weight(.semibold))
             Text("\(BirthMoment.display(period.start, zoneID: zoneID, seconds: true)) – \(BirthMoment.display(period.end, zoneID: zoneID, seconds: true))")
-                .font(.caption).foregroundStyle(.secondary).monospacedDigit()
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText).monospacedDigit()
         }.padding(.vertical, 4).accessibilityElement(children: .combine)
+    }
+}
+
+private enum TajikaYogaLabels {
+    static func name(_ name: String) -> String {
+        ["Isarapha": "Esharpha", "Nakta": "Nakata", "Manau": "Manua",
+         "Kambula": "Kamboola", "Radda": "Rudda", "Duparikutha": "Duphali-Kutta",
+         "Duttota": "Dutthotta-Daivira", "Ishkavala": "Iqabala"][name] ?? name
+    }
+}
+
+private struct ActiveTajikaYogasCard: View {
+    let groups: [TajikaYogaGroup]
+    let identifier: String
+
+    var body: some View {
+        DataCard {
+            Text("Aktivne Tajika yoge").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            if groups.isEmpty {
+                Text("U ovoj karti nisu pronađene aktivne yoge prema podržanim pravilima.")
+            } else {
+                ForEach(groups) { group in
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(TajikaYogaLabels.name(group.name)).font(.headline)
+                        ForEach(group.formations) { formation in
+                            VStack(alignment: .leading, spacing: 4) {
+                                if formation.pair.isEmpty {
+                                    Text("Cijela karta")
+                                } else {
+                                    Text(formation.pair.joined(separator: " – ")).font(.body.weight(.medium))
+                                }
+                                if !formation.helpers.isEmpty {
+                                    Text("Sudjeluju: " + formation.helpers.joined(separator: ", "))
+                                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    Divider()
+                }
+            }
+            Text("Prikazane su aktivne yoge koje dostupna pravila mogu utvrditi iz ove karte.")
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
+    }
+}
+
+private struct TajikaAspectsCard: View {
+    let report: TajikaChartReport
+    let identifier: String
+
+    var body: some View {
+        DataCard {
+            Text("Tajika aspekti").font(.title3.bold()).accessibilityAddTraits(.isHeader)
+            Text("Aspekti po stupnjevima · unutar orbisa obaju planeta")
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            relations(report.ithasala, heading: "Ithasala · primjena")
+            Divider()
+            relations(report.isarapha, heading: "Esharpha · separacija")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    @ViewBuilder private func relations(_ relations: [TajikaRelation], heading: String) -> some View {
+        Text(heading).font(.headline)
+        if relations.isEmpty {
+            Text("Nema parova.").foregroundStyle(AppPalette.secondaryText)
+        }
+        ForEach(relations) { relation in
+            VStack(alignment: .leading, spacing: 6) {
+                Text("\(relation.planetA) – \(relation.planetB) · \(relation.aspect ?? "–")")
+                    .font(.body.weight(.medium))
+                Text("Odstupanje \(relation.orbDifference, specifier: "%.4f")° · orbis \(relation.combinedOrb, specifier: "%.2f")°")
+                    .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 
 private struct AnnualView: View {
     let annual: AnnualResult
     let zoneID: String
-    @State private var karyeshaHouse = 7
+    let tajika: TajikaChartReport?
     @State private var fixedMuddaOffset = false
     private var muddaZoneID: String {
         ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedMuddaOffset)
@@ -622,16 +683,19 @@ private struct AnnualView: View {
     var body: some View {
         ChartDataView(chart: annual.chart)
         MonitorColumns {
+            yogasCard
+        } right: {
+            aspectsCard
+        }
+        MonitorColumns {
             VStack(alignment: .leading, spacing: 16) {
                 summaryCard
                 specialCard
-                aspectsCard
                 sahamsCard
             }
         } right: {
             VStack(alignment: .leading, spacing: 16) {
                 lordCard
-                yogasCard
                 muddaCard
             }
         }
@@ -647,7 +711,7 @@ private struct AnnualView: View {
             LabeledContent("Muntha", value: AstroMath.positionDMS(annual.munthaLongitude))
             LabeledContent("Vladar Munthe", value: annual.munthaLord)
             LabeledContent("Dnevni povratak", value: annual.isDay ? "Da" : "Ne")
-            Text(zoneID).font(.caption).foregroundStyle(.secondary)
+            Text(zoneID).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 
@@ -667,52 +731,35 @@ private struct AnnualView: View {
             Text(annual.varsheshwaraConvention == .signAspect
                  ? "Kandidat mora aspektirati znak godišnje lagne."
                  : "Kandidat mora aspektirati godišnju lagnu unutar orbisa.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(Array(annual.varsheshwara.candidates.enumerated()), id: \.offset) { _, candidate in
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(candidate.role) · \(candidate.planet)").font(.subheadline.weight(.semibold))
                     Text("Bala \(candidate.strengthScore, specifier: "%.3f") · aspekt lagne: \(candidate.aspectsAscendant ? "da" : "ne")")
-                        .font(.caption).monospacedDigit()
+                        .font(.subheadline).monospacedDigit()
                     Text("Kshetra \(candidate.bala.kshetra, specifier: "%.2f") · Uchcha \(candidate.bala.uchcha, specifier: "%.2f") · Hadda \(candidate.bala.hadda, specifier: "%.2f") · Drekkana \(candidate.bala.drekkana, specifier: "%.2f") · Navamsa \(candidate.bala.navamsa, specifier: "%.2f")")
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 }
                 Divider()
             }
             Text("Hadda: postojeća egipatska tablica termina; povijesna Tajika konvencija nije dodatno potvrđena.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 
-    private var aspectsCard: some View {
-        DataCard {
-            Text("Tajika aspekti").font(.headline)
-            Text("Aspekti po stupnjevima · unutar orbisa obaju planeta")
-                .font(.caption).foregroundStyle(.secondary)
-            relationRows(annual.ithasala, heading: "Ithasala · primjena")
-            relationRows(annual.isarapha, heading: "Isarapha · separacija")
+    @ViewBuilder private var aspectsCard: some View {
+        if let tajika {
+            TajikaAspectsCard(report: tajika, identifier: "annual-tajika-aspects")
+        } else {
+            ErrorCard(message: "Tajika aspekti nisu dostupni.")
         }
     }
 
-    private var yogasCard: some View {
-        DataCard {
-            Text("Tajika yoge · odabrani par").font(.headline)
-            Picker("Kuća Karyeshe", selection: $karyeshaHouse) {
-                ForEach(1...12, id: \.self) { Text("Kuća \($0)").tag($0) }
-            }
-            let asc = annual.chart.ascendantSign
-            let lagnesha = Astro.signLords[asc]
-            let karyesha = Astro.signLords[(asc + karyeshaHouse - 1) % 12]
-            LabeledContent("Lagnesha / Karyesha", value: "\(lagnesha) / \(karyesha)")
-            if let yogas = try? Tajika.karyeshaYogas(lagnesha: lagnesha, karyesha: karyesha, positions: annual.chart.positions, ascendantSign: asc, speedConvention: .ephemeris, aspectConvention: annual.tajikaConvention) {
-                ForEach(Array(yogas.enumerated()), id: \.offset) { _, yoga in
-                    LabeledContent(yoga.name, value: yoga.applicable ? (yoga.found ? "Da" : "Ne") : "Nije primjenjivo")
-                }
-            }
-            if let global = try? Tajika.globalYogas(positions: annual.chart.positions, ascendantSign: asc, speedConvention: .ephemeris, aspectConvention: annual.tajikaConvention) {
-                ForEach(Array(global.enumerated()), id: \.offset) { _, yoga in
-                    LabeledContent(yoga.name, value: yoga.applicable ? (yoga.found ? "Da" : "Ne") : "Nije primjenjivo")
-                }
-            }
+    @ViewBuilder private var yogasCard: some View {
+        if let tajika {
+            ActiveTajikaYogasCard(groups: tajika.activeYogas, identifier: "annual-active-yogas")
+        } else {
+            ErrorCard(message: "Tajika yoge nisu dostupne.")
         }
     }
 
@@ -722,7 +769,7 @@ private struct AnnualView: View {
             ForEach(Sahams.order, id: \.self) { name in
                 if let value = annual.sahams[name] { LabeledContent(name, value: AstroMath.position(value)) }
             }
-            Text("Vivaha i Putra: bez noćnog obrata. Zadržana korekcija luka +30°.").font(.caption).foregroundStyle(.secondary)
+            Text("Vivaha i Putra: bez noćnog obrata. Zadržana korekcija luka +30°.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 
@@ -732,7 +779,7 @@ private struct AnnualView: View {
             Text(annual.muddaYearConvention == .fixedGregorianYear
                  ? "Mudda godina: 365,2425 dana. Početno podrazdoblje čuva protekli dio natalne nakshatre."
                  : "360 tradicionalnih dijelova razmjerno do sljedećeg solarnog povratka.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ReportTimeZonePicker(zoneID: zoneID, referenceDate: annual.returnDate, fixed: $fixedMuddaOffset)
             ForEach(Array(annual.muddaDasha.enumerated()), id: \.offset) { _, period in
                 DisclosureGroup {
@@ -745,22 +792,11 @@ private struct AnnualView: View {
                             PeriodRow(period: child, zoneID: muddaZoneID)
                         }
                     } else {
-                        Text("Podrazdoblja nisu dostupna.").foregroundStyle(.secondary)
+                        Text("Podrazdoblja nisu dostupna.").foregroundStyle(AppPalette.secondaryText)
                     }
                 } label: {
                     PeriodRow(period: period, zoneID: muddaZoneID)
                 }
-            }
-        }
-    }
-    @ViewBuilder private func relationRows(_ relations: [TajikaRelation], heading: String) -> some View {
-        Text(heading).font(.subheadline.weight(.semibold))
-        if relations.isEmpty { Text("Nema parova.").font(.caption).foregroundStyle(.secondary) }
-        ForEach(Array(relations.enumerated()), id: \.offset) { _, relation in
-            VStack(alignment: .leading, spacing: 3) {
-                Text("\(relation.planetA) — \(relation.planetB) · \(relation.aspect ?? "–")").font(.subheadline)
-                Text("Odstupanje \(relation.orbDifference, specifier: "%.4f")° · orbis \(relation.combinedOrb, specifier: "%.2f")°")
-                    .font(.caption).monospacedDigit().foregroundStyle(.secondary)
             }
         }
     }
@@ -769,6 +805,7 @@ private struct AnnualView: View {
 private struct MasaView: View {
     let months: [MasaResult]
     let zoneID: String
+    let tajikaReports: [Int: TajikaChartReport]
     @State private var selectedMonth = 1
     @State private var fixedOffset = false
     private var reportZoneID: String {
@@ -782,12 +819,12 @@ private struct MasaView: View {
             Picker("Masa", selection: $selectedMonth) {
                 ForEach(months) { Text("Masa \($0.monthNumber) · \(BirthMoment.display($0.returnDate, zoneID: reportZoneID))").tag($0.monthNumber) }
             }.pickerStyle(.menu)
-            Text("Prvi ulazak je Varsha Praveša; svaki sljedeći prati natalno Sunce +30°.").font(.caption).foregroundStyle(.secondary)
+            Text("Prvi ulazak je Varsha Praveša; svaki sljedeći prati natalno Sunce +30°.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         if let month {
             DataCard {
                 LabeledContent("Masa \(month.monthNumber)", value: BirthMoment.display(month.returnDate, zoneID: reportZoneID, seconds: true))
-                Text(reportZoneID).font(.caption).foregroundStyle(.secondary)
+                Text(reportZoneID).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 if let lord = month.monthLord {
                     LabeledContent("Vladar mjeseca", value: lord.winner?.planet ?? "Nema kvalificiranog kandidata")
                     DisclosureGroup("Kandidati za vladara mjeseca") {
@@ -795,7 +832,7 @@ private struct MasaView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("\(candidate.role) · \(candidate.planet)")
                                 Text("Bala \(candidate.strengthScore, specifier: "%.2f") · aspekt znaka lagne: \(candidate.aspectsAscendant ? "da" : "ne")")
-                                    .font(.caption).foregroundStyle(.secondary)
+                                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                             }
                         }
                     }
@@ -806,6 +843,15 @@ private struct MasaView: View {
                 }
             }
             ChartDataView(chart: month.chart)
+            if let report = tajikaReports[month.monthNumber] {
+                MonitorColumns {
+                    ActiveTajikaYogasCard(groups: report.activeYogas, identifier: "monthly-active-yogas")
+                } right: {
+                    TajikaAspectsCard(report: report, identifier: "monthly-tajika-aspects")
+                }
+            } else {
+                ErrorCard(message: "Tajika izvještaj za odabrani mjesec nije dostupan.")
+            }
             DataCard {
                 LabeledContent("Arudha Lagna", value: Astro.signs[month.arudhaSign])
                 LabeledContent("Bhrigu Bindu", value: AstroMath.position(month.bhriguBinduLongitude))
@@ -860,7 +906,7 @@ private struct PersonEditor: View {
                     TextField("Naziv mjesta (opcionalno)", text: $birthPlace)
                         .accessibilityIdentifier("person-birthplace")
                     Text("Odabir grada automatski popunjava koordinate i vremensku zonu. Pretraga radi bez interneta.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 }
                 SwiftUI.Section {
                     DatePicker("Datum i lokalno vrijeme rođenja", selection: $wallClock, in: BirthMoment.supportedDates, displayedComponents: [.date, .hourAndMinute])
@@ -888,12 +934,12 @@ private struct PersonEditor: View {
                                 Text("\(index + 1). · \(BirthMoment.display(date)) UTC").tag(Optional(index))
                             }
                         }
-                        Text("Ovo lokalno vrijeme pojavljuje se dvaput pri promjeni sata. Odaberite točan UTC trenutak.").font(.caption)
+                        Text("Ovo lokalno vrijeme pojavljuje se dvaput pri promjeni sata. Odaberite točan UTC trenutak.").font(.subheadline)
                     } else if let date = candidates.first {
                         LabeledContent("UTC trenutak", value: BirthMoment.display(date, seconds: true))
                     } else {
                         Text(TimeZone(identifier: zone) == nil ? "Nepoznata vremenska zona." : "Ovo lokalno vrijeme ne postoji zbog promjene sata. Odaberite drugo vrijeme.")
-                            .font(.caption).foregroundStyle(.red)
+                            .font(.subheadline).foregroundStyle(AppPalette.error)
                     }
                 } header: { Text("Rođenje") } footer: {
                     Text("Unesite vrijeme zapisano na mjestu rođenja. Odabrana zona automatski primjenjuje povijesni pomak i ljetno računanje vremena.")
@@ -904,7 +950,7 @@ private struct PersonEditor: View {
                 } header: { Text("Koordinate mjesta rođenja") } footer: {
                     Text("Sjever i istok su pozitivni; jug i zapad negativni. Za usporedbu s drugim programom unesite iste koordinate; točka u bazi gradova može se razlikovati. Ručni unos radi bez interneta.")
                 }
-                if let error { SwiftUI.Section { Text(error).foregroundStyle(.red) } }
+                if let error { SwiftUI.Section { Text(error).foregroundStyle(AppPalette.error) } }
             }
             .navigationTitle(person == nil ? "Nova osoba" : "Uredi osobu")
             .navigationBarTitleDisplayMode(.inline)
@@ -959,7 +1005,7 @@ private struct PeopleView: View {
     var body: some View {
         NavigationStack {
             List {
-                if store.people.isEmpty { Text("Još nema spremljenih osoba.").foregroundStyle(.secondary) }
+                if store.people.isEmpty { Text("Još nema spremljenih osoba.").foregroundStyle(AppPalette.secondaryText) }
                 ForEach(store.people) { person in
                     Button {
                         selectedID = person.id
@@ -968,15 +1014,15 @@ private struct PeopleView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(person.name).foregroundStyle(.primary)
                             Text("\(BirthMoment.display(person.birthDate, zoneID: person.timeZone)) · \(person.timeZone)")
-                                .font(.caption).foregroundStyle(.secondary)
+                                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                         }
                     }
                     .swipeActions(edge: .trailing) {
                         Button("Obriši", role: .destructive) { deleting = person }
-                        Button("Uredi") { editing = person }.tint(.teal)
+                        Button("Uredi") { editing = person }.tint(AppPalette.accent)
                     }
                 }
-                if let error { Text(error).foregroundStyle(.red) }
+                if let error { Text(error).foregroundStyle(AppPalette.error) }
             }
             .navigationTitle("Osobe")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Gotovo") { dismiss() } } }
@@ -1077,7 +1123,7 @@ private struct ReportTimeZonePicker: View {
         .pickerStyle(.menu)
         if fixed {
             Text("Stalni pomak s početka godine; bez promjene na ljetno vrijeme.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 }

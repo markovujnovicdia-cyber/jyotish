@@ -45,9 +45,10 @@ Both targets share `NativeCalculations` and the core package. They select:
 | Annual/monthly lords | Sign-aspect qualification; monthly candidates include annual lord | Six visible monthly ML labels; explicit year-lord diagnosis |
 | Muntha | Full natal degree plus completed years; continuous monthly progression | Six visible monthly increments within 1″ |
 
-The app's **Model vremena** selector controls the time convention separately.
-Changing it recomputes the same selected annual year, without resetting the
-comparison to the currently active annual year.
+The application now exposes **only the PL9 reference profile**. Its requests
+cannot select another time model; old saved model preferences are ignored.
+Native calculations and automatic annual-year selection share the same fixed
+profile. Alternate core APIs remain available for numerical regression tests.
 
 ### Reference time model
 
@@ -64,9 +65,9 @@ commit and formula instead of claiming a particular engine version.
 
 The alternate forecast applies after fractional year 2019; earlier epochs keep
 the current observed Swiss model. It is a comparison profile, not a complete
-historical engine. The **Aktualni Swiss** option retains the current Delta-T
-model. Every calculation restores its selected convention under the ephemeris
-lock; interleaving modes is tested.
+historical engine. The current Swiss time convention remains in the core for
+independent comparisons, with no application selector. Every calculation
+restores its convention under the ephemeris lock; interleaving modes is tested.
 
 At the printed annual UTC, current Swiss Delta-T is about 68.8008 seconds and
 the historical forecast about 82.2088 seconds. With the latter, the real native
@@ -132,15 +133,17 @@ Mahatmya, Asha, Samartha, Gaurava, Jeeva, Kali, Mrityu, Paradara, Vanik and
 Karyasiddhi. Their formulas are not inferred from a single numerical result.
 Aliases include Yasa/Yasha, Bhratru/Bhratri, Pitru/Pitri, Raja/Rajya, Matru/Matri.
 
-Selected Lagnesha/Karyesha checks are not the complete chart-wide PL9 yoga
-report. Gairi-Kamboola and Kutta remain absent; several other yogas have
+Annual and monthly views now show supported active chart-wide yoga groups,
+without a Lagnesha/Karyesha house picker. The report deliberately excludes
+question-dependent and undefined predicates; it is not the complete sixteen-yoga
+PL9 report. See [PL9_REPORTS_ACCESSIBILITY.md](PL9_REPORTS_ACCESSIBILITY.md). Gairi-Kamboola and Kutta remain absent; several other yogas have
 remaining definition or scope differences. Strength thresholds and “unqualified
 Moon” are not numerically specified by the supplied report. Roga's supplied
 case is daytime; its night reversal remains the inherited convention.
 
 ## Validation
 
-All **109 core XCTest tests pass** in Linux Debug and Release. They include
+All **118 core XCTest tests pass** in Linux Debug and Release. They include
 external report checks, historical-forecast values from a separately compiled
 authoritative source, time-mode isolation, Sripati/lord selection, degree-based
 Vimshottari balance and the original unchanged Python-reference checks.

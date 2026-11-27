@@ -41,15 +41,15 @@ public struct TransitComparisonView: View {
             Text("Natalna i tranzitna karta").font(.headline)
             Text(BirthMoment.display(date, zoneID: zoneID, seconds: true))
                 .font(.body).monospacedDigit()
-            Text(zoneID).font(.subheadline).foregroundStyle(.secondary)
+            Text(zoneID).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             Picker("Kuće promatrane od", selection: $reference) {
                 ForEach(TransitReference.allCases) { option in Text(option.rawValue).tag(option) }
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("transit-reference")
             HStack(spacing: 16) {
-                Label("N · natalno", systemImage: "circle.fill").foregroundStyle(.teal)
-                Label("T · tranzitno", systemImage: "diamond.fill").foregroundStyle(.orange)
+                Label("N · natalno", systemImage: "circle.fill").foregroundStyle(AppPalette.accent)
+                Label("T · tranzitno", systemImage: "diamond.fill").foregroundStyle(AppPalette.comparison)
             }
             .font(.subheadline.weight(.semibold))
             TransitOverlayChart(natal: natal, rows: rows, referenceSign: referenceSign(), reference: reference)
@@ -57,7 +57,7 @@ public struct TransitComparisonView: View {
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("transit-overlay-chart")
             Text("Prva kuća: \(Astro.signs[referenceSign()]). Oba sloja prikazuju položaje u istom zodijaku.")
-                .font(.subheadline).foregroundStyle(.secondary)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         TransitCard {
             Text("Položaji i kuće").font(.headline)
@@ -101,18 +101,18 @@ private struct TransitPositionRow: View {
                 Spacer()
                 if row.isRetrograde {
                     Label("Retrogradno", systemImage: "arrow.uturn.backward")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 }
             }
             LabeledContent("N · natalno", value: position(natalPosition))
-                .font(.body).foregroundStyle(.teal)
+                .font(.body).foregroundStyle(AppPalette.accent)
             LabeledContent("T · tranzitno", value: String(format: "%@ · %.4f°", row.sign, row.degreeInSign))
-                .font(.body).foregroundStyle(.orange)
+                .font(.body).foregroundStyle(AppPalette.comparison)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { houseLabels }
                 VStack(alignment: .leading, spacing: 4) { houseLabels }
             }
-            .font(.subheadline).foregroundStyle(.secondary)
+            .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .combine)
@@ -153,7 +153,7 @@ private struct TransitOverlayChart: View {
         GeometryReader { geometry in
             let side = min(geometry.size.width, geometry.size.height)
             ZStack {
-                NorthIndianChartFrame().stroke(Color.teal.opacity(0.6), lineWidth: 1)
+                NorthIndianChartFrame().stroke(AppPalette.outline, lineWidth: 2)
                 ForEach(0..<12, id: \.self) { index in
                     TransitHouseCell(sign: (referenceSign + index) % 12 + 1,
                                      natalLabels: natalLabels(house: index + 1),
@@ -177,18 +177,18 @@ private struct TransitHouseCell: View {
     var body: some View {
         VStack(spacing: 2) {
             Text("\(sign)")
-                .font(.system(size: max(12, side * 0.036), weight: .semibold))
+                .font(.system(size: max(14, side * 0.036), weight: .semibold))
             if !natalLabels.isEmpty {
-                Text("N \(natalLabels)").foregroundStyle(.teal)
-                    .font(.system(size: max(13, side * 0.041), weight: .bold))
+                Text("N \(natalLabels)").foregroundStyle(AppPalette.accent)
+                    .font(.system(size: max(14, side * 0.041), weight: .bold))
             }
             if !transitLabels.isEmpty {
-                Text("T \(transitLabels)").foregroundStyle(.orange)
-                    .font(.system(size: max(13, side * 0.041), weight: .bold))
+                Text("T \(transitLabels)").foregroundStyle(AppPalette.comparison)
+                    .font(.system(size: max(14, side * 0.041), weight: .bold))
             }
         }
         .multilineTextAlignment(.center)
         .lineLimit(3)
-        .minimumScaleFactor(0.85)
+        .minimumScaleFactor(0.95)
     }
 }
