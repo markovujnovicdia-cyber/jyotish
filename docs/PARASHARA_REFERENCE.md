@@ -149,13 +149,20 @@ Strength thresholds and “unqualified
 Moon” are not numerically specified by the supplied report. Saham day/night
 rules also have independent direct-input tests; the user's annual case is daytime.
 
+The [all-sixteen Tajika audit](TAJIKA_ALL16_AUDIT.md) preserves the primary
+observations and a broader 161-chart secondary comparison. Two individually
+matching additional predicates remain research-only: their relation model
+cannot be mixed unconditionally with the existing report, and the complete
+candidate has counterexamples. Current six-family runtime coverage is unchanged.
+
 ## Validation
 
-All **203 core XCTest tests pass** in Linux Debug and Release. They include
+All **206 core XCTest tests pass** in Linux Debug and Release. They include
 the full twenty-Saham comparison, independent time/angle and day/night tests,
 time-mode isolation, Sripati/lord selection, degree-based Vimshottari balance
 and the original unchanged Python-reference checks. The previous 190-test
-result belongs to the earlier profile baseline.
+result belongs to the earlier profile baseline. Three newer fixture-integrity
+tests preserve source observations; they do not certify all sixteen Tajika rules.
 
 The actual application calculation bridge is also compiled and executed with
 a temporary Combine shim: the fixed PL9 profile, six/three pair sets,

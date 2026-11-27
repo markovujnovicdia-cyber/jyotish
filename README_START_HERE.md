@@ -93,8 +93,8 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**203 XCTest testa prolaze u Debug i Release konfiguraciji**; prethodni
-rezultat sa 190 testova pripada ranijoj referentnoj inačici. Referentni slučajevi
+**206 XCTest testova prolazi u Debug i Release konfiguraciji**; raniji
+rezultati s 203 i 190 testova pripadaju prethodnim referentnim inačicama. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
 Ispravljena je i pogreška simulatora: Swiss Ephemeris tiho odbacuje putanje
@@ -156,3 +156,5 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 [Ispravak Masa Pravesha: svih 12 vladara odgovara PL9 izvještaju](docs/MASA_LORD_PL9_FIX.md).
 
 [Ispravak postojećih 20 sahama, geometrije i vremena bez dodavanja novih](docs/SAHAMS_EXISTING_CORRECTION.md).
+
+[Audit svih 16 Tajika yoga: šest podržanih u aplikaciji, potpuni dokazi i preostale razlike](docs/TAJIKA_ALL16_AUDIT.md).

@@ -1,0 +1,2274 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "repository": "https://github.com/rhuan28/ganaka",
+    "commit": "08589fa0c0b2b75bb4c99303016f1c651f610035",
+    "kind": "Secondary claimed PL9 annual TEMPO PDF transcriptions; original PDFs/extractor are not available in this checkout",
+    "natalMetadataPath": "packages/oracle/refset-tempo.json",
+    "natalMetadataSha256": "17e8b1a15b531905912e3855c19e3b53fb5f37d85f277db1ffb69bb9d448707f",
+    "presenceSemantics": "All sixteen source presence flags and all sixteen pair strings are explicit; empty pairs do not imply absence",
+    "scope": "Annual printed-input observations only; the monthly tables contain no yoga oracles",
+    "limits": [
+      "The independent user ta.pdf remains the primary source and reports Nakata present, unlike this source corpus.",
+      "The source bench documents unresolved Tambira/Manua/Kamboola observations and skips Kutta comparison; raw expected facts are preserved here.",
+      "Seven families have no positive examples in the supported default corpus. This selection does not establish positive behavior for all sixteen.",
+      "Age-zero printed charts remain useful direct-input observations; no annual-year-selection or astronomy accuracy claim is made."
+    ]
+  },
+  "familyOrder": [
+    {
+      "name": "Ishkavala",
+      "sourceName": "Iqabala"
+    },
+    {
+      "name": "Induvara",
+      "sourceName": "Induvara"
+    },
+    {
+      "name": "Ithasala",
+      "sourceName": "Ithasala"
+    },
+    {
+      "name": "Isarapha",
+      "sourceName": "Esharpha"
+    },
+    {
+      "name": "Nakta",
+      "sourceName": "Nakata"
+    },
+    {
+      "name": "Yamaya",
+      "sourceName": "Yamaya"
+    },
+    {
+      "name": "Manau",
+      "sourceName": "Manua"
+    },
+    {
+      "name": "Kambula",
+      "sourceName": "Kamboola"
+    },
+    {
+      "name": "Gairi-Kambula",
+      "sourceName": "Gairi-Kamboola"
+    },
+    {
+      "name": "Khallasara",
+      "sourceName": "Khallsara"
+    },
+    {
+      "name": "Radda",
+      "sourceName": "Rudda"
+    },
+    {
+      "name": "Duparikutha",
+      "sourceName": "Duphali-Kutta"
+    },
+    {
+      "name": "Duttota",
+      "sourceName": "Dutthotta-Daivira"
+    },
+    {
+      "name": "Tambira",
+      "sourceName": "Tambira"
+    },
+    {
+      "name": "Kutta",
+      "sourceName": "Kutta"
+    },
+    {
+      "name": "Durupha",
+      "sourceName": "Durupha"
+    }
+  ],
+  "sourcePlanetNames": {
+    "sun": "Sunce",
+    "moon": "Mjesec",
+    "mars": "Mars",
+    "mercury": "Merkur",
+    "jupiter": "Jupiter",
+    "venus": "Venera",
+    "saturn": "Saturn"
+  },
+  "selection": {
+    "reportCount": 12,
+    "maximumReportedAge": 120,
+    "positiveCountsInFamilyOrder": [
+      3,
+      0,
+      12,
+      9,
+      0,
+      0,
+      9,
+      6,
+      0,
+      0,
+      10,
+      1,
+      0,
+      1,
+      3,
+      0
+    ],
+    "selectedBeforeImplementationComparison": true
+  },
+  "cases": [
+    {
+      "id": "ref-0129",
+      "sourceClock": "2000",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2000/ref-0129.json",
+      "sourceSha256": "aba3dc6a232b11619bfcd6b1904f61b086ac815ee5e89c69cbc4682f119653aa",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2000 (the 72 returns: see the 2030 set), PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "6 May 2005",
+      "printedAnnualTime": "10:46:55",
+      "reportedCompletedYears": 0,
+      "latitude": 41.8452778,
+      "longitudeEast": -21.5483333,
+      "ascendantLongitude": 89.3736111111111,
+      "printedAscendant": "Gem 29:22:25",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 22.075555555555557,
+          "speed": 0.9686111111111111,
+          "printedLongitude": "Ari 22:04:32",
+          "printedSpeed": "00:58:07",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 358.7316666666667,
+          "speed": 13.365,
+          "printedLongitude": "Pis 28:43:54",
+          "printedSpeed": "13:21:54",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Mars",
+          "longitude": 309.9297222222222,
+          "speed": 0.7238888888888889,
+          "printedLongitude": "Aqu 09:55:47",
+          "printedSpeed": "00:43:26",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Merkur",
+          "longitude": 357.2136111111111,
+          "speed": 1.3866666666666667,
+          "printedLongitude": "Pis 27:12:49",
+          "printedSpeed": "01:23:12",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 166.3113888888889,
+          "speed": -0.08499999999999999,
+          "printedLongitude": "Vir 16:18:41",
+          "printedSpeed": "-00:05:06",
+          "printedRC": "R",
+          "printedDignity": "Grt.En."
+        },
+        {
+          "name": "Venera",
+          "longitude": 31.482777777777777,
+          "speed": 1.231388888888889,
+          "printedLongitude": "Tau 01:28:58",
+          "printedSpeed": "01:13:53",
+          "printedRC": "C",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Saturn",
+          "longitude": 88.26944444444445,
+          "speed": 0.07583333333333334,
+          "printedLongitude": "Gem 28:16:10",
+          "printedSpeed": "00:04:33",
+          "printedRC": "",
+          "printedDignity": "Grt.Fr."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 22.5,
+          "uchcha": 18.66,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 14.98
+        },
+        "Mjesec": {
+          "graha": 7.5,
+          "uchcha": 16.19,
+          "hudda": 3.75,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 8.42
+        },
+        "Mars": {
+          "graha": 22.5,
+          "uchcha": 18.67,
+          "hudda": 7.5,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 13.42
+        },
+        "Merkur": {
+          "graha": 7.5,
+          "uchcha": 1.36,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 5.65
+        },
+        "Jupiter": {
+          "graha": 7.5,
+          "uchcha": 12.08,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 3.75,
+          "total": 10.52
+        },
+        "Venera": {
+          "graha": 30.0,
+          "uchcha": 16.17,
+          "hudda": 15.0,
+          "drekkana": 7.5,
+          "navamsha": 2.5,
+          "total": 17.79
+        },
+        "Saturn": {
+          "graha": 7.5,
+          "uchcha": 7.59,
+          "hudda": 15.0,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 9.71
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "mercury-saturn,sun-saturn,moon-saturn",
+        "moon-mercury",
+        "",
+        "",
+        "mercury-saturn,sun-saturn",
+        "",
+        "",
+        "",
+        "mercury-saturn,sun-saturn",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": [
+        "yoga Tambira"
+      ]
+    },
+    {
+      "id": "ref-0006",
+      "sourceClock": "2000",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2000/ref-0006.json",
+      "sourceSha256": "c80e7a085653baaf5b3e153f7d7a390935d3803b802016af4feaf2dcbcc8dabd",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2000 (the 72 returns: see the 2030 set), PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "24 August 1999",
+      "printedAnnualTime": "09:23:29",
+      "reportedCompletedYears": 96,
+      "latitude": 7.4175,
+      "longitudeEast": 24.6616667,
+      "ascendantLongitude": 204.0575,
+      "printedAscendant": "Lib 24:03:27",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 126.93583333333333,
+          "speed": 0.9636111111111111,
+          "printedLongitude": "Leo 06:56:09",
+          "printedSpeed": "00:57:49",
+          "printedRC": "",
+          "printedDignity": "Moolt."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 275.9288888888889,
+          "speed": 12.518055555555556,
+          "printedLongitude": "Cap 05:55:44",
+          "printedSpeed": "12:31:05",
+          "printedRC": "",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Mars",
+          "longitude": 210.4013888888889,
+          "speed": 0.5955555555555556,
+          "printedLongitude": "Sco 00:24:05",
+          "printedSpeed": "00:35:44",
+          "printedRC": "",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Merkur",
+          "longitude": 112.45527777777778,
+          "speed": 1.7644444444444445,
+          "printedLongitude": "Can 22:27:19",
+          "printedSpeed": "01:45:52",
+          "printedRC": "",
+          "printedDignity": "Grt.En."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 11.137222222222222,
+          "speed": 0.0025,
+          "printedLongitude": "Ari 11:08:14",
+          "printedSpeed": "00:00:09",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 120.79694444444445,
+          "speed": -0.5955555555555556,
+          "printedLongitude": "Leo 00:47:49",
+          "printedSpeed": "-00:35:44",
+          "printedRC": "RC",
+          "printedDignity": "Grt.En."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 23.303611111111113,
+          "speed": 0.01,
+          "printedLongitude": "Ari 23:18:13",
+          "printedSpeed": "00:00:36",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 30.0,
+          "uchcha": 7.01,
+          "hudda": 3.75,
+          "drekkana": 7.5,
+          "navamsha": 2.5,
+          "total": 12.69
+        },
+        "Mjesec": {
+          "graha": 7.5,
+          "uchcha": 6.99,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 5.5
+        },
+        "Mars": {
+          "graha": 30.0,
+          "uchcha": 10.27,
+          "hudda": 15.0,
+          "drekkana": 10.0,
+          "navamsha": 3.75,
+          "total": 17.25
+        },
+        "Merkur": {
+          "graha": 7.5,
+          "uchcha": 14.16,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 7.29
+        },
+        "Jupiter": {
+          "graha": 15.0,
+          "uchcha": 10.68,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 11.42
+        },
+        "Venera": {
+          "graha": 7.5,
+          "uchcha": 6.24,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 8.44
+        },
+        "Saturn": {
+          "graha": 15.0,
+          "uchcha": 0.37,
+          "hudda": 7.5,
+          "drekkana": 7.5,
+          "navamsha": 3.75,
+          "total": 8.53
+        }
+      },
+      "reportedPresence": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-jupiter,sun-jupiter,mercury-saturn,venus-mars",
+        "moon-mars,sun-mars",
+        "",
+        "",
+        "moon-jupiter,mercury-saturn,sun-jupiter",
+        "sun-jupiter",
+        "",
+        "",
+        "moon-jupiter,mercury-saturn,sun-jupiter",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0010",
+      "sourceClock": "2000",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2000/ref-0010.json",
+      "sourceSha256": "faa18378fa3e93f9e3bd45945548dbb1f32a8c43306c9247f17f792782cb03fd",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2000 (the 72 returns: see the 2030 set), PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "27 May 1999",
+      "printedAnnualTime": "23:51:18",
+      "reportedCompletedYears": 4,
+      "latitude": 44.2377778,
+      "longitudeEast": 150.6744444,
+      "ascendantLongitude": 113.20305555555555,
+      "printedAscendant": "Can 23:12:11",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 42.39944444444444,
+          "speed": 0.9594444444444444,
+          "printedLongitude": "Tau 12:23:58",
+          "printedSpeed": "00:57:34",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 197.4636111111111,
+          "speed": 11.895,
+          "printedLongitude": "Lib 17:27:49",
+          "printedSpeed": "11:53:42",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Mars",
+          "longitude": 180.95361111111112,
+          "speed": -0.09722222222222221,
+          "printedLongitude": "Lib 00:57:13",
+          "printedSpeed": "-00:05:50",
+          "printedRC": "R",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Merkur",
+          "longitude": 45.15638888888889,
+          "speed": 2.1941666666666664,
+          "printedLongitude": "Tau 15:09:23",
+          "printedSpeed": "02:11:39",
+          "printedRC": "C",
+          "printedDignity": "Grt.Fr."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 0.32111111111111107,
+          "speed": 0.20833333333333334,
+          "printedLongitude": "Ari 00:19:16",
+          "printedSpeed": "00:12:30",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 87.07166666666666,
+          "speed": 1.0441666666666667,
+          "printedLongitude": "Gem 27:04:18",
+          "printedSpeed": "01:02:39",
+          "printedRC": "",
+          "printedDignity": "Grt.Fr."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 16.728055555555553,
+          "speed": 0.11972222222222223,
+          "printedLongitude": "Ari 16:43:41",
+          "printedSpeed": "00:07:11",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 15.0,
+          "uchcha": 16.4,
+          "hudda": 3.75,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 10.66
+        },
+        "Mjesec": {
+          "graha": 22.5,
+          "uchcha": 1.73,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 7.93
+        },
+        "Mars": {
+          "graha": 22.5,
+          "uchcha": 6.99,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 3.75,
+          "total": 9.87
+        },
+        "Merkur": {
+          "graha": 15.0,
+          "uchcha": 6.68,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 9.17
+        },
+        "Jupiter": {
+          "graha": 7.5,
+          "uchcha": 9.48,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 8.93
+        },
+        "Venera": {
+          "graha": 15.0,
+          "uchcha": 9.99,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 10.94
+        },
+        "Saturn": {
+          "graha": 7.5,
+          "uchcha": 0.36,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 5.72
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-saturn,mars-jupiter",
+        "mercury-sun",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0143",
+      "sourceClock": "2000",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2000/ref-0143.json",
+      "sourceSha256": "7e5c0b7ff509c1c65a3705ee000d0525b111d90e565e2ccedc9e65b855b6291b",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2000 (the 72 returns: see the 2030 set), PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "12 June 1999",
+      "printedAnnualTime": "15:02:01",
+      "reportedCompletedYears": 119,
+      "latitude": -45.6116667,
+      "longitudeEast": 32.1927778,
+      "ascendantLongitude": 250.19,
+      "printedAscendant": "Sag 10:11:24",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 57.3675,
+          "speed": 0.956111111111111,
+          "printedLongitude": "Tau 27:22:03",
+          "printedSpeed": "00:57:22",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 40.733888888888885,
+          "speed": 15.214444444444444,
+          "printedLongitude": "Tau 10:44:02",
+          "printedSpeed": "15:12:52",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Mars",
+          "longitude": 181.05,
+          "speed": 0.10583333333333333,
+          "printedLongitude": "Lib 01:03:00",
+          "printedSpeed": "00:06:21",
+          "printedRC": "",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Merkur",
+          "longitude": 76.43305555555555,
+          "speed": 1.7149999999999999,
+          "printedLongitude": "Gem 16:25:59",
+          "printedSpeed": "01:42:54",
+          "printedRC": "",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 3.418611111111111,
+          "speed": 0.18694444444444444,
+          "printedLongitude": "Ari 03:25:07",
+          "printedSpeed": "00:11:13",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 102.70916666666666,
+          "speed": 0.9497222222222222,
+          "printedLongitude": "Can 12:42:33",
+          "printedSpeed": "00:56:59",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 18.521666666666665,
+          "speed": 0.10916666666666668,
+          "printedLongitude": "Ari 18:31:18",
+          "printedSpeed": "00:06:33",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 22.5,
+          "uchcha": 14.74,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 13.06
+        },
+        "Mjesec": {
+          "graha": 22.5,
+          "uchcha": 19.14,
+          "hudda": 7.5,
+          "drekkana": 10.0,
+          "navamsha": 2.5,
+          "total": 15.41
+        },
+        "Mars": {
+          "graha": 7.5,
+          "uchcha": 7.01,
+          "hudda": 3.75,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 6.13
+        },
+        "Merkur": {
+          "graha": 30.0,
+          "uchcha": 10.16,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 3.75,
+          "total": 15.66
+        },
+        "Jupiter": {
+          "graha": 7.5,
+          "uchcha": 9.82,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 9.02
+        },
+        "Venera": {
+          "graha": 22.5,
+          "uchcha": 8.25,
+          "hudda": 15.0,
+          "drekkana": 5.0,
+          "navamsha": 5.0,
+          "total": 13.94
+        },
+        "Saturn": {
+          "graha": 7.5,
+          "uchcha": 0.16,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 3.75,
+          "total": 6.92
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-venus,mercury-saturn,venus-saturn,mars-jupiter",
+        "",
+        "",
+        "",
+        "mercury-saturn,venus-saturn,mars-jupiter",
+        "",
+        "",
+        "",
+        "moon-venus,mercury-saturn,venus-saturn,mars-jupiter",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": [
+        "yoga Kamboola planets"
+      ]
+    },
+    {
+      "id": "ref-0038",
+      "sourceClock": "2000",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2000/ref-0038.json",
+      "sourceSha256": "f3114f8705fc1800326cf751c3c7e45cd15a43ca33823d8fbf510865856c00fa",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2000 (the 72 returns: see the 2030 set), PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "1 April 1999",
+      "printedAnnualTime": "04:55:03",
+      "reportedCompletedYears": 3,
+      "latitude": -27.7644444,
+      "longitudeEast": 175.4094444,
+      "ascendantLongitude": 139.73694444444445,
+      "printedAscendant": "Leo 19:44:13",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 347.1797222222222,
+          "speed": 0.9869444444444444,
+          "printedLongitude": "Pis 17:10:47",
+          "printedSpeed": "00:59:13",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 170.03944444444446,
+          "speed": 12.215833333333332,
+          "printedLongitude": "Vir 20:02:22",
+          "printedSpeed": "12:12:57",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mars",
+          "longitude": 197.19166666666666,
+          "speed": -0.17222222222222222,
+          "printedLongitude": "Lib 17:11:30",
+          "printedSpeed": "-00:10:20",
+          "printedRC": "R",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Merkur",
+          "longitude": 327.09416666666664,
+          "speed": -0.11166666666666668,
+          "printedLongitude": "Aqu 27:05:39",
+          "printedSpeed": "-00:06:42",
+          "printedRC": "R",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 347.2186111111111,
+          "speed": 0.24194444444444446,
+          "printedLongitude": "Pis 17:13:07",
+          "printedSpeed": "00:14:31",
+          "printedRC": "C",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Venera",
+          "longitude": 22.724999999999998,
+          "speed": 1.1922222222222223,
+          "printedLongitude": "Ari 22:43:30",
+          "printedSpeed": "01:11:32",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Saturn",
+          "longitude": 9.608055555555556,
+          "speed": 0.1213888888888889,
+          "printedLongitude": "Ari 09:36:29",
+          "printedSpeed": "00:07:17",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 7.5,
+          "uchcha": 17.46,
+          "hudda": 7.5,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 9.05
+        },
+        "Mjesec": {
+          "graha": 15.0,
+          "uchcha": 4.77,
+          "hudda": 3.75,
+          "drekkana": 5.0,
+          "navamsha": 5.0,
+          "total": 8.38
+        },
+        "Mars": {
+          "graha": 7.5,
+          "uchcha": 8.8,
+          "hudda": 7.5,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 7.2
+        },
+        "Merkur": {
+          "graha": 22.5,
+          "uchcha": 1.99,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 5.0,
+          "total": 11.43
+        },
+        "Jupiter": {
+          "graha": 30.0,
+          "uchcha": 8.02,
+          "hudda": 7.5,
+          "drekkana": 10.0,
+          "navamsha": 5.0,
+          "total": 15.13
+        },
+        "Venera": {
+          "graha": 7.5,
+          "uchcha": 17.14,
+          "hudda": 3.75,
+          "drekkana": 10.0,
+          "navamsha": 5.0,
+          "total": 10.85
+        },
+        "Saturn": {
+          "graha": 7.5,
+          "uchcha": 1.15,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 3.75,
+          "total": 4.66
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "sun-jupiter",
+        "moon-sun,moon-jupiter,mercury-venus,venus-mars,mars-saturn",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "sun-jupiter",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0377",
+      "sourceClock": "2000",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2000/ref-0377.json",
+      "sourceSha256": "74e5a63be44fee6213da7ac58883610306a32226a4b21f369400042e403ad455",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2000 (the 72 returns: see the 2030 set), PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "8 September 1999",
+      "printedAnnualTime": "06:29:14",
+      "reportedCompletedYears": 31,
+      "latitude": -14.0777778,
+      "longitudeEast": -27.185,
+      "ascendantLongitude": 117.03916666666666,
+      "printedAscendant": "Can 27:02:21",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 141.32555555555555,
+          "speed": 0.9711111111111111,
+          "printedLongitude": "Leo 21:19:32",
+          "printedSpeed": "00:58:16",
+          "printedRC": "",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 120.80888888888889,
+          "speed": 13.6,
+          "printedLongitude": "Leo 00:48:32",
+          "printedSpeed": "13:36:00",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mars",
+          "longitude": 219.6027777777778,
+          "speed": 0.6402777777777777,
+          "printedLongitude": "Sco 09:36:10",
+          "printedSpeed": "00:38:25",
+          "printedRC": "",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Merkur",
+          "longitude": 140.99722222222223,
+          "speed": 1.9038888888888887,
+          "printedLongitude": "Leo 20:59:50",
+          "printedSpeed": "01:54:14",
+          "printedRC": "C",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 10.804444444444446,
+          "speed": -0.04694444444444444,
+          "printedLongitude": "Ari 10:48:16",
+          "printedSpeed": "-00:02:49",
+          "printedRC": "R",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 115.0875,
+          "speed": -0.1088888888888889,
+          "printedLongitude": "Can 25:05:15",
+          "printedSpeed": "-00:06:32",
+          "printedRC": "R",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 23.256666666666668,
+          "speed": -0.01638888888888889,
+          "printedLongitude": "Ari 23:15:24",
+          "printedSpeed": "-00:00:59",
+          "printedRC": "R",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 30.0,
+          "uchcha": 5.41,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 11.04
+        },
+        "Mjesec": {
+          "graha": 7.5,
+          "uchcha": 10.24,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 9.44
+        },
+        "Mars": {
+          "graha": 30.0,
+          "uchcha": 11.29,
+          "hudda": 11.25,
+          "drekkana": 10.0,
+          "navamsha": 1.25,
+          "total": 15.95
+        },
+        "Merkur": {
+          "graha": 7.5,
+          "uchcha": 17.33,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 11.21
+        },
+        "Jupiter": {
+          "graha": 15.0,
+          "uchcha": 10.64,
+          "hudda": 3.75,
+          "drekkana": 7.5,
+          "navamsha": 3.75,
+          "total": 10.16
+        },
+        "Venera": {
+          "graha": 15.0,
+          "uchcha": 6.88,
+          "hudda": 3.75,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 7.97
+        },
+        "Saturn": {
+          "graha": 15.0,
+          "uchcha": 0.36,
+          "hudda": 7.5,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 6.65
+        }
+      },
+      "reportedPresence": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-mars,moon-jupiter,mercury-saturn,sun-saturn,mercury-sun",
+        "venus-saturn,sun-jupiter",
+        "",
+        "",
+        "moon-mars,moon-jupiter,mercury-sun,mercury-saturn,sun-saturn",
+        "",
+        "",
+        "",
+        "moon-mars,moon-jupiter,mercury-sun,mercury-saturn,sun-saturn",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0095",
+      "sourceClock": "2030",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2030/ref-0095.json",
+      "sourceSha256": "f1489facd33cf22b961dbb89135999fbb91fdecd6bd5af27c667525e99228af5",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2030, PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "12 September 2029",
+      "printedAnnualTime": "14:41:11",
+      "reportedCompletedYears": 21,
+      "latitude": -63.0663889,
+      "longitudeEast": -68.0166667,
+      "ascendantLongitude": 262.5836111111111,
+      "printedAscendant": "Sag 22:35:01",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 145.84694444444443,
+          "speed": 0.9733333333333334,
+          "printedLongitude": "Leo 25:50:49",
+          "printedSpeed": "00:58:24",
+          "printedRC": "",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 203.6472222222222,
+          "speed": 14.521111111111113,
+          "printedLongitude": "Lib 23:38:50",
+          "printedSpeed": "14:31:16",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Mars",
+          "longitude": 208.43527777777777,
+          "speed": 0.6697222222222222,
+          "printedLongitude": "Lib 28:26:07",
+          "printedSpeed": "00:40:11",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Merkur",
+          "longitude": 152.36388888888888,
+          "speed": -0.9647222222222221,
+          "printedLongitude": "Vir 02:21:50",
+          "printedSpeed": "-00:57:53",
+          "printedRC": "RC",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 183.41055555555556,
+          "speed": 0.19277777777777777,
+          "printedLongitude": "Lib 03:24:38",
+          "printedSpeed": "00:11:34",
+          "printedRC": "",
+          "printedDignity": "Grt.En."
+        },
+        {
+          "name": "Venera",
+          "longitude": 188.19805555555556,
+          "speed": 1.1452777777777778,
+          "printedLongitude": "Lib 08:11:53",
+          "printedSpeed": "01:08:43",
+          "printedRC": "",
+          "printedDignity": "Moolt."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 30.706944444444446,
+          "speed": -0.01138888888888889,
+          "printedLongitude": "Tau 00:42:25",
+          "printedSpeed": "-00:00:41",
+          "printedRC": "R",
+          "printedDignity": "Neutr."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 30.0,
+          "uchcha": 4.91,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 3.75,
+          "total": 14.35
+        },
+        "Mjesec": {
+          "graha": 7.5,
+          "uchcha": 1.04,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 4.01
+        },
+        "Mars": {
+          "graha": 7.5,
+          "uchcha": 10.05,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 9.39
+        },
+        "Merkur": {
+          "graha": 30.0,
+          "uchcha": 18.6,
+          "hudda": 15.0,
+          "drekkana": 5.0,
+          "navamsha": 3.75,
+          "total": 18.09
+        },
+        "Jupiter": {
+          "graha": 7.5,
+          "uchcha": 10.18,
+          "hudda": 7.5,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 7.23
+        },
+        "Venera": {
+          "graha": 30.0,
+          "uchcha": 1.24,
+          "hudda": 7.5,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 10.62
+        },
+        "Saturn": {
+          "graha": 15.0,
+          "uchcha": 1.19,
+          "hudda": 7.5,
+          "drekkana": 7.5,
+          "navamsha": 5.0,
+          "total": 9.05
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-sun,moon-mars,sun-mars",
+        "mercury-saturn,venus-jupiter",
+        "",
+        "",
+        "moon-sun,moon-mars,sun-mars",
+        "",
+        "",
+        "",
+        "moon-sun,moon-mars,sun-mars",
+        "moon-sun",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": [
+        "yoga Kamboola planets"
+      ]
+    },
+    {
+      "id": "ref-0264",
+      "sourceClock": "2030",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2030/ref-0264.json",
+      "sourceSha256": "1238f9f3956900e2883806ecfc25d143933605200fab2061212ef53730145e01",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2030, PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "5 July 2029",
+      "printedAnnualTime": "20:41:05",
+      "reportedCompletedYears": 32,
+      "latitude": -49.7661111,
+      "longitudeEast": 45.5386111,
+      "ascendantLongitude": 342.88694444444445,
+      "printedAscendant": "Pis 12:53:13",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 79.82444444444445,
+          "speed": 0.9536111111111111,
+          "printedLongitude": "Gem 19:49:28",
+          "printedSpeed": "00:57:13",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 12.944166666666668,
+          "speed": 11.925277777777778,
+          "printedLongitude": "Ari 12:56:39",
+          "printedSpeed": "11:55:31",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Mars",
+          "longitude": 168.0388888888889,
+          "speed": 0.48,
+          "printedLongitude": "Vir 18:02:20",
+          "printedSpeed": "00:28:48",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Merkur",
+          "longitude": 74.98388888888888,
+          "speed": 2.1594444444444445,
+          "printedLongitude": "Gem 14:59:02",
+          "printedSpeed": "02:09:34",
+          "printedRC": "C",
+          "printedDignity": "Own"
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 173.9427777777778,
+          "speed": 0.06333333333333334,
+          "printedLongitude": "Vir 23:56:34",
+          "printedSpeed": "00:03:48",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 106.87416666666667,
+          "speed": 1.2083333333333333,
+          "printedLongitude": "Can 16:52:27",
+          "printedSpeed": "01:12:30",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 27.528333333333332,
+          "speed": 0.095,
+          "printedLongitude": "Ari 27:31:42",
+          "printedSpeed": "00:05:42",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 7.5,
+          "uchcha": 12.24,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 6.81
+        },
+        "Mjesec": {
+          "graha": 15.0,
+          "uchcha": 17.77,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 5.0,
+          "total": 14.13
+        },
+        "Mars": {
+          "graha": 7.5,
+          "uchcha": 5.56,
+          "hudda": 3.75,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 6.39
+        },
+        "Merkur": {
+          "graha": 30.0,
+          "uchcha": 10.0,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 3.75,
+          "total": 12.5
+        },
+        "Jupiter": {
+          "graha": 7.5,
+          "uchcha": 11.23,
+          "hudda": 3.75,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 6.56
+        },
+        "Venera": {
+          "graha": 7.5,
+          "uchcha": 7.79,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 3.75,
+          "total": 7.89
+        },
+        "Saturn": {
+          "graha": 15.0,
+          "uchcha": 0.84,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 8.96
+        }
+      },
+      "reportedPresence": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-mercury,moon-venus,moon-sun,mercury-sun,mercury-mars,venus-mars,venus-jupiter,sun-jupiter,sun-saturn,mars-jupiter",
+        "sun-mars",
+        "",
+        "",
+        "moon-mercury,moon-venus,moon-sun",
+        "mercury-sun,mercury-mars,venus-mars,venus-jupiter,sun-jupiter,sun-saturn",
+        "",
+        "",
+        "moon-mercury,moon-venus,moon-sun,mercury-sun,mercury-mars,venus-mars,venus-jupiter,sun-jupiter,sun-saturn,mars-jupiter",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": [
+        "yoga Manua planets"
+      ]
+    },
+    {
+      "id": "ref-0076",
+      "sourceClock": "2030",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2030/ref-0076.json",
+      "sourceSha256": "7f5c828a8e25e2900678c3de2c93c9a6b15a3dc9f5ac33ea77d14256dc6985f0",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2030, PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "19 December 2029",
+      "printedAnnualTime": "16:40:26",
+      "reportedCompletedYears": 44,
+      "latitude": -27.5683333,
+      "longitudeEast": -7.2047222,
+      "ascendantLongitude": 29.399722222222223,
+      "printedAscendant": "Ari 29:23:59",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 243.7875,
+          "speed": 1.0177777777777777,
+          "printedLongitude": "Sag 03:47:15",
+          "printedSpeed": "01:01:04",
+          "printedRC": "",
+          "printedDignity": "Grt.Fr."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 49.78861111111111,
+          "speed": 12.082222222222223,
+          "printedLongitude": "Tau 19:47:19",
+          "printedSpeed": "12:04:56",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Mars",
+          "longitude": 280.7711111111111,
+          "speed": 0.7822222222222223,
+          "printedLongitude": "Cap 10:46:16",
+          "printedSpeed": "00:46:56",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Merkur",
+          "longitude": 262.8688888888889,
+          "speed": 0.42333333333333334,
+          "printedLongitude": "Sag 22:52:08",
+          "printedSpeed": "00:25:24",
+          "printedRC": "",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 204.025,
+          "speed": 0.1922222222222222,
+          "printedLongitude": "Lib 24:01:30",
+          "printedSpeed": "00:11:32",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 269.5966666666667,
+          "speed": -0.11222222222222222,
+          "printedLongitude": "Sag 29:35:48",
+          "printedSpeed": "-00:06:44",
+          "printedRC": "R",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 24.653333333333332,
+          "speed": -0.05305555555555556,
+          "printedLongitude": "Ari 24:39:12",
+          "printedSpeed": "-00:03:11",
+          "printedRC": "R",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 22.5,
+          "uchcha": 5.98,
+          "hudda": 11.25,
+          "drekkana": 2.5,
+          "navamsha": 1.25,
+          "total": 10.87
+        },
+        "Mjesec": {
+          "graha": 15.0,
+          "uchcha": 18.13,
+          "hudda": 7.5,
+          "drekkana": 10.0,
+          "navamsha": 2.5,
+          "total": 13.28
+        },
+        "Mars": {
+          "graha": 7.5,
+          "uchcha": 18.09,
+          "hudda": 3.75,
+          "drekkana": 10.0,
+          "navamsha": 5.0,
+          "total": 11.08
+        },
+        "Merkur": {
+          "graha": 22.5,
+          "uchcha": 9.13,
+          "hudda": 7.5,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 11.97
+        },
+        "Jupiter": {
+          "graha": 22.5,
+          "uchcha": 7.89,
+          "hudda": 11.25,
+          "drekkana": 10.0,
+          "navamsha": 3.75,
+          "total": 13.85
+        },
+        "Venera": {
+          "graha": 22.5,
+          "uchcha": 10.29,
+          "hudda": 11.25,
+          "drekkana": 7.5,
+          "navamsha": 3.75,
+          "total": 13.82
+        },
+        "Saturn": {
+          "graha": 7.5,
+          "uchcha": 0.52,
+          "hudda": 3.75,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 5.13
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "mercury-venus,mercury-jupiter,mercury-saturn,jupiter-saturn",
+        "moon-mars,venus-jupiter,venus-saturn",
+        "",
+        "",
+        "mercury-venus,mercury-jupiter,mercury-saturn",
+        "",
+        "",
+        "",
+        "mercury-venus,mercury-jupiter,mercury-saturn",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0003",
+      "sourceClock": "2030",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2030/ref-0003.json",
+      "sourceSha256": "aa809c6459097ce42ac8f7f879b5d604000dc978d1900dcebceb86c7d6502177",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2030, PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "12 May 2030",
+      "printedAnnualTime": "14:32:30",
+      "reportedCompletedYears": 26,
+      "latitude": 52.725,
+      "longitudeEast": -7.885,
+      "ascendantLongitude": 149.2238888888889,
+      "printedAscendant": "Leo 29:13:26",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 27.638333333333332,
+          "speed": 0.9655555555555555,
+          "printedLongitude": "Ari 27:38:18",
+          "printedSpeed": "00:57:56",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 140.92833333333334,
+          "speed": 13.716944444444444,
+          "printedLongitude": "Leo 20:55:42",
+          "printedSpeed": "13:43:01",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mars",
+          "longitude": 30.86722222222222,
+          "speed": 0.7169444444444445,
+          "printedLongitude": "Tau 00:52:02",
+          "printedSpeed": "00:43:01",
+          "printedRC": "C",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Merkur",
+          "longitude": 4.433333333333334,
+          "speed": 0.4366666666666667,
+          "printedLongitude": "Ari 04:26:00",
+          "printedSpeed": "00:26:12",
+          "printedRC": "",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 208.59472222222223,
+          "speed": -0.1275,
+          "printedLongitude": "Lib 28:35:41",
+          "printedSpeed": "-00:07:39",
+          "printedRC": "R",
+          "printedDignity": "Grt.En."
+        },
+        {
+          "name": "Venera",
+          "longitude": 347.60027777777776,
+          "speed": 1.1569444444444443,
+          "printedLongitude": "Pis 17:36:01",
+          "printedSpeed": "01:09:25",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 33.196666666666665,
+          "speed": 0.12916666666666668,
+          "printedLongitude": "Tau 03:11:48",
+          "printedSpeed": "00:07:45",
+          "printedRC": "C",
+          "printedDignity": "Grt.Fr."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 15.0,
+          "uchcha": 18.04,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 11.7
+        },
+        "Mjesec": {
+          "graha": 22.5,
+          "uchcha": 8.01,
+          "hudda": 11.25,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 11.69
+        },
+        "Mars": {
+          "graha": 22.5,
+          "uchcha": 9.68,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 12.42
+        },
+        "Merkur": {
+          "graha": 15.0,
+          "uchcha": 2.16,
+          "hudda": 3.75,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 7.1
+        },
+        "Jupiter": {
+          "graha": 15.0,
+          "uchcha": 7.38,
+          "hudda": 7.5,
+          "drekkana": 10.0,
+          "navamsha": 1.25,
+          "total": 10.28
+        },
+        "Venera": {
+          "graha": 15.0,
+          "uchcha": 18.96,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 12.24
+        },
+        "Saturn": {
+          "graha": 22.5,
+          "uchcha": 1.47,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 5.0,
+          "total": 11.3
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-sun,moon-jupiter,mars-saturn,sun-jupiter,sun-mars,sun-saturn",
+        "",
+        "",
+        "",
+        "moon-sun,moon-jupiter,mars-saturn",
+        "sun-jupiter",
+        "",
+        "",
+        "moon-sun,moon-jupiter,mars-saturn",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0067",
+      "sourceClock": "2030",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2030/ref-0067.json",
+      "sourceSha256": "ee0502b7ad76a3f508190cdeaea0be801cf6dad19afc5fe65a99ef8abd2cd3ea",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2030, PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "19 November 2029",
+      "printedAnnualTime": "11:45:27",
+      "reportedCompletedYears": 56,
+      "latitude": 39.6472222,
+      "longitudeEast": 68.5355556,
+      "ascendantLongitude": 27.698888888888888,
+      "printedAscendant": "Ari 27:41:56",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 213.15333333333334,
+          "speed": 1.008888888888889,
+          "printedLongitude": "Sco 03:09:12",
+          "printedSpeed": "01:00:32",
+          "printedRC": "",
+          "printedDignity": "Grt.Fr."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 14.93,
+          "speed": 11.84138888888889,
+          "printedLongitude": "Ari 14:55:48",
+          "printedSpeed": "11:50:29",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Mars",
+          "longitude": 257.40416666666664,
+          "speed": 0.7625,
+          "printedLongitude": "Sag 17:24:15",
+          "printedSpeed": "00:45:45",
+          "printedRC": "",
+          "printedDignity": "Grt.Fr."
+        },
+        {
+          "name": "Merkur",
+          "longitude": 224.2722222222222,
+          "speed": 1.5241666666666667,
+          "printedLongitude": "Sco 14:16:20",
+          "printedSpeed": "01:31:27",
+          "printedRC": "C",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 197.81555555555556,
+          "speed": 0.2152777777777778,
+          "printedLongitude": "Lib 17:48:56",
+          "printedSpeed": "00:12:55",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 257.59222222222223,
+          "speed": 0.7613888888888889,
+          "printedLongitude": "Sag 17:35:32",
+          "printedSpeed": "00:45:41",
+          "printedRC": "",
+          "printedDignity": "Frnd."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 26.7675,
+          "speed": -0.08055555555555555,
+          "printedLongitude": "Ari 26:46:03",
+          "printedSpeed": "-00:04:50",
+          "printedRC": "R",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 15.0,
+          "uchcha": 2.57,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 8.14
+        },
+        "Mjesec": {
+          "graha": 22.5,
+          "uchcha": 17.99,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 13.87
+        },
+        "Mars": {
+          "graha": 22.5,
+          "uchcha": 15.49,
+          "hudda": 7.5,
+          "drekkana": 7.5,
+          "navamsha": 2.5,
+          "total": 13.87
+        },
+        "Merkur": {
+          "graha": 15.0,
+          "uchcha": 13.41,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 2.5,
+          "total": 12.1
+        },
+        "Jupiter": {
+          "graha": 22.5,
+          "uchcha": 8.58,
+          "hudda": 15.0,
+          "drekkana": 2.5,
+          "navamsha": 5.0,
+          "total": 13.39
+        },
+        "Venera": {
+          "graha": 22.5,
+          "uchcha": 8.95,
+          "hudda": 7.5,
+          "drekkana": 7.5,
+          "navamsha": 2.5,
+          "total": 12.24
+        },
+        "Saturn": {
+          "graha": 22.5,
+          "uchcha": 0.75,
+          "hudda": 15.0,
+          "drekkana": 7.5,
+          "navamsha": 1.25,
+          "total": 11.75
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-venus,moon-mars,moon-jupiter,jupiter-saturn,venus-mars,venus-jupiter,mars-jupiter",
+        "",
+        "",
+        "",
+        "moon-venus,moon-mars,moon-jupiter,venus-jupiter,mars-jupiter",
+        "venus-jupiter,mars-jupiter",
+        "",
+        "",
+        "moon-venus,moon-mars,moon-jupiter,venus-jupiter,mars-jupiter",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    },
+    {
+      "id": "ref-0109",
+      "sourceClock": "2030",
+      "sourcePath": "packages/oracle/fixtures-varshaphala/2030/ref-0109.json",
+      "sourceSha256": "39b9e1e1ea8c19be66c8f58df2eadc0ec9beaf58d5f8e6a5ece0aac87c367918",
+      "provenance": {
+        "program": "Parashara's Light 9.0",
+        "method": "TEMPO print model, age at the reference date 2030, PDF read by read-varshaphala.py",
+        "charts": "refset/xml-tempo (birth rounded to the second, place manual)",
+        "extractedOn": "2026-10-17"
+      },
+      "printedAnnualDate": "7 April 2030",
+      "printedAnnualTime": "04:09:15",
+      "reportedCompletedYears": 80,
+      "latitude": 13.7444444,
+      "longitudeEast": -14.9941667,
+      "ascendantLongitude": 303.2702777777778,
+      "printedAscendant": "Aqu 03:16:13",
+      "planets": [
+        {
+          "name": "Sunce",
+          "longitude": 353.115,
+          "speed": 0.9841666666666666,
+          "printedLongitude": "Pis 23:06:54",
+          "printedSpeed": "00:59:03",
+          "printedRC": "",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Mjesec",
+          "longitude": 39.79805555555556,
+          "speed": 11.774722222222223,
+          "printedLongitude": "Tau 09:47:53",
+          "printedSpeed": "11:46:29",
+          "printedRC": "",
+          "printedDignity": "Exalt."
+        },
+        {
+          "name": "Mars",
+          "longitude": 4.928888888888889,
+          "speed": 0.7469444444444444,
+          "printedLongitude": "Ari 04:55:44",
+          "printedSpeed": "00:44:49",
+          "printedRC": "C",
+          "printedDignity": "Moolt."
+        },
+        {
+          "name": "Merkur",
+          "longitude": 11.572777777777777,
+          "speed": 0.6597222222222222,
+          "printedLongitude": "Ari 11:34:22",
+          "printedSpeed": "00:39:35",
+          "printedRC": "",
+          "printedDignity": "Enemy"
+        },
+        {
+          "name": "Jupiter",
+          "longitude": 212.42444444444445,
+          "speed": -0.07333333333333333,
+          "printedLongitude": "Sco 02:25:28",
+          "printedSpeed": "-00:04:24",
+          "printedRC": "R",
+          "printedDignity": "Neutr."
+        },
+        {
+          "name": "Venera",
+          "longitude": 307.6488888888889,
+          "speed": 1.0858333333333332,
+          "printedLongitude": "Aqu 07:38:56",
+          "printedSpeed": "01:05:09",
+          "printedRC": "",
+          "printedDignity": "Grt.Fr."
+        },
+        {
+          "name": "Saturn",
+          "longitude": 28.83361111111111,
+          "speed": 0.11333333333333334,
+          "printedLongitude": "Ari 28:50:01",
+          "printedSpeed": "00:06:48",
+          "printedRC": "",
+          "printedDignity": "Debil."
+        }
+      ],
+      "panchavargiya": {
+        "Sunce": {
+          "graha": 22.5,
+          "uchcha": 18.12,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 13.91
+        },
+        "Mjesec": {
+          "graha": 7.5,
+          "uchcha": 19.24,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 10.12
+        },
+        "Mars": {
+          "graha": 30.0,
+          "uchcha": 12.56,
+          "hudda": 7.5,
+          "drekkana": 10.0,
+          "navamsha": 3.75,
+          "total": 15.95
+        },
+        "Merkur": {
+          "graha": 7.5,
+          "uchcha": 2.95,
+          "hudda": 11.25,
+          "drekkana": 5.0,
+          "navamsha": 2.5,
+          "total": 7.3
+        },
+        "Jupiter": {
+          "graha": 15.0,
+          "uchcha": 6.95,
+          "hudda": 7.5,
+          "drekkana": 5.0,
+          "navamsha": 1.25,
+          "total": 8.93
+        },
+        "Venera": {
+          "graha": 22.5,
+          "uchcha": 14.52,
+          "hudda": 11.25,
+          "drekkana": 10.0,
+          "navamsha": 1.25,
+          "total": 14.88
+        },
+        "Saturn": {
+          "graha": 7.5,
+          "uchcha": 0.98,
+          "hudda": 15.0,
+          "drekkana": 7.5,
+          "navamsha": 2.5,
+          "total": 8.37
+        }
+      },
+      "reportedPresence": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "reportedPairStrings": [
+        "",
+        "",
+        "moon-sun",
+        "moon-venus,moon-jupiter,mercury-venus,mercury-mars,venus-mars,venus-jupiter",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "secondaryBenchKnownPending": []
+    }
+  ]
+}

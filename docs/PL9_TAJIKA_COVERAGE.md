@@ -71,3 +71,13 @@ coverage check accounts for every one of the sixteen source names as either
 compared or explicitly unconfirmed. Legacy numerical tests continue to cover
 the retained original predicates. Apple application builds and UI execution
 remain separate from these core checks.
+
+## Expanded all-sixteen audit
+
+The [complete audit](TAJIKA_ALL16_AUDIT.md) now checks every source family,
+including 161 secondary annual observations. Radda and Duparikutha each pass
+their individual presence/pair comparisons, but their reconstructed relation
+base differs from the existing six-family engine. The broader reconstruction
+also has known counterexamples. These research predicates are therefore kept
+outside the application target; production remains six supported families and
+ten explicitly unconfirmed. No claim of complete sixteen-family parity is made.

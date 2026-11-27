@@ -1,0 +1,4 @@
+id,source_clock,reported_active_yoga,birth_utc_approx,birth_jd_ut,latitude,longitude_east,completed_years,printed_return_date,printed_return_time_verbatim,source_path,source_sha256
+ref-0109,2000,Kutta,1950-04-06T15:53:10.000+00:00,2433378.1619213,13.7444444,-14.9941667,49,7 April 1999,05:30:03,packages/oracle/fixtures-varshaphala/2000/ref-0109.json,00969257e7a73327ab1d375f8f4ef350c056a8a791d146e181d9fb27761eb24c
+ref-0129,2000,Tambira,2005-05-06T10:46:55.001+00:00,2453496.9492477,41.8452778,-21.5483333,0,6 May 2005,10:46:55,packages/oracle/fixtures-varshaphala/2000/ref-0129.json,aba3dc6a232b11619bfcd6b1904f61b086ac815ee5e89c69cbc4682f119653aa
+ref-0095,2030,Duphali-Kutta,2008-09-12T05:30:23.002+00:00,2454721.7294329,-63.0663889,-68.0166667,21,12 September 2029,14:41:11,packages/oracle/fixtures-varshaphala/2030/ref-0095.json,f1489facd33cf22b961dbb89135999fbb91fdecd6bd5af27c667525e99228af5
