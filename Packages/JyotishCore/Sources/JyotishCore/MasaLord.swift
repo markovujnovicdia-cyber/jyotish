@@ -11,7 +11,8 @@ import Foundation
 public enum MasaLord {
     public static func calculate(natalAscendantSign: Int, annualLord: String?,
                                   munthaSign: Int, chart: Chart,
-                                  isDaytime: Bool) throws -> VarsheshwaraResult {
+                                  isDaytime: Bool,
+                                  panchavargiyaConvention: PanchavargiyaConvention = .legacyPython) throws -> VarsheshwaraResult {
         guard (0..<12).contains(natalAscendantSign), (0..<12).contains(munthaSign) else {
             throw TajikaError.invalidSign
         }
@@ -36,6 +37,7 @@ public enum MasaLord {
             guard Tajika.planets.contains(annualLord) else { throw TajikaError.invalidPlanet(annualLord) }
             definitions.append(("Varshesha", annualLord))
         }
-        return try Varsheshwara.evaluate(definitions: definitions, chart: chart, convention: .signAspect)
+        return try Varsheshwara.evaluate(definitions: definitions, chart: chart, convention: .signAspect,
+                                         panchavargiyaConvention: panchavargiyaConvention)
     }
 }

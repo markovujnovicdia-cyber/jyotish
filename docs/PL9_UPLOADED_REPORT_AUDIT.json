@@ -1,0 +1,951 @@
+{
+  "referenceFixture": "PL9UploadedReports.json",
+  "baselineHead": "f8816e8",
+  "profile": {
+    "ephemerisTime": "historical2019Forecast",
+    "nodes": "meanTropicalTrueAyanamsa",
+    "tajikaAspects": "longitudeBothOrbs",
+    "sahams": "tajikaSripati",
+    "panchavargiya": "tajika",
+    "election": "signAspect",
+    "muddaYearDays": 365.2425,
+    "muddaCoverage": "completeFinalPeriod"
+  },
+  "annual": {
+    "returnDeltaSeconds": 0.1829833984375,
+    "positionResidualArcseconds": {
+      "Lagna": -1.5235194969022814,
+      "Sunce": -0.20764010461107318,
+      "Mjesec": -0.13455913835969113,
+      "Mars": -0.4407093248801175,
+      "Merkur": -0.05475536742096665,
+      "Jupiter": -0.4047592837537195,
+      "Venera": -0.5273570459166876,
+      "Saturn": -0.5850209453001298,
+      "Rahu": -0.7331693841479137,
+      "Ketu": -0.7331693841479137
+    },
+    "speedResidualArcsecondsPerDay": {
+      "Sunce": -0.09656437033669363,
+      "Mjesec": 0.17685673326468532,
+      "Mars": 0.06038777965637898,
+      "Merkur": -0.5614130982245058,
+      "Jupiter": 0.014969544542892121,
+      "Venera": 0.1283868086755291,
+      "Saturn": 0.07690597321769466,
+      "Rahu": 0.18698648107944305,
+      "Ketu": 0.18698648107944305
+    }
+  },
+  "months": [
+    {
+      "monthNumber": 1,
+      "returnResidualSeconds": 23.1829833984375,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 21.476480503110906,
+        "Mars": 26.55929067510172,
+        "Venera": 20.472642954089793,
+        "Sunce": 26.792359895409135,
+        "Merkur": 8.945244632590033,
+        "Saturn": 10.414979054634443,
+        "Mjesec": 47.8654408616606,
+        "Jupiter": 26.595240716231316,
+        "Rahu": 14.266830615915183
+      },
+      "expectedLord": "Jupiter",
+      "actualLord": "Jupiter",
+      "munthaResidualArcseconds": -5.692248981699777
+    },
+    {
+      "monthNumber": 2,
+      "returnResidualSeconds": 8.905894994735718,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 32.713588007333705,
+        "Mars": 50.392006341328255,
+        "Venera": 47.25022403697636,
+        "Sunce": 26.793483600237522,
+        "Merkur": 36.862746615479125,
+        "Saturn": 39.03709915811007,
+        "Mjesec": 33.92593425378436,
+        "Jupiter": 34.5337922303969,
+        "Rahu": 34.2777718709371
+      },
+      "expectedLord": "Venera",
+      "actualLord": "Venera",
+      "munthaResidualArcseconds": -5.911540865372444
+    },
+    {
+      "monthNumber": 3,
+      "returnResidualSeconds": 0.7408270835876465,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 46.766617371469366,
+        "Mars": 54.377528472607395,
+        "Venera": 32.17605803209409,
+        "Sunce": 26.787161446429053,
+        "Merkur": 13.011788749591346,
+        "Saturn": 18.177433510287244,
+        "Mjesec": 9.916314872099008,
+        "Jupiter": 7.457324039806679,
+        "Rahu": 20.008756662879534
+      },
+      "expectedLord": "Jupiter",
+      "actualLord": "Jupiter",
+      "munthaResidualArcseconds": -5.873775868508346
+    },
+    {
+      "monthNumber": 4,
+      "returnResidualSeconds": 27.673455476760864,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 27.669953088731347,
+        "Mars": 27.19249367052754,
+        "Venera": 20.524241370595675,
+        "Sunce": 26.78872247951105,
+        "Merkur": 13.263951673899044,
+        "Saturn": 44.219119772790805,
+        "Mjesec": 41.718955010328344,
+        "Jupiter": 50.2046903356586,
+        "Rahu": 50.45683448045395
+      },
+      "expectedLord": "Venera",
+      "actualLord": "Saturn",
+      "munthaResidualArcseconds": -5.851419166265259
+    },
+    {
+      "monthNumber": 5,
+      "returnResidualSeconds": 54.50720691680908,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": -0.6499572576466051,
+        "Mars": 31.80854874422181,
+        "Venera": 13.06696867521211,
+        "Sunce": 26.78762017965326,
+        "Merkur": 46.54158229930552,
+        "Saturn": 36.079304215270724,
+        "Mjesec": 51.47089353286276,
+        "Jupiter": 33.891175118361616,
+        "Rahu": 42.61195947633496
+      },
+      "expectedLord": "Venera",
+      "actualLord": "Venera",
+      "munthaResidualArcseconds": -5.289359784239878
+    },
+    {
+      "monthNumber": 6,
+      "returnResidualSeconds": 8.512589454650879,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 26.62746136176537,
+        "Mars": 16.13673050604305,
+        "Venera": 23.747885756857556,
+        "Sunce": 26.791980023224227,
+        "Merkur": 24.25134577342689,
+        "Saturn": 23.007164645990485,
+        "Mjesec": 15.087088670482274,
+        "Jupiter": 45.86388154163359,
+        "Rahu": 0.058992907250399185
+      },
+      "expectedLord": "Venera",
+      "actualLord": "Venera",
+      "munthaResidualArcseconds": -5.596665114376265
+    },
+    {
+      "monthNumber": 7,
+      "returnResidualSeconds": 19.32090997695923,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": -5.1173024669438405,
+        "Mars": 25.614045092245874,
+        "Venera": 15.093293399743857,
+        "Sunce": 26.78759449614674,
+        "Merkur": 46.81139834822652,
+        "Saturn": 50.00347775188949,
+        "Mjesec": 26.462294962686173,
+        "Jupiter": 27.172297837646497,
+        "Rahu": 13.875343663683282
+      },
+      "expectedLord": "Merkur",
+      "actualLord": "Merkur",
+      "munthaResidualArcseconds": -4.968299883296368
+    },
+    {
+      "monthNumber": 8,
+      "returnResidualSeconds": 5.325803995132446,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": -17.71226064433904,
+        "Mars": 12.56109627679649,
+        "Venera": 28.203833822650637,
+        "Sunce": 26.791367102412522,
+        "Merkur": 33.83837680536317,
+        "Saturn": 38.53093039649487,
+        "Mjesec": 40.86489165483549,
+        "Jupiter": 34.13391300492705,
+        "Rahu": 13.542457356901139
+      },
+      "expectedLord": "Merkur",
+      "actualLord": "Merkur",
+      "munthaResidualArcseconds": -4.453567186510554
+    },
+    {
+      "monthNumber": 9,
+      "returnResidualSeconds": 22.033823013305664,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 48.57174992137985,
+        "Mars": 35.213183029629924,
+        "Venera": 47.724260811840225,
+        "Sunce": 26.79039981733169,
+        "Merkur": 39.887712077033655,
+        "Saturn": 49.12920539118737,
+        "Mjesec": 51.08937707738228,
+        "Jupiter": 28.127393137988577,
+        "Rahu": 52.961159957456516
+      },
+      "expectedLord": "Mars",
+      "actualLord": "Mjesec",
+      "munthaResidualArcseconds": -4.6140462451603526
+    },
+    {
+      "monthNumber": 10,
+      "returnResidualSeconds": 7.602885961532593,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 61.52694031468471,
+        "Mars": 10.880435000586886,
+        "Venera": 4.103332649061997,
+        "Sunce": 26.78972675020006,
+        "Merkur": 56.00521141938479,
+        "Saturn": 15.935555110695887,
+        "Mjesec": 13.386228509224907,
+        "Jupiter": 36.60590402287056,
+        "Rahu": 54.58636506431347
+      },
+      "expectedLord": "Merkur",
+      "actualLord": "Merkur",
+      "munthaResidualArcseconds": -4.727088466529494
+    },
+    {
+      "monthNumber": 11,
+      "returnResidualSeconds": 59.15587568283081,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 61.68854561265391,
+        "Mars": 59.181155236558425,
+        "Venera": 50.18279272032,
+        "Sunce": 26.78838103830614,
+        "Merkur": 45.52510938915901,
+        "Saturn": -0.31956796465379966,
+        "Mjesec": 55.84741454475228,
+        "Jupiter": 57.52652370547935,
+        "Rahu": 34.95329276244945
+      },
+      "expectedLord": "Merkur",
+      "actualLord": "Merkur",
+      "munthaResidualArcseconds": -4.002403354456874
+    },
+    {
+      "monthNumber": 12,
+      "returnResidualSeconds": 4.969119548797607,
+      "degreeResidualArcsecondsFromMinuteStart": {
+        "Lagna": 59.506787599827504,
+        "Mars": 41.302793099966095,
+        "Venera": 55.76185574963475,
+        "Sunce": 26.789723619673822,
+        "Merkur": 43.66762843883407,
+        "Saturn": 47.97731633516662,
+        "Mjesec": 54.38036202080028,
+        "Jupiter": 20.45251712524082,
+        "Rahu": 43.89505838845906
+      },
+      "expectedLord": "Jupiter",
+      "actualLord": "Jupiter",
+      "munthaResidualArcseconds": -4.064644135178241
+    }
+  ],
+  "mudda": [
+    {
+      "periodNumber": 1,
+      "lord": "Sunce",
+      "majorStartResidualSeconds": 23.1829833984375,
+      "children": [
+        {
+          "lord": "Sunce",
+          "residualSeconds": 23.1829833984375
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 23.48009729385376
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 50.78009748458862
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 51.89009737968445
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 29.030097484588623
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 48.710097312927246
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 34.58009719848633
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 62.99009728431702
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 64.10009717941284
+        }
+      ]
+    },
+    {
+      "periodNumber": 2,
+      "lord": "Mjesec",
+      "majorStartResidualSeconds": 58.70009756088257,
+      "children": [
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 58.70009756088257
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 24.20009756088257
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 66.05009746551514
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 27.95009756088257
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 20.750097274780273
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 57.20009756088257
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 64.55009746551514
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 46.400097370147705
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 37.400097370147705
+        }
+      ]
+    },
+    {
+      "periodNumber": 3,
+      "lord": "Mars",
+      "majorStartResidualSeconds": 64.70009756088257,
+      "children": [
+        {
+          "lord": "Mars",
+          "residualSeconds": 64.70009756088257
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 45.995097398757935
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 49.32509756088257
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 32.28509759902954
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 15.800097465515137
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 38.94509744644165
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 20.240097522735596
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 43.94009733200073
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 45.05009746551514
+        }
+      ]
+    },
+    {
+      "periodNumber": 4,
+      "lord": "Rahu",
+      "majorStartResidualSeconds": 26.900097370147705,
+      "children": [
+        {
+          "lord": "Rahu",
+          "residualSeconds": 26.900097370147705
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 18.32009744644165
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 17.360097408294678
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 34.97009754180908
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 60.20009756088257
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 63.53009748458862
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 47.33009743690491
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 24.470097541809082
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 46.370097398757935
+        }
+      ]
+    },
+    {
+      "periodNumber": 5,
+      "lord": "Jupiter",
+      "majorStartResidualSeconds": 49.70009756088257,
+      "children": [
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 49.70009756088257
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 62.180097579956055
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 24.500097513198853
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 60.26009750366211
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 43.22009754180908
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 28.82009744644165
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 48.50009751319885
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 41.30009746551514
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 24.26009750366211
+        }
+      ]
+    },
+    {
+      "periodNumber": 6,
+      "lord": "Saturn",
+      "majorStartResidualSeconds": 23.300097465515137,
+      "children": [
+        {
+          "lord": "Saturn",
+          "residualSeconds": 23.300097465515137
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 38.555097579956055
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 58.520097494125366
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 42.03509759902954
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 54.935097455978394
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 40.805097579956055
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 77.25509738922119
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 60.770097494125366
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 78.38009738922119
+        }
+      ]
+    },
+    {
+      "periodNumber": 7,
+      "lord": "Merkur",
+      "majorStartResidualSeconds": 40.70009756088257,
+      "children": [
+        {
+          "lord": "Merkur",
+          "residualSeconds": 40.70009756088257
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 71.19509744644165
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 34.340097427368164
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 49.04009747505188
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 77.45009756088257
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 24.800097465515137
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 47.94509744644165
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 73.17509746551514
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 48.935097455978394
+        }
+      ]
+    },
+    {
+      "periodNumber": 8,
+      "lord": "Ketu",
+      "majorStartResidualSeconds": 68.9000973701477,
+      "children": [
+        {
+          "lord": "Ketu",
+          "residualSeconds": 68.9000973701477
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 50.19509744644165
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 73.89509749412537
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 75.00509738922119
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 56.85509753227234
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 38.150097370147705
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 41.48009753227234
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 84.44009757041931
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 67.95509767532349
+        }
+      ]
+    },
+    {
+      "periodNumber": 9,
+      "lord": "Venera",
+      "majorStartResidualSeconds": 31.10009765625,
+      "children": [
+        {
+          "lord": "Venera",
+          "residualSeconds": 31.10009765625
+        },
+        {
+          "lord": "Sunce",
+          "residualSeconds": 73.10009765625
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 67.70009756088257
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 58.70009756088257
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 82.40009760856628
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 66.20009756088257
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 51.80009746551514
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 64.70009756088257
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 79.40009760856628
+        }
+      ]
+    },
+    {
+      "periodNumber": 10,
+      "lord": "Sunce",
+      "majorStartResidualSeconds": 43.10009765625,
+      "children": [
+        {
+          "lord": "Sunce",
+          "residualSeconds": 43.10009765625
+        },
+        {
+          "lord": "Mjesec",
+          "residualSeconds": 35.48009753227234
+        },
+        {
+          "lord": "Mars",
+          "residualSeconds": 62.78009748458862
+        },
+        {
+          "lord": "Rahu",
+          "residualSeconds": 63.89009761810303
+        },
+        {
+          "lord": "Jupiter",
+          "residualSeconds": 41.03009748458862
+        },
+        {
+          "lord": "Saturn",
+          "residualSeconds": 60.710097312927246
+        },
+        {
+          "lord": "Merkur",
+          "residualSeconds": 46.58009743690491
+        },
+        {
+          "lord": "Ketu",
+          "residualSeconds": 74.9900975227356
+        },
+        {
+          "lord": "Venera",
+          "residualSeconds": 76.10009741783142
+        }
+      ]
+    }
+  ],
+  "sahams": [
+    {
+      "name": "Punya",
+      "sourceName": "Punya",
+      "expectedLongitude": 117.44555555555556,
+      "actualLongitude": 117.44515265596371,
+      "residualArcseconds": -1.4504385306508993
+    },
+    {
+      "name": "Vidya",
+      "sourceName": "Vidya",
+      "expectedLongitude": 57.06722222222222,
+      "actualLongitude": 57.066778722093545,
+      "residualArcseconds": -1.5966004632559816
+    },
+    {
+      "name": "Yasha",
+      "sourceName": "Yasa",
+      "expectedLongitude": 287.2683333333333,
+      "actualLongitude": 287.26820059993054,
+      "residualArcseconds": -0.47784025000510155
+    },
+    {
+      "name": "Mitra",
+      "sourceName": "Mitra",
+      "expectedLongitude": 239.63416666666666,
+      "actualLongitude": 239.6345884228336,
+      "residualArcseconds": 1.5183222009454767
+    },
+    {
+      "name": "Mahatmya",
+      "sourceName": "Mahatmya",
+      "expectedLongitude": 234.7277777777778,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Asha",
+      "sourceName": "Asha",
+      "expectedLongitude": 31.57027777777778,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Samartha",
+      "sourceName": "Samartha",
+      "expectedLongitude": 294.7730555555556,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Bhratri",
+      "sourceName": "Bhratru",
+      "expectedLongitude": 60.7775,
+      "actualLongitude": 60.777126872823544,
+      "residualArcseconds": -1.343257835253553
+    },
+    {
+      "name": "Gaurava",
+      "sourceName": "Gaurava",
+      "expectedLongitude": 257.2683333333333,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Pitri",
+      "sourceName": "Pitru",
+      "expectedLongitude": 344.9186111111111,
+      "actualLongitude": 344.91808308323954,
+      "residualArcseconds": -1.900900337591338
+    },
+    {
+      "name": "Rajya",
+      "sourceName": "Raja",
+      "expectedLongitude": 344.9186111111111,
+      "actualLongitude": 344.91808308323954,
+      "residualArcseconds": -1.900900337591338
+    },
+    {
+      "name": "Matri",
+      "sourceName": "Matru",
+      "expectedLongitude": 164.09722222222223,
+      "actualLongitude": 164.09690813289185,
+      "residualArcseconds": -1.1307215893452849
+    },
+    {
+      "name": "Putra",
+      "sourceName": "Putra",
+      "expectedLongitude": 288.25055555555554,
+      "actualLongitude": 288.25005730009934,
+      "residualArcseconds": -1.7937196422963098
+    },
+    {
+      "name": "Jeeva",
+      "sourceName": "Jeeva",
+      "expectedLongitude": 113.73527777777778,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Karma",
+      "sourceName": "Karma",
+      "expectedLongitude": 139.07805555555555,
+      "actualLongitude": 139.07752514626267,
+      "residualArcseconds": -1.9094734543614322
+    },
+    {
+      "name": "Roga",
+      "sourceName": "Roga",
+      "expectedLongitude": 119.72944444444444,
+      "actualLongitude": 119.72889611630444,
+      "residualArcseconds": -1.9739813039450382
+    },
+    {
+      "name": "Kali",
+      "sourceName": "Kali",
+      "expectedLongitude": 239.7397222222222,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Sastra",
+      "sourceName": "Sastra",
+      "expectedLongitude": 56.673611111111114,
+      "actualLongitude": 56.67364597397062,
+      "residualArcseconds": 0.12550629422776183
+    },
+    {
+      "name": "Bandhu",
+      "sourceName": "Bandhu",
+      "expectedLongitude": 53.94555555555556,
+      "actualLongitude": 53.94515452340943,
+      "residualArcseconds": -1.443715726065875
+    },
+    {
+      "name": "Mrityu",
+      "sourceName": "Mrityu",
+      "expectedLongitude": 339.3227777777778,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Paradesa",
+      "sourceName": "Paradesa",
+      "expectedLongitude": 152.42583333333334,
+      "actualLongitude": 152.426900570785,
+      "residualArcseconds": 3.842054825940977
+    },
+    {
+      "name": "Artha",
+      "sourceName": "Artha",
+      "expectedLongitude": 200.17000000000002,
+      "actualLongitude": 200.17024408578038,
+      "residualArcseconds": 0.8787088093185957
+    },
+    {
+      "name": "Paradara",
+      "sourceName": "Paradara",
+      "expectedLongitude": 205.60472222222222,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Vanik",
+      "sourceName": "Vanik",
+      "expectedLongitude": 120.56722222222223,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Karyasiddhi",
+      "sourceName": "Karyasiddhi",
+      "expectedLongitude": 245.11944444444444,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Vivaha",
+      "sourceName": "Vivaha",
+      "expectedLongitude": 142.9425,
+      "actualLongitude": 142.9420928178896,
+      "residualArcseconds": -1.465855597416521
+    },
+    {
+      "name": "Santapa",
+      "sourceName": "Santapa",
+      "expectedLongitude": 309.3227777777778,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Sraddha",
+      "sourceName": "Sraddha",
+      "expectedLongitude": 351.90472222222223,
+      "actualLongitude": 351.9042749535506,
+      "residualArcseconds": -1.6101672178365334
+    },
+    {
+      "name": "Preeti",
+      "sourceName": "Preeti",
+      "expectedLongitude": 191.87805555555556,
+      "actualLongitude": 191.48445900703555,
+      "residualArcseconds": -1416.947574672031
+    },
+    {
+      "name": "Jadya",
+      "sourceName": "Jadya",
+      "expectedLongitude": 69.19027777777778,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Vyapara",
+      "sourceName": "Vyapara",
+      "expectedLongitude": 139.07805555555555,
+      "actualLongitude": 73.29378355336766,
+      "residualArcseconds": -236823.3792078764
+    },
+    {
+      "name": "Satru",
+      "sourceName": "Satru",
+      "expectedLongitude": 73.29416666666667,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Jalapathana",
+      "sourceName": "Jalapathana",
+      "expectedLongitude": 43.320277777777775,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Bandhana",
+      "sourceName": "Bandhana",
+      "expectedLongitude": 55.76583333333333,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Apamrityu",
+      "sourceName": "Apamrityu",
+      "expectedLongitude": 229.13222222222223,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Prasava",
+      "sourceName": "Prasava",
+      "expectedLongitude": 126.56138888888889,
+      "actualLongitude": null,
+      "residualArcseconds": null
+    },
+    {
+      "name": "Labha",
+      "sourceName": "Labha",
+      "expectedLongitude": 289.0775,
+      "actualLongitude": 289.07865604771325,
+      "residualArcseconds": 4.161771767758182
+    }
+  ]
+}

@@ -84,17 +84,37 @@ final class TajikaReportTests: XCTestCase {
         XCTAssertTrue(reports.dropFirst().contains(where: { $0 != annualReport }))
     }
 
-    func testTransferFormationCollectsEveryDistinctHelperOnce() throws {
+    func testUnvalidatedTransferKernelIsNotPresentedAsAConfirmedPLYoga() throws {
         let positions = synthetic([
             "Mjesec": 60, "Merkur": 62, "Venera": 58, "Sunce": 60,
             "Mars": 0, "Jupiter": 300, "Saturn": 150
         ])
         let report = try Tajika.activeYogas(positions: positions, ascendantSign: 0)
-        let nakta = try XCTUnwrap(report.first(where: { $0.name == "Nakta" }))
-        let formation = try XCTUnwrap(nakta.formations.first(where: { pair($0.pair) == pair(["Mars", "Saturn"]) }))
-        XCTAssertEqual(formation.helpers, ["Mjesec", "Merkur", "Venera", "Sunce"])
-        XCTAssertEqual(formation.participants.count, 6)
-        XCTAssertEqual(nakta.formations.filter { pair($0.pair) == pair(["Mars", "Saturn"]) }.count, 1)
+        let legacy = try Tajika.karyeshaYogas(
+            lagnesha: "Mars", karyesha: "Saturn", positions: positions, ascendantSign: 0,
+            speedConvention: .ephemeris, aspectConvention: .longitudeBothOrbs
+        )
+        XCTAssertTrue(try XCTUnwrap(legacy.first(where: { $0.name == "Nakta" })).found)
+        XCTAssertFalse(report.contains(where: { ["Nakta", "Yamaya"].contains($0.name) }))
+        XCTAssertTrue(Tajika.chartWideYogaLimitations.contains("Nakta"))
+        XCTAssertTrue(Tajika.chartWideYogaLimitations.contains("Yamaya"))
+    }
+
+    func testKambulaRequiresAnApplyingMoonContactWithOneOfTheApplyingPair() throws {
+        var positions = synthetic(["Mjesec": 355, "Sunce": 0, "Mars": 5])
+        positions["Mjesec"] = PlanetPosition(name: "Mjesec", longitude: 355, speed: 13)
+        positions["Sunce"] = PlanetPosition(name: "Sunce", longitude: 0, speed: 1)
+        positions["Mars"] = PlanetPosition(name: "Mars", longitude: 5, speed: 0.5)
+        let report = try Tajika.activeYogas(positions: positions, ascendantSign: 0)
+        let formation = try XCTUnwrap(report.first(where: { $0.name == "Kambula" })?.formations.first(where: {
+            pair($0.pair) == pair(["Sunce", "Mars"])
+        }))
+        XCTAssertEqual(formation.helpers, ["Mjesec"])
+        XCTAssertEqual(Set(formation.participants), Set(["Sunce", "Mars", "Mjesec"]))
+
+        positions["Mjesec"] = PlanetPosition(name: "Mjesec", longitude: 10, speed: 13)
+        let separatingMoon = try Tajika.activeYogas(positions: positions, ascendantSign: 0)
+        XCTAssertFalse(pairs(separatingMoon, name: "Kambula").contains(pair(["Sunce", "Mars"])))
     }
 
     func testBlockersAreAggregatedWithoutRepeatingThePairOrItsMembers() throws {

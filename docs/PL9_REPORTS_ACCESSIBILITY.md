@@ -21,19 +21,18 @@ report; the second month is independently checked to differ. Reports are built
 in the calculation worker, not recomputed from the SwiftUI body.
 
 The shared `Tajika.activeYogas` API scans the seven classical planets and
-returns unique unordered pair formations. Nakta/Yamaya mediators and Duttota
-helpers are collected without repeated rows. Exact or stationary in-orb direct
-aspects cannot be misclassified as absence of a direct aspect in that scan.
-Global conditions appear once. Existing numerical APIs are unchanged.
+returns unique unordered pair formations. Global conditions appear once.
+The newer complete `ta.pdf` comparison established that inherited higher-yoga
+proxies do not reproduce the PL9 report; they are now excluded from the app's
+list rather than being presented as verified results. Legacy selected-pair
+numerical APIs remain unchanged for regression comparisons.
 
-Supported report names are Ishkavala, Induvara, Ithasala, Isarapha, Nakta,
-Yamaya, Manau, Kambula, Radda, Duparikutha and Duttota. The interface uses the
-corresponding PL report labels such as Esharpha, Manua and Rudda. Five conditions
-are deliberately not inferred from arbitrary pairs: Gairi-Kambula, Khallasara,
-Tambira, Kutta and Durupha. They need undefined strength rules or question-lord
-context. The report is not a claim of complete sixteen-yoga PL9 equivalence;
-the inherited higher-yoga predicates still have the reference differences
-documented in [PARASHARA_REFERENCE.md](PARASHARA_REFERENCE.md).
+The app report supports Ishkavala, Induvara, Ithasala, Isarapha, Manau and
+Kambula. A visible coverage note and disclosure list the ten unconfirmed
+conditions. In particular, PL9 reports Nakata and Rudda active for this chart,
+but their full pair lists cannot yet be reproduced by documented rules.
+This is a partial active list, not complete sixteen-yoga parity. See the
+[condition-by-condition evidence](PL9_TAJIKA_COVERAGE.md).
 
 Both cards retain Ithasala/applying and Esharpha/separating aspect lists, with
 planet pairs, aspect, residual and effective orb. Synthetic and external tests
@@ -66,11 +65,19 @@ per-sign BAV/SAV values, variable per-sign bars, house labels and per-sign
 accessibility labels remain. Core totals and their validation assertions are
 unchanged; there is no numerical change to Ashtakavarga.
 
+## Planetary strength
+
+Natal D1 shows Uchcha Bala (0–60 virupa), explicitly one Shadbala component.
+Annual and monthly charts show all seven planets' Panchavargiya and Harsha
+Bala with expandable components. Their numerical values are calculated in
+the worker, and lord election uses the same corrected Tajika strength profile.
+See [strength definitions and the full PL9 matrix](PLANETARY_STRENGTH.md).
+
 ## Validation
 
-All **118 core XCTest tests passed in Debug and Release** on Linux. The new
-chart-wide report checks cover monthly independence, grouping/helper identity,
-active-only/global handling, excluded context and invalid inputs. The actual
+All **139 core XCTest tests passed in Debug and Release** on Linux. The new
+chart-wide report checks cover monthly independence, grouping, active-only
+and global handling, explicit coverage, excluded context and invalid inputs. The actual
 native calculation bridge was compiled and executed with a temporary Combine
 shim and verified the fixed PL9 profile and twelve month-keyed reports.
 

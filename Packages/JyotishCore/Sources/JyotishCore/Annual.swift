@@ -31,6 +31,7 @@ public struct AnnualResult: Sendable {
     public let muddaDasha: [DashaPeriod]
     public let natalMoonLongitude: Double
     public let muddaYearConvention: MuddaYearConvention
+    public let muddaCoverage: MuddaCoverage
     public let sahamsConvention: SahamsConvention
     public let lunarNodeConvention: LunarNodeConvention
     public let timeConvention: EphemerisTimeConvention
@@ -42,6 +43,7 @@ public struct AnnualResult: Sendable {
     public let isarapha: [TajikaRelation]
     public let varsheshwara: VarsheshwaraResult
     public let varsheshwaraConvention: VarsheshwaraConvention
+    public let panchavargiyaConvention: PanchavargiyaConvention
 }
 
 public struct MasaResult: Sendable, Identifiable {
@@ -149,7 +151,9 @@ public enum Annual {
                                  sahamsConvention: SahamsConvention = .legacyPython,
                                  nodeConvention: LunarNodeConvention = .swissSidereal,
                                  timeConvention: EphemerisTimeConvention = .currentSwiss,
-                                 varsheshwaraConvention: VarsheshwaraConvention = .legacyOrb) throws -> AnnualResult {
+                                 varsheshwaraConvention: VarsheshwaraConvention = .legacyOrb,
+                                 panchavargiyaConvention: PanchavargiyaConvention = .legacyPython,
+                                 muddaCoverage: MuddaCoverage = .yearInterval) throws -> AnnualResult {
         guard birthDate.timeIntervalSince1970.isFinite, (1800...2398).contains(year) else {
             throw AnnualError.invalidInput("Podržane godine Varshaphale su 1800–2398.")
         }
@@ -181,14 +185,14 @@ public enum Annual {
             chart: chart, natalAscendantLongitude: natal.ascendantLongitude,
             munthaLongitude: annualMuntha, munthaSignIndex: munthaSign, isDay: isDay, tajikaConvention: tajikaConvention,
             sahams: try Sahams.calculate(ascendant: chart.ascendantLongitude, positions: chart.positions, isDay: isDay, convention: sahamsConvention, houseCusps: cusps),
-            muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, yearConvention: muddaYearConvention),
-            natalMoonLongitude: moon.longitude, muddaYearConvention: muddaYearConvention,
+            muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, yearConvention: muddaYearConvention, coverage: muddaCoverage),
+            natalMoonLongitude: moon.longitude, muddaYearConvention: muddaYearConvention, muddaCoverage: muddaCoverage,
             sahamsConvention: sahamsConvention, lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
             arudhaSign: arudha, bhriguBinduLongitude: bhrigu, gulika: gulika.result, gulikaError: gulika.error,
             ithasala: try Tajika.ithasala(positions: chart.positions, aspectConvention: tajikaConvention),
             isarapha: try Tajika.isarapha(positions: chart.positions, aspectConvention: tajikaConvention),
-            varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay, convention: varsheshwaraConvention),
-            varsheshwaraConvention: varsheshwaraConvention
+            varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay, convention: varsheshwaraConvention, panchavargiyaConvention: panchavargiyaConvention),
+            varsheshwaraConvention: varsheshwaraConvention, panchavargiyaConvention: panchavargiyaConvention
         )
     }
 
@@ -227,7 +231,8 @@ public enum Annual {
                     annualLord: annualContext.varsheshwara.winner?.planet,
                     munthaSign: Int(progressed / 30), chart: chart,
                     isDaytime: Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude,
-                                                   timeConvention: timeConvention)
+                                                   timeConvention: timeConvention),
+                    panchavargiyaConvention: annualContext.panchavargiyaConvention
                 )
             } else {
                 monthlyMuntha = nil

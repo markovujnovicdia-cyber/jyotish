@@ -46,8 +46,9 @@ public struct PanchaVargiyaBala: Codable, Equatable, Sendable {
     public let drekkana: Double
     public let navamsa: Double
     public var total: Double { (kshetra + uchcha + hadda + drekkana + navamsa) / 4 }
-    /// This is the imported Python table, not an independently verified Tajika table.
-    public var haddaConvention: String { "Egyptian terms; inherited Python convention" }
+    /// The outer result/caller carries the selected Panchavargiya convention.
+    /// Both the preserved Python bounds and the Tajika bounds use this value type.
+    public var haddaConvention: String { "Egyptian bounds; variant selected by PanchavargiyaConvention" }
 }
 
 public struct VarsheshwaraCandidate: Codable, Equatable, Sendable, Identifiable {
@@ -113,7 +114,8 @@ public enum Varsheshwara {
 
     public static func calculate(natalAscendantSign: Int, munthaSign: Int,
                                   chart: Chart, isDaytime: Bool,
-                                  convention: VarsheshwaraConvention = .legacyOrb) throws -> VarsheshwaraResult {
+                                  convention: VarsheshwaraConvention = .legacyOrb,
+                                  panchavargiyaConvention: PanchavargiyaConvention = .legacyPython) throws -> VarsheshwaraResult {
         guard [natalAscendantSign, munthaSign].allSatisfy({ (0..<12).contains($0) }) else {
             throw TajikaError.invalidSign
         }
@@ -126,7 +128,8 @@ public enum Varsheshwara {
             ("Dina-Ratri Pati", Astro.signLords[dayPlanet.signIndex]),
             ("Tri-Rashi Pati", (isDaytime ? triplicityDay : triplicityNight)[chart.ascendantSign])
         ]
-        return try evaluate(definitions: definitions, chart: chart, convention: convention)
+        return try evaluate(definitions: definitions, chart: chart, convention: convention,
+                             panchavargiyaConvention: panchavargiyaConvention)
     }
 
     private static func validate(chart: Chart) throws {
@@ -145,13 +148,16 @@ public enum Varsheshwara {
     /// Shared numerical election for callers with independently defined annual
     /// or monthly roles. This does not infer monthly candidate definitions.
     static func evaluate(definitions: [(String, String)], chart: Chart,
-                          convention: VarsheshwaraConvention) throws -> VarsheshwaraResult {
+                          convention: VarsheshwaraConvention,
+                          panchavargiyaConvention: PanchavargiyaConvention = .legacyPython) throws -> VarsheshwaraResult {
         try validate(chart: chart)
         var candidates: [VarsheshwaraCandidate] = []
         for (role, planet) in definitions {
             guard Tajika.planets.contains(planet) else { throw TajikaError.invalidPlanet(planet) }
             let p = chart.positions[planet]!
-            let strength = try bala(planet: planet, longitude: p.longitude)
+            let strength = try panchavargiyaConvention == .tajika
+                ? PlanetaryStrength.panchavargiya(planet: planet, positions: chart.positions)
+                : bala(planet: planet, longitude: p.longitude)
             let aspect = Tajika.aspect(signA: p.signIndex, signB: chart.ascendantSign)
             let qualifies: Bool
             switch convention {

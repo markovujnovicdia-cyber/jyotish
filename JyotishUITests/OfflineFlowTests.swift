@@ -125,8 +125,10 @@ final class OfflineFlowTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "natal-results")
             .firstMatch.waitForExistence(timeout: 30))
+        revealResult(app.descendants(matching: .any).matching(identifier: "natal-planet-strength").firstMatch, in: app)
 
         revealScreen("annual", in: app)
+        revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)
         let annualYogas = app.descendants(matching: .any).matching(identifier: "annual-active-yogas").firstMatch
         let annualAspects = app.descendants(matching: .any).matching(identifier: "annual-tajika-aspects").firstMatch
         revealResult(annualYogas, in: app)
@@ -136,6 +138,7 @@ final class OfflineFlowTests: XCTestCase {
         assertNoModelOrQuestionHouseSelector(in: app)
 
         revealScreen("masa", in: app)
+        revealResult(app.descendants(matching: .any).matching(identifier: "monthly-planet-strength").firstMatch, in: app)
         let monthlyYogas = app.descendants(matching: .any).matching(identifier: "monthly-active-yogas").firstMatch
         let monthlyAspects = app.descendants(matching: .any).matching(identifier: "monthly-tajika-aspects").firstMatch
         revealResult(monthlyYogas, in: app)

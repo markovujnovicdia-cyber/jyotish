@@ -1,0 +1,36 @@
+{
+  "sourceFile": "ta.pdf",
+  "sourceSha256": "fd161a6a0a3ef9234e987060edaecbbb26d6e4a65b1d453c1cd4a3953f130263",
+  "chartReference": "PL9UploadedReports.json/annual",
+  "reportedYogas": [
+    { "name": "Ishkavala", "sourceName": "Iqabala", "active": false, "pairs": [] },
+    { "name": "Induvara", "sourceName": "Induvara", "active": false, "pairs": [] },
+    { "name": "Ithasala", "sourceName": "Ithasala", "active": true, "pairs": [
+      ["Merkur", "Sunce"], ["Merkur", "Mars"], ["Merkur", "Saturn"],
+      ["Sunce", "Mars"], ["Sunce", "Saturn"], ["Mjesec", "Jupiter"]
+    ] },
+    { "name": "Isarapha", "sourceName": "Esharpha", "active": true, "pairs": [
+      ["Mjesec", "Venera"], ["Merkur", "Jupiter"], ["Sunce", "Jupiter"]
+    ] },
+    { "name": "Nakta", "sourceName": "Nakata", "active": true, "pairs": [
+      ["Mars", "Merkur"], ["Mars", "Sunce"], ["Jupiter", "Merkur"], ["Jupiter", "Sunce"]
+    ] },
+    { "name": "Yamaya", "sourceName": "Yamaya", "active": false, "pairs": [] },
+    { "name": "Manau", "sourceName": "Manua", "active": true, "pairs": [
+      ["Merkur", "Sunce"], ["Merkur", "Mars"], ["Merkur", "Saturn"],
+      ["Sunce", "Mars"], ["Sunce", "Saturn"]
+    ] },
+    { "name": "Kambula", "sourceName": "Kamboola", "active": false, "pairs": [] },
+    { "name": "Gairi-Kambula", "sourceName": "Gairi-Kamboola", "active": false, "pairs": [] },
+    { "name": "Khallasara", "sourceName": "Khallsara", "active": false, "pairs": [] },
+    { "name": "Radda", "sourceName": "Rudda", "active": true, "pairs": [
+      ["Merkur", "Sunce"], ["Merkur", "Mars"], ["Merkur", "Saturn"],
+      ["Sunce", "Mars"], ["Sunce", "Saturn"]
+    ] },
+    { "name": "Duparikutha", "sourceName": "Duphali-Kutta", "active": false, "pairs": [] },
+    { "name": "Duttota", "sourceName": "Dutthotta-Daivira", "active": false, "pairs": [] },
+    { "name": "Tambira", "sourceName": "Tambira", "active": false, "pairs": [] },
+    { "name": "Kutta", "sourceName": "Kutta", "active": false, "pairs": [] },
+    { "name": "Durupha", "sourceName": "Durupha", "active": false, "pairs": [] }
+  ]
+}

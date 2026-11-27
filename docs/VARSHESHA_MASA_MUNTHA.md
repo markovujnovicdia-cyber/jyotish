@@ -16,19 +16,21 @@ The app now explicitly selects `VarsheshwaraConvention.signAspect`. A candidate
 qualifies through a Tajika sign aspect to the annual lagna; degree orb is not
 an additional gate. The strongest qualified candidate is selected using the
 full numerical Bala rather than a rounded display tie. The five candidate
-roles and existing Bala component tables are retained.
+roles are retained. The app also selects `.tajika` Panchavargiya strength,
+using the component-level reference in the newly supplied `st.pdf`.
 
-For the supplied input the derived candidate scores are Jupiter 16.42,
-Venus 15.14 and Saturn 7.56; the new selection is **Jupiter**. This is an
-algorithm regression check, not a claim that the supplied annual PDF explicitly
-names PL9's Varshesha. That final label has been requested separately.
+For the supplied input the corrected candidate scores are Jupiter **15.17**,
+Venus **15.14** and Saturn **8.50**; the selection is **Jupiter**. The new
+`st.pdf`, `1.pdf` and `2.pdf` confirm both the full strength matrix and PL9's
+explicit Year Lord label.
 `legacyOrb` remains the library default for the original Python fixtures.
 
 Public implementation corroboration for sign-based lord qualification is
 available in [PyJHora's Tajika module](https://github.com/naturalstupid/PyJHora/blob/f8c6de2f54338752bdb667384a8b0ca5791c5bdf/src/jhora/horoscope/transit/tajaka.py).
 That code has unrelated date/candidate-index inconsistencies and is not used
-as a numerical oracle or as proof of every PL9 rule. The inherited Bala tables
-have not been altered without a component-level PL9 reference.
+as a numerical oracle or as proof of every PL9 rule. The inherited legacy
+strength remains only for regression comparisons. See the corrected
+[strength matrix and definitions](PLANETARY_STRENGTH.md).
 
 ## Monthly lord
 
@@ -37,16 +39,30 @@ Muntha lord, monthly lagna lord, day/night luminary sign lord, triplicity lord
 and the separately calculated annual lord. It reuses sign-based eligibility
 and numerical election, without a lookup of expected planets by month.
 
-All six visible ML labels from the user's monthly screenshot are tested:
+The complete `ma.pdf` now supplies all twelve ML labels. Ten agree; two remain
+unresolved after correcting the strength components:
 
 | Monthly entry, fixed CET | PL9 ML | Calculated ML |
 | --- | --- | --- |
 | 27 December 2026 | Jupiter | Jupiter |
 | 25 January 2027 | Venus | Venus |
 | 24 February 2027 | Jupiter | Jupiter |
-| 26 March 2027 | Venus | Venus |
+| 26 March 2027 | Venus | **Saturn — unresolved** |
 | 26 April 2027 | Venus | Venus |
 | 27 May 2027 | Venus | Venus |
+| 27 June 2027 | Mercury | Mercury |
+| 28 July 2027 | Mercury | Mercury |
+| 29 August 2027 | Mars | **Moon — unresolved** |
+| 28 September 2027 | Mercury | Mercury |
+| 29 October 2027 | Mercury | Mercury |
+| 28 November 2027 | Jupiter | Jupiter |
+
+The exact times and residuals are preserved in the
+[uploaded-report audit](PL9_UPLOADED_REPORT_AUDIT.md). Preferring friendly
+aspects or excluding conjunctions would fix March/August but break other
+confirmed months, so neither rule is substituted. Monthly PL9 Planetary
+Strength/Panchadhikari reports for March and August are needed to separate
+strength differences from candidate-eligibility or priority rules.
 
 The annual context must match the monthly series' starting Julian day, solar
 longitude, ephemeris time convention and node convention. Legacy calls without
@@ -57,9 +73,8 @@ The caller supplies the Muntha sign explicitly. The app currently uses the
 progressed monthly Muntha. All first six references remain in Taurus, so they
 cannot distinguish that choice from a fixed annual Muntha in lord selection.
 The eighth entry, **28 July 2027**, distinguishes them: progressed Gemini
-Muntha gives Mercury, fixed annual Taurus gives Jupiter. That PL9 label is
-still required to validate the scope beyond the six supplied examples. Other
-later-month outputs are calculations, not externally verified PL9 matches.
+Muntha gives Mercury, fixed annual Taurus gives Jupiter. The complete PDF
+confirms **Mercury**, supporting the progressed scope in this example.
 
 ## Full Muntha position
 
@@ -95,12 +110,12 @@ reference requires **2026–2027**, whereas the active cycle before the December
 
 ## Validation
 
-Core tests cover sign qualification, full-precision ranking, six external ML
-labels, optional sixth candidate participation, Muntha progression/wrap/input
+Core tests cover sign qualification, full-precision ranking, ten confirmed ML
+labels, explicitly recorded disagreements, optional sixth candidate participation, Muntha progression/wrap/input
 validation and the annual-to-monthly context. Original Python reference tests
 continue to use the explicit legacy policy. The real native calculation bridge
 has also been compiled and executed with a temporary Combine shim and verifies
-Jupiter, the six ML labels and nonempty monthly Muntha values.
+Jupiter, shared strength/election components and nonempty monthly Muntha values.
 
 SwiftUI syntax/project checks and hosted-test source type checking are separate
 from a real Apple build. iOS/Catalyst UI execution requires Xcode and has not

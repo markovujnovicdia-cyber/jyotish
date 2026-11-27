@@ -1,0 +1,1023 @@
+{
+  "schemaVersion": 1,
+  "source": "User-supplied PL9 PDFs, numerical observations only",
+  "provenance": [
+    {
+      "fileName": "1.pdf",
+      "sha256": "b727dedfc880188b8499495066bd66227d48d47e100335091db99a3b71112d2f",
+      "textSha256": "288a109e7943a348e44a0dbc4cfe5a70ccbe3e944b158fa7dc6c43ce10c982f0"
+    },
+    {
+      "fileName": "2.pdf",
+      "sha256": "ff298f3c8990418ba235864bf722decda50b0137b52630619bd5ebfdcc70cecd",
+      "textSha256": "d8651f66be19429e155f7211a39ce9b5e23309e347cc2aa4849a6b8024f84bce"
+    },
+    {
+      "fileName": "ma.pdf",
+      "sha256": "2d739c3c287033c391c34ce3e312d3043e66cedea81a85b53b3d8ec9bb50103e",
+      "textSha256": "4cd39328b1766019d519b5346e74b3637941db0bd61de1b142f950d21cb234bc"
+    },
+    {
+      "fileName": "mu.pdf",
+      "sha256": "c851eff4046f5e36a68a12c01082014f83a5610031c2c0a5a1098f4971e491e1",
+      "textSha256": "6941ac186c638d671942be0c0ae1df198834a009bfadc7ca38d9ea7fbd94e403"
+    },
+    {
+      "fileName": "sa.pdf",
+      "sha256": "29959c4d135e3bfee6e81f290c20ecd12efffbc6a8540eacf08a1c6e534aa095",
+      "textSha256": "90d97ac414f3092434d98398c94832ebf1cb17dcd0613f157cdafa8e03ff44e8"
+    },
+    {
+      "fileName": "st.pdf",
+      "sha256": "559e7ab106245cc07d3d7a1e531c00125546a4daa70279b59a99beea24aa0600",
+      "textSha256": "e18f2f768846dc0eb353758d4360c81fcd84852bfb73b89eaf58fce3a3e9978d"
+    },
+    {
+      "fileName": "ta.pdf",
+      "sha256": "fd161a6a0a3ef9234e987060edaecbbb26d6e4a65b1d453c1cd4a3953f130263",
+      "textSha256": "fbe523e353f137b131a2e9ae622a09ca50c573f2813072e2bf39ec48409aeb0b"
+    },
+    {
+      "fileName": "tajika.pdf",
+      "sha256": "899c0cd47257fd6335856f1f2a4d0cf871616fc28c0fd1420787430856e468c9",
+      "textSha256": "27fd69fb483c5b465848bb3ffc5122f5e75bc2556b52b2e32d961157815c6c76"
+    },
+    {
+      "fileName": "va.pdf",
+      "sha256": "c96765d74346b870f4794aaecb6380653974b9e08b2699b6d24a9b09cb57a30a",
+      "textSha256": "e68478c3128209be4ea45020172f0280ef08914fd90a3fa90bfed8ed93cb557e"
+    },
+    {
+      "fileName": "var.pdf",
+      "sha256": "dc936cf6048c77af3b3d68b672238084b3a57f165b36bc57afad6bda7f43507b",
+      "textSha256": "e68478c3128209be4ea45020172f0280ef08914fd90a3fa90bfed8ed93cb557e"
+    }
+  ],
+  "input": {
+    "birthUTC": "1976-12-26T10:55:00Z",
+    "birthZone": "Europe/Zagreb",
+    "latitude": 45.45,
+    "longitude": 16.366666666666667,
+    "annualYear": 2026,
+    "reportOffsetSeconds": 3600
+  },
+  "annual": {
+    "returnTime": "2026-12-27T07:43:23+01:00",
+    "completedYears": 50,
+    "runningYear": 51,
+    "yearLord": "Jupiter",
+    "munthaLongitude": 46.51583333333333,
+    "munthaHouse": 6,
+    "munthaLord": "Venera",
+    "munthaLordHouse": 11,
+    "positions": [
+      {
+        "name": "Lagna",
+        "longitude": 252.2563888888889,
+        "printedDMS": "Sag 12:15:23"
+      },
+      {
+        "name": "Sunce",
+        "longitude": 251.27416666666667,
+        "printedDMS": "Sag 11:16:27",
+        "speed": 1.0186111111111111
+      },
+      {
+        "name": "Mjesec",
+        "longitude": 116.46333333333334,
+        "printedDMS": "Can 26:27:48",
+        "speed": 14.550277777777778
+      },
+      {
+        "name": "Mars",
+        "longitude": 134.97416666666666,
+        "printedDMS": "Leo 14:58:27",
+        "speed": 0.16444444444444445
+      },
+      {
+        "name": "Merkur",
+        "longitude": 248.1525,
+        "printedDMS": "Sag 08:09:09",
+        "speed": 1.5808333333333333
+      },
+      {
+        "name": "Jupiter",
+        "longitude": 122.4575,
+        "printedDMS": "Leo 02:27:27",
+        "speed": -0.04611111111111111
+      },
+      {
+        "name": "Venera",
+        "longitude": 204.6225,
+        "printedDMS": "Lib 24:37:21",
+        "speed": 0.961111111111111
+      },
+      {
+        "name": "Saturn",
+        "longitude": 343.93638888888887,
+        "printedDMS": "Pis 13:56:11",
+        "speed": 0.029444444444444447
+      },
+      {
+        "name": "Rahu",
+        "longitude": 298.8541666666667,
+        "printedDMS": "Cap 28:51:15",
+        "speed": -0.05305555555555556
+      },
+      {
+        "name": "Ketu",
+        "longitude": 118.85416666666667,
+        "printedDMS": "Can 28:51:15",
+        "speed": -0.05305555555555556
+      }
+    ]
+  },
+  "months": [
+    {
+      "monthNumber": 1,
+      "returnTime": "2026-12-27T07:43:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 12.25,
+        "Mars": 14.966666666666667,
+        "Venera": 24.616666666666667,
+        "Sunce": 11.266666666666667,
+        "Merkur": 8.15,
+        "Saturn": 13.933333333333334,
+        "Mjesec": 26.45,
+        "Jupiter": 2.45,
+        "Rahu": 28.85
+      },
+      "monthLord": "Jupiter",
+      "munthaLongitude": 46.51583333333333
+    },
+    {
+      "monthNumber": 2,
+      "returnTime": "2027-01-25T18:35:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 1.8333333333333335,
+        "Mars": 14.666666666666666,
+        "Venera": 25.683333333333334,
+        "Sunce": 11.266666666666667,
+        "Merkur": 26.583333333333332,
+        "Saturn": 15.516666666666667,
+        "Mjesec": 25.5,
+        "Jupiter": 29.883333333333333,
+        "Rahu": 27.283333333333335
+      },
+      "monthLord": "Venera",
+      "munthaLongitude": 48.935
+    },
+    {
+      "monthNumber": 3,
+      "returnTime": "2027-02-24T09:56:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 3.7333333333333334,
+        "Mars": 4.65,
+        "Venera": 29.95,
+        "Sunce": 11.266666666666667,
+        "Merkur": 29.65,
+        "Saturn": 18.316666666666666,
+        "Mjesec": 26.033333333333335,
+        "Jupiter": 26.066666666666666,
+        "Rahu": 25.716666666666665
+      },
+      "monthLord": "Jupiter",
+      "munthaLongitude": 51.36944444444444
+    },
+    {
+      "monthNumber": 4,
+      "returnTime": "2027-03-26T10:51:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 17.933333333333334,
+        "Mars": 26.916666666666668,
+        "Venera": 5.833333333333333,
+        "Sunce": 11.266666666666667,
+        "Merkur": 15.316666666666666,
+        "Saturn": 21.866666666666667,
+        "Mjesec": 0.55,
+        "Jupiter": 23.233333333333334,
+        "Rahu": 24.116666666666667
+      },
+      "monthLord": "Venera",
+      "munthaLongitude": 53.836666666666666
+    },
+    {
+      "monthNumber": 5,
+      "returnTime": "2027-04-26T00:04:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 15.583333333333334,
+        "Mars": 29.916666666666668,
+        "Venera": 12.783333333333333,
+        "Sunce": 11.266666666666667,
+        "Merkur": 7.9,
+        "Saturn": 25.7,
+        "Mjesec": 9.866666666666667,
+        "Jupiter": 23.0,
+        "Rahu": 22.5
+      },
+      "monthLord": "Venera",
+      "munthaLongitude": 56.34583333333333
+    },
+    {
+      "monthNumber": 6,
+      "returnTime": "2027-05-27T01:05:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 20.3,
+        "Mars": 10.716666666666667,
+        "Venera": 20.5,
+        "Sunce": 11.266666666666667,
+        "Merkur": 4.033333333333333,
+        "Saturn": 29.283333333333335,
+        "Mjesec": 23.95,
+        "Jupiter": 25.533333333333335,
+        "Rahu": 20.866666666666667
+      },
+      "monthLord": "Venera",
+      "munthaLongitude": 58.89555555555555
+    },
+    {
+      "monthNumber": 7,
+      "returnTime": "2027-06-27T10:02:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 18.533333333333335,
+        "Mars": 25.9,
+        "Venera": 28.766666666666666,
+        "Sunce": 11.266666666666667,
+        "Merkur": 5.2,
+        "Saturn": 2.05,
+        "Mjesec": 13.266666666666667,
+        "Jupiter": 0.23333333333333334,
+        "Rahu": 19.2
+      },
+      "monthLord": "Merkur",
+      "munthaLongitude": 61.47222222222222
+    },
+    {
+      "monthNumber": 8,
+      "returnTime": "2027-07-28T20:46:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 15.0,
+        "Mars": 13.683333333333334,
+        "Venera": 7.35,
+        "Sunce": 11.266666666666667,
+        "Merkur": 26.75,
+        "Saturn": 3.5,
+        "Mjesec": 7.833333333333333,
+        "Jupiter": 6.283333333333333,
+        "Rahu": 17.533333333333335
+      },
+      "monthLord": "Merkur",
+      "munthaLongitude": 64.055
+    },
+    {
+      "monthNumber": 9,
+      "returnTime": "2027-08-29T02:34:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 10.85,
+        "Mars": 3.1333333333333333,
+        "Venera": 15.95,
+        "Sunce": 11.266666666666667,
+        "Merkur": 27.05,
+        "Saturn": 3.3,
+        "Mjesec": 3.8,
+        "Jupiter": 12.95,
+        "Rahu": 15.866666666666667
+      },
+      "monthLord": "Mars",
+      "munthaLongitude": 66.6211111111111
+    },
+    {
+      "monthNumber": 10,
+      "returnTime": "2027-09-28T22:14:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 13.233333333333333,
+        "Mars": 23.766666666666666,
+        "Venera": 24.216666666666665,
+        "Sunce": 11.266666666666667,
+        "Merkur": 6.95,
+        "Saturn": 1.6333333333333333,
+        "Mjesec": 24.6,
+        "Jupiter": 19.566666666666666,
+        "Rahu": 14.233333333333333
+      },
+      "monthLord": "Merkur",
+      "munthaLongitude": 69.1525
+    },
+    {
+      "monthNumber": 11,
+      "returnTime": "2027-10-29T05:27:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 28.866666666666667,
+        "Mars": 15.25,
+        "Venera": 1.85,
+        "Sunce": 11.266666666666667,
+        "Merkur": 25.083333333333332,
+        "Saturn": 29.283333333333335,
+        "Mjesec": 6.366666666666666,
+        "Jupiter": 25.516666666666666,
+        "Rahu": 12.633333333333333
+      },
+      "monthLord": "Merkur",
+      "munthaLongitude": 71.64111111111112
+    },
+    {
+      "monthNumber": 12,
+      "returnTime": "2027-11-28T01:21:00+01:00",
+      "degreesWithinSign": {
+        "Lagna": 4.466666666666667,
+        "Mars": 7.433333333333334,
+        "Venera": 8.85,
+        "Sunce": 11.266666666666667,
+        "Merkur": 3.5,
+        "Saturn": 27.366666666666667,
+        "Mjesec": 9.733333333333333,
+        "Jupiter": 0.18333333333333332,
+        "Rahu": 11.05
+      },
+      "monthLord": "Jupiter",
+      "munthaLongitude": 74.0911111111111
+    }
+  ],
+  "mudda": [
+    {
+      "periodNumber": 1,
+      "lord": "Sunce",
+      "start": "2026-12-27T07:43:00+01:00",
+      "children": [
+        {
+          "lord": "Sunce",
+          "start": "2026-12-27T07:43:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2026-12-28T03:15:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2026-12-29T15:46:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2026-12-30T17:20:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-01-02T11:05:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-01-04T21:31:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-01-07T18:55:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-01-10T09:00:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-01-11T10:34:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 2,
+      "lord": "Mjesec",
+      "start": "2027-01-14T11:37:00+01:00",
+      "children": [
+        {
+          "lord": "Mjesec",
+          "start": "2027-01-14T11:37:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-01-17T00:30:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-01-18T19:06:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-01-23T08:41:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-01-27T10:05:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-02-01T05:44:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-02-05T13:13:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-02-07T07:50:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-02-12T09:35:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 3,
+      "lord": "Mars",
+      "start": "2027-02-13T22:06:00+01:00",
+      "children": [
+        {
+          "lord": "Mars",
+          "start": "2027-02-13T22:06:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-02-15T03:56:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-02-18T08:38:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-02-21T04:49:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-02-24T13:47:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-02-27T14:13:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-02-28T20:03:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-03-04T09:16:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-03-05T10:50:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 4,
+      "lord": "Rahu",
+      "start": "2027-03-07T05:27:00+01:00",
+      "children": [
+        {
+          "lord": "Rahu",
+          "start": "2027-03-07T05:27:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-03-15T10:41:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-03-22T18:00:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-03-31T10:11:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-04-08T04:27:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-04-11T09:09:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-04-20T12:18:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-04-23T06:03:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-04-27T19:37:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 5,
+      "lord": "Jupiter",
+      "start": "2027-05-01T00:19:00+01:00",
+      "children": [
+        {
+          "lord": "Jupiter",
+          "start": "2027-05-01T00:19:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-05-07T12:09:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-05-15T05:13:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-05-22T02:47:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-05-24T22:58:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-06-02T01:46:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-06-04T12:12:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-06-08T13:36:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-06-11T09:47:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 6,
+      "lord": "Saturn",
+      "start": "2027-06-18T17:06:00+01:00",
+      "children": [
+        {
+          "lord": "Saturn",
+          "start": "2027-06-18T17:06:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-06-27T20:51:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-07-06T01:28:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-07-09T10:26:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-07-19T01:45:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-07-21T23:09:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-07-26T18:48:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-07-30T03:46:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-08-07T19:57:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 7,
+      "lord": "Merkur",
+      "start": "2027-08-15T13:01:00+01:00",
+      "children": [
+        {
+          "lord": "Merkur",
+          "start": "2027-08-15T13:01:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-08-22T20:56:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-08-25T21:23:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-09-03T12:21:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-09-06T02:26:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-09-10T09:56:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-09-13T10:22:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-09-21T04:38:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-09-28T02:13:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 8,
+      "lord": "Ketu",
+      "start": "2027-10-06T06:50:00+01:00",
+      "children": [
+        {
+          "lord": "Ketu",
+          "start": "2027-10-06T06:50:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2027-10-07T12:40:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-10-11T01:53:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-10-12T03:27:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-10-13T22:04:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-10-15T03:54:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-10-18T08:36:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-10-21T04:46:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-10-24T13:44:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 9,
+      "lord": "Venera",
+      "start": "2027-10-27T14:11:00+01:00",
+      "children": [
+        {
+          "lord": "Venera",
+          "start": "2027-10-27T14:11:00+01:00"
+        },
+        {
+          "lord": "Sunce",
+          "start": "2027-11-06T17:40:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-11-09T18:43:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-11-14T20:28:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-11-18T09:41:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2027-11-27T12:50:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2027-12-05T15:38:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2027-12-15T06:57:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2027-12-23T21:55:00+01:00"
+        }
+      ]
+    },
+    {
+      "periodNumber": 10,
+      "lord": "Sunce",
+      "start": "2027-12-27T11:09:00+01:00",
+      "children": [
+        {
+          "lord": "Sunce",
+          "start": "2027-12-27T11:09:00+01:00"
+        },
+        {
+          "lord": "Mjesec",
+          "start": "2027-12-28T09:04:00+01:00"
+        },
+        {
+          "lord": "Mars",
+          "start": "2027-12-29T21:35:00+01:00"
+        },
+        {
+          "lord": "Rahu",
+          "start": "2027-12-30T23:09:00+01:00"
+        },
+        {
+          "lord": "Jupiter",
+          "start": "2028-01-02T16:54:00+01:00"
+        },
+        {
+          "lord": "Saturn",
+          "start": "2028-01-05T03:20:00+01:00"
+        },
+        {
+          "lord": "Merkur",
+          "start": "2028-01-08T00:44:00+01:00"
+        },
+        {
+          "lord": "Ketu",
+          "start": "2028-01-10T14:49:00+01:00"
+        },
+        {
+          "lord": "Venera",
+          "start": "2028-01-11T16:23:00+01:00"
+        }
+      ]
+    }
+  ],
+  "sahams": [
+    {
+      "name": "Punya",
+      "sourceName": "Punya",
+      "longitude": 117.44555555555556,
+      "lord": "Mjesec"
+    },
+    {
+      "name": "Vidya",
+      "sourceName": "Vidya",
+      "longitude": 57.06722222222222,
+      "lord": "Venera"
+    },
+    {
+      "name": "Yasha",
+      "sourceName": "Yasa",
+      "longitude": 287.2683333333333,
+      "lord": "Saturn"
+    },
+    {
+      "name": "Mitra",
+      "sourceName": "Mitra",
+      "longitude": 239.63416666666666,
+      "lord": "Mars"
+    },
+    {
+      "name": "Mahatmya",
+      "sourceName": "Mahatmya",
+      "longitude": 234.7277777777778,
+      "lord": "Mars"
+    },
+    {
+      "name": "Asha",
+      "sourceName": "Asha",
+      "longitude": 31.57027777777778,
+      "lord": "Venera"
+    },
+    {
+      "name": "Samartha",
+      "sourceName": "Samartha",
+      "longitude": 294.7730555555556,
+      "lord": "Saturn"
+    },
+    {
+      "name": "Bhratri",
+      "sourceName": "Bhratru",
+      "longitude": 60.7775,
+      "lord": "Merkur"
+    },
+    {
+      "name": "Gaurava",
+      "sourceName": "Gaurava",
+      "longitude": 257.2683333333333,
+      "lord": "Jupiter"
+    },
+    {
+      "name": "Pitri",
+      "sourceName": "Pitru",
+      "longitude": 344.9186111111111,
+      "lord": "Jupiter"
+    },
+    {
+      "name": "Rajya",
+      "sourceName": "Raja",
+      "longitude": 344.9186111111111,
+      "lord": "Jupiter"
+    },
+    {
+      "name": "Matri",
+      "sourceName": "Matru",
+      "longitude": 164.09722222222223,
+      "lord": "Merkur"
+    },
+    {
+      "name": "Putra",
+      "sourceName": "Putra",
+      "longitude": 288.25055555555554,
+      "lord": "Saturn"
+    },
+    {
+      "name": "Jeeva",
+      "sourceName": "Jeeva",
+      "longitude": 113.73527777777778,
+      "lord": "Mjesec"
+    },
+    {
+      "name": "Karma",
+      "sourceName": "Karma",
+      "longitude": 139.07805555555555,
+      "lord": "Sunce"
+    },
+    {
+      "name": "Roga",
+      "sourceName": "Roga",
+      "longitude": 119.72944444444444,
+      "lord": "Mjesec"
+    },
+    {
+      "name": "Kali",
+      "sourceName": "Kali",
+      "longitude": 239.7397222222222,
+      "lord": "Mars"
+    },
+    {
+      "name": "Sastra",
+      "sourceName": "Sastra",
+      "longitude": 56.673611111111114,
+      "lord": "Venera"
+    },
+    {
+      "name": "Bandhu",
+      "sourceName": "Bandhu",
+      "longitude": 53.94555555555556,
+      "lord": "Venera"
+    },
+    {
+      "name": "Mrityu",
+      "sourceName": "Mrityu",
+      "longitude": 339.3227777777778,
+      "lord": "Jupiter"
+    },
+    {
+      "name": "Paradesa",
+      "sourceName": "Paradesa",
+      "longitude": 152.42583333333334,
+      "lord": "Merkur"
+    },
+    {
+      "name": "Artha",
+      "sourceName": "Artha",
+      "longitude": 200.17000000000002,
+      "lord": "Venera"
+    },
+    {
+      "name": "Paradara",
+      "sourceName": "Paradara",
+      "longitude": 205.60472222222222,
+      "lord": "Venera"
+    },
+    {
+      "name": "Vanik",
+      "sourceName": "Vanik",
+      "longitude": 120.56722222222223,
+      "lord": "Sunce"
+    },
+    {
+      "name": "Karyasiddhi",
+      "sourceName": "Karyasiddhi",
+      "longitude": 245.11944444444444,
+      "lord": "Jupiter"
+    },
+    {
+      "name": "Vivaha",
+      "sourceName": "Vivaha",
+      "longitude": 142.9425,
+      "lord": "Sunce"
+    },
+    {
+      "name": "Santapa",
+      "sourceName": "Santapa",
+      "longitude": 309.3227777777778,
+      "lord": "Saturn"
+    },
+    {
+      "name": "Sraddha",
+      "sourceName": "Sraddha",
+      "longitude": 351.90472222222223,
+      "lord": "Jupiter"
+    },
+    {
+      "name": "Preeti",
+      "sourceName": "Preeti",
+      "longitude": 191.87805555555556,
+      "lord": "Venera"
+    },
+    {
+      "name": "Jadya",
+      "sourceName": "Jadya",
+      "longitude": 69.19027777777778,
+      "lord": "Merkur"
+    },
+    {
+      "name": "Vyapara",
+      "sourceName": "Vyapara",
+      "longitude": 139.07805555555555,
+      "lord": "Sunce"
+    },
+    {
+      "name": "Satru",
+      "sourceName": "Satru",
+      "longitude": 73.29416666666667,
+      "lord": "Merkur"
+    },
+    {
+      "name": "Jalapathana",
+      "sourceName": "Jalapathana",
+      "longitude": 43.320277777777775,
+      "lord": "Venera"
+    },
+    {
+      "name": "Bandhana",
+      "sourceName": "Bandhana",
+      "longitude": 55.76583333333333,
+      "lord": "Venera"
+    },
+    {
+      "name": "Apamrityu",
+      "sourceName": "Apamrityu",
+      "longitude": 229.13222222222223,
+      "lord": "Mars"
+    },
+    {
+      "name": "Prasava",
+      "sourceName": "Prasava",
+      "longitude": 126.56138888888889,
+      "lord": "Sunce"
+    },
+    {
+      "name": "Labha",
+      "sourceName": "Labha",
+      "longitude": 289.0775,
+      "lord": "Saturn"
+    }
+  ],
+  "assessment": {
+    "note": "Analyst scope, not source-PDF output. These disagreements remain unresolved and are excluded from matched-count claims.",
+    "unresolvedMonthlyLords": [
+      {
+        "monthNumber": 4,
+        "expected": "Venera",
+        "actual": "Saturn"
+      },
+      {
+        "monthNumber": 9,
+        "expected": "Mars",
+        "actual": "Mjesec"
+      }
+    ],
+    "unresolvedSahams": [
+      "Preeti",
+      "Vyapara"
+    ],
+    "monthlyAscendantMinuteBucketExceptions": [
+      5,
+      7,
+      8,
+      10,
+      11
+    ]
+  }
+}

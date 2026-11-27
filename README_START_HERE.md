@@ -51,8 +51,11 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
   svih pet komponenti Panchavargiya Bale.
+- Snaga svih sedam planeta: natalna Uchcha Bala te Panchavargiya i Harsha Bala
+  u godišnjoj i svakoj mjesečnoj karti, s brojčanim vrijednostima i sastavnicama.
 - Tajika aspekti i popis podržanih aktivnih yoga u Varshaphali i svakoj Masa
-  Praveši, bez odabira kuće; svih 20 sahama i Mudda razdoblja.
+  Praveši, bez odabira kuće; djelomičan popis yoga jasno navodi nepotvrđene
+  uvjete. Prikazano je 20 sahama i Mudda razdoblja.
 - Svih 12 Masa Praveša te zajednički natalni/tranzitni dijagram s kućama od lagne i Mjeseca.
 - Ashtakavarga: svih sedam BAV tablica, SAV i graf po znakovima, bez stalnih zbrojeva u sučelju.
 - Offline odabir mjesta rođenja iz 36.895 zapisa, s automatskim koordinatama i IANA zonom.
@@ -68,7 +71,8 @@ u ovu nativnu inačicu; njihov izvor nije uklonjen ni zamijenjen.
 
 Usporedba s dostavljenim izvještajima **Parashara’s Light 9** za Varshaphalu
 2026.–2027. sada pokriva natalne položaje planeta, Ithasala/Esharpha i Manau
-parove, Mudda razdoblja i devet mjesečnih povrataka. Obje aplikacije koriste
+parove, potpuni godišnji Harsha/Panchavargiya prikaz, svih 90 referentnih
+Mudda početaka i svih 12 mjesečnih povrataka. Obje aplikacije koriste
 korekcije u istoj jezgri. Potvrđene postavke uključuju Vimshottari godinu od
 365,25 dana i ostatak prema stupnju Mjeseca; referentni model vremena daje
 povratak 27.12.2026. u 07:43:23,18, a 15 zajedničkih Sahama provjereno je s
@@ -85,7 +89,7 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**118 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
+**139 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
 Ispravljena je i pogreška simulatora: Swiss Ephemeris tiho odbacuje putanje
@@ -127,3 +131,7 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 
 
 [PL9 prikazi yoga i aspekata te čitljivije sučelje](docs/PL9_REPORTS_ACCESSIBILITY.md).
+
+[Snaga planeta: mjere, usporedba s PL9 i ograničenja natalne Shadbale](docs/PLANETARY_STRENGTH.md).
+
+[Numerička provjera osam novih PL9 izvještaja](docs/PL9_UPLOADED_REPORT_AUDIT.md).

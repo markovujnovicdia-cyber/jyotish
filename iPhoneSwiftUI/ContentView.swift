@@ -290,15 +290,19 @@ struct ContentView: View {
     @ViewBuilder private func results(_ output: CalculationOutput, person: Person) -> some View {
         switch screen {
         case .natal:
-            NatalView(chart: output.natal, special: output.specialPoints)
+            NatalView(chart: output.natal, special: output.specialPoints, strength: output.natalStrength)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("natal-results")
         case .dasha:
             DashaView(periods: output.mahaDashas, current: output.currentDashas, referenceDate: referenceDate, zoneID: person.timeZone, yearConvention: output.vimshottariYear)
         case .annual:
-            if let annual = output.annual { AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika) }
+            if let annual = output.annual {
+                AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika,
+                           strength: output.annualStrength)
+            }
         case .masa:
-            MasaView(months: output.months, zoneID: person.timeZone, tajikaReports: output.monthlyTajika)
+            MasaView(months: output.months, zoneID: person.timeZone, tajikaReports: output.monthlyTajika,
+                     strengthReports: output.monthlyStrength)
         case .transit:
             if let transit = output.transit {
                 TransitComparisonView(natal: output.natal, transit: transit, date: referenceDate, zoneID: person.timeZone)
@@ -335,6 +339,7 @@ private struct ErrorCard: View {
 private struct NatalView: View {
     let chart: Chart
     let special: NatalSpecialPoints?
+    let strength: [PlanetaryStrengthRow]
     @State private var varga: Varga = .d1
     var body: some View {
         DataCard {
@@ -344,6 +349,7 @@ private struct NatalView: View {
             Text(Ephemeris.backendDescription).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         ChartDataView(chart: chart, varga: varga)
+        PlanetStrengthCard(rows: strength, natal: true, identifier: "natal-planet-strength")
         if let special {
             DataCard {
                 Text("Posebne točke · D1").font(.headline)
@@ -354,6 +360,100 @@ private struct NatalView: View {
                 GulikaRows(gulika: special.gulika, error: special.gulikaError)
             }
         }
+    }
+}
+
+/// Strength always belongs to the original D1 chart, including when a natal
+/// divisional chart is selected. Annual/monthly values use their own positions.
+private struct PlanetStrengthCard: View {
+    let rows: [PlanetaryStrengthRow]
+    let natal: Bool
+    let identifier: String
+    @Environment(\.monitorLayout) private var wide
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        DataCard {
+            Text("Snaga planeta").font(.headline)
+            Text(natal ? "Uchcha Bala · natalna D1 · 0–60 virupa"
+                       : "Panchavargiya Bala · 0–20 · Harsha Bala · 0–20")
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            ForEach(rows, id: \.planet) { row in
+                VStack(alignment: .leading, spacing: 8) {
+                    if wide && !dynamicTypeSize.isAccessibilitySize {
+                        HStack(spacing: 16) {
+                            Text(row.planet).fontWeight(.semibold).frame(width: 110, alignment: .leading)
+                            strengthBar(row)
+                            if !natal { harshaValue(row) }
+                        }
+                    } else {
+                        HStack {
+                            Text(row.planet).fontWeight(.semibold)
+                            Spacer()
+                            Text(value(row), format: .number.precision(.fractionLength(2)))
+                                .monospacedDigit().fontWeight(.semibold)
+                        }
+                        ProgressView(value: value(row), total: natal ? 60 : 20)
+                            .tint(AppPalette.accent).accessibilityHidden(true)
+                        if !natal { harshaValue(row) }
+                    }
+                    if natal, let dignity = dignityFlag(row) {
+                        Text(dignity).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                    }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(natal
+                    ? Text("\(row.planet), Uchcha Bala \(value(row), specifier: "%.2f") od 60 virupa")
+                    : Text("\(row.planet), Panchavargiya Bala \(value(row), specifier: "%.2f") od 20, Harsha Bala \(row.harsha.total) od 20"))
+                .accessibilityValue(natal ? (dignityFlag(row) ?? "") : "")
+                .accessibilityIdentifier("\(identifier)-\(row.planet)")
+                Divider()
+            }
+            if natal {
+                Text("Uchcha Bala je jedna sastavnica Shadbale. Ukupni SB omjer nije prikazan.")
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            } else {
+                DisclosureGroup("Sastavnice snage") {
+                    ForEach(rows, id: \.planet) { row in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(row.planet).fontWeight(.semibold)
+                            Text("Graha \(row.panchavargiya.kshetra, specifier: "%.2f") · Uchcha \(row.panchavargiya.uchcha, specifier: "%.2f") · Hudda \(row.panchavargiya.hadda, specifier: "%.2f") · Drekkana \(row.panchavargiya.drekkana, specifier: "%.2f") · Navamsha \(row.panchavargiya.navamsa, specifier: "%.2f")")
+                            Text("Harsha: \(row.harsha.first) + \(row.harsha.second) + \(row.harsha.third) + \(row.harsha.fourth) = \(row.harsha.total)")
+                        }
+                        .font(.subheadline).monospacedDigit()
+                        .accessibilityElement(children: .combine)
+                        Divider()
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
+    }
+
+    private func value(_ row: PlanetaryStrengthRow) -> Double {
+        natal ? row.uchchaBala : row.panchavargiya.total
+    }
+
+    private func strengthBar(_ row: PlanetaryStrengthRow) -> some View {
+        HStack(spacing: 12) {
+            ProgressView(value: value(row), total: natal ? 60 : 20)
+                .tint(AppPalette.accent).accessibilityHidden(true)
+            Text(value(row), format: .number.precision(.fractionLength(2)))
+                .monospacedDigit().fontWeight(.semibold).frame(width: 64, alignment: .trailing)
+        }
+    }
+
+    private func harshaValue(_ row: PlanetaryStrengthRow) -> some View {
+        Text("Harsha \(row.harsha.total)/20").monospacedDigit()
+            .foregroundStyle(AppPalette.secondaryText)
+    }
+
+    private func dignityFlag(_ row: PlanetaryStrengthRow) -> String? {
+        if row.isExalted { return "U znaku uzvišenja" }
+        if row.isDebilitated { return "U znaku pada" }
+        if row.isOwnSign { return "U vlastitom znaku" }
+        return nil
     }
 }
 
@@ -630,8 +730,12 @@ private struct ActiveTajikaYogasCard: View {
                     Divider()
                 }
             }
-            Text("Prikazane su aktivne yoge koje dostupna pravila mogu utvrditi iz ove karte.")
+            Text("Popis je djelomičan. Yoge čija podudarnost s PL9 još nije potvrđena nisu uključene.")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            DisclosureGroup("Yoge koje još nisu potvrđene") {
+                Text(Tajika.chartWideYogaLimitations.map(TajikaYogaLabels.name).joined(separator: ", "))
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            }
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(identifier)
@@ -676,12 +780,14 @@ private struct AnnualView: View {
     let annual: AnnualResult
     let zoneID: String
     let tajika: TajikaChartReport?
+    let strength: [PlanetaryStrengthRow]
     @State private var fixedMuddaOffset = false
     private var muddaZoneID: String {
         ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedMuddaOffset)
     }
     var body: some View {
         ChartDataView(chart: annual.chart)
+        PlanetStrengthCard(rows: strength, natal: false, identifier: "annual-planet-strength")
         MonitorColumns {
             yogasCard
         } right: {
@@ -742,7 +848,7 @@ private struct AnnualView: View {
                 }
                 Divider()
             }
-            Text("Hadda: postojeća egipatska tablica termina; povijesna Tajika konvencija nije dodatno potvrđena.")
+            Text("Snaga kandidata: Panchavargiya Bala prema istoj tablici kao snaga svih planeta.")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
@@ -769,6 +875,8 @@ private struct AnnualView: View {
             ForEach(Sahams.order, id: \.self) { name in
                 if let value = annual.sahams[name] { LabeledContent(name, value: AstroMath.position(value)) }
             }
+            Text("Preeti i Vyapara još odstupaju od dostavljenog PL9 izvještaja.")
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             Text("Vivaha i Putra: bez noćnog obrata. Zadržana korekcija luka +30°.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
@@ -780,6 +888,10 @@ private struct AnnualView: View {
                  ? "Mudda godina: 365,2425 dana. Početno podrazdoblje čuva protekli dio natalne nakshatre."
                  : "360 tradicionalnih dijelova razmjerno do sljedećeg solarnog povratka.")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            if annual.muddaCoverage == .completeFinalPeriod {
+                Text("Završno razdoblje prikazano je u cijelosti i može završiti nakon sljedećeg solarnog povratka.")
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            }
             ReportTimeZonePicker(zoneID: zoneID, referenceDate: annual.returnDate, fixed: $fixedMuddaOffset)
             ForEach(Array(annual.muddaDasha.enumerated()), id: \.offset) { _, period in
                 DisclosureGroup {
@@ -806,6 +918,7 @@ private struct MasaView: View {
     let months: [MasaResult]
     let zoneID: String
     let tajikaReports: [Int: TajikaChartReport]
+    let strengthReports: [Int: [PlanetaryStrengthRow]]
     @State private var selectedMonth = 1
     @State private var fixedOffset = false
     private var reportZoneID: String {
@@ -827,6 +940,8 @@ private struct MasaView: View {
                 Text(reportZoneID).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 if let lord = month.monthLord {
                     LabeledContent("Vladar mjeseca", value: lord.winner?.planet ?? "Nema kvalificiranog kandidata")
+                    Text("Pravilo odabira mjesečnog vladara još nije potvrđeno za sve PL9 primjere.")
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     DisclosureGroup("Kandidati za vladara mjeseca") {
                         ForEach(lord.candidates) { candidate in
                             VStack(alignment: .leading, spacing: 4) {
@@ -843,6 +958,9 @@ private struct MasaView: View {
                 }
             }
             ChartDataView(chart: month.chart)
+            if let strength = strengthReports[month.monthNumber] {
+                PlanetStrengthCard(rows: strength, natal: false, identifier: "monthly-planet-strength")
+            }
             if let report = tajikaReports[month.monthNumber] {
                 MonitorColumns {
                     ActiveTajikaYogasCard(groups: report.activeYogas, identifier: "monthly-active-yogas")

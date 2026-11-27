@@ -22,6 +22,13 @@ public enum MuddaYearConvention: String, Codable, Sendable {
     case fixedGregorianYear
 }
 
+/// A report can stop at the year's boundary or retain the whole final major
+/// period that overlaps it. The supplied PL9 report uses the latter timeline.
+public enum MuddaCoverage: String, Codable, Sendable {
+    case yearInterval
+    case completeFinalPeriod
+}
+
 public struct DashaPeriod: Codable, Equatable, Sendable {
     public let lord: String
     public let start: Date
@@ -137,7 +144,8 @@ public enum Dasha {
     /// next solar return proportionally scales the same 360 parts to that date.
     public static func mudda(natalMoonLongitude: Double, completedYears: Int,
                              start: Date, end: Date? = nil,
-                             yearConvention: MuddaYearConvention = .solarReturnInterval) throws -> [DashaPeriod] {
+                             yearConvention: MuddaYearConvention = .solarReturnInterval,
+                             coverage: MuddaCoverage = .yearInterval) throws -> [DashaPeriod] {
         guard start.timeIntervalSince1970.isFinite,
               end == nil || (end!.timeIntervalSince1970.isFinite && end! > start) else {
             throw NatalCalculationError.invalidPeriod
@@ -156,14 +164,14 @@ public enum Dasha {
             let lord = rotated[index % rotated.count]
             let fullDays = lordYears[lord]! * 3
             var duration = index == 0 ? fullDays * remainingFraction : fullDays
-            if totalDays + duration > 360 { duration = 360 - totalDays }
+            if coverage == .yearInterval && totalDays + duration > 360 { duration = 360 - totalDays }
             let next = add(duration * scale * 86400, to: cursor)
             periods.append(DashaPeriod(lord: lord, start: cursor, end: next))
             cursor = next
             totalDays += duration
             index += 1
         }
-        if yearConvention == .solarReturnInterval, let end, let last = periods.last {
+        if coverage == .yearInterval && yearConvention == .solarReturnInterval, let end, let last = periods.last {
             periods[periods.count - 1] = DashaPeriod(lord: last.lord, start: last.start, end: end)
         }
         return periods

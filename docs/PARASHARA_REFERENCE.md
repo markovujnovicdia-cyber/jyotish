@@ -3,6 +3,9 @@
 This comparison uses the user-supplied `tajika.pdf`, `var.pdf` and screenshots
 of natal positions, Sahams, Mudda periods, monthly charts, birth coordinates
 and calculation preferences. The annual reference is December 27, 2026.
+Eight additional PDFs (`1`, `2`, `mu`, `sa`, `st`, `va`, `ma`, `ta`) extend the
+comparison. Source hashes and raw residuals are in the
+[new uploaded-report audit](PL9_UPLOADED_REPORT_AUDIT.md).
 
 - `tajika.pdf` SHA-256: `899c0cd47257fd6335856f1f2a4d0cf871616fc28c0fd1420787430856e468c9`
 - `var.pdf` SHA-256: `dc936cf6048c77af3b3d68b672238084b3a57f165b36bc57afad6bda7f43507b`
@@ -40,10 +43,11 @@ Both targets share `NativeCalculations` and the core package. They select:
 | Vimshottari | `.julian`, 365.25 days, initial Moon fraction by degree | User preference screenshot; cycle/balance/boundary tests |
 | Tajika aspects | `longitudeBothOrbs`: angular geometry, residual inside both individual deeptamshas | Exact six Ithasala and three Esharpha pairs |
 | Manau | In-orb hostile aspect from Mars/Saturn to the faster member, including a slower malefic member | Exact five qualifying pairs |
-| Mudda | Fixed 365.2425-day year; preserve the elapsed phase before clipping subperiods | Supplied major/subperiod tables; distinct from Vimshottari |
+| Mudda | Fixed 365.2425-day year; birth phase preserved; complete final major period | All 90 child starts within a documented 90-second budget; final period extends into January 2028 |
 | Sahams | `tajikaSripati`: corrected Roga operand and Sripati cusp longitudes, retaining whole-sign house lords | Fifteen shared Sahams from the external reports |
-| Annual/monthly lords | Sign-aspect qualification; monthly candidates include annual lord | Six visible monthly ML labels; explicit year-lord diagnosis |
-| Muntha | Full natal degree plus completed years; continuous monthly progression | Six visible monthly increments within 1″ |
+| Annual/monthly lords | Sign-aspect qualification; chart-relative Tajika Panchavargiya; monthly candidates include annual lord | Annual Year Lord and strength matrix match; 10/12 monthly lords match, 4 and 9 unresolved |
+| Muntha | Full natal degree plus completed years; continuous monthly progression | All twelve printed positions compared; small absolute starting-degree residual remains |
+| Planet strength | Natal Uchcha component; annual/monthly Panchavargiya and Harsha | Full annual matrix matches `st.pdf`; complete Shadbala/SB ratio not implemented |
 
 The application now exposes **only the PL9 reference profile**. Its requests
 cannot select another time model; old saved model preferences are ignored.
@@ -111,12 +115,15 @@ Only the clock display changes; the birth zone and computed instant do not.
 
 The supplied Mudda tables support a fixed near-tropical year. Their minute
 precision cannot uniquely distinguish 365.2425 from 365.2422 days. The tests
-retain a documented 90-second comparison budget for eight major boundaries
-and five initial subperiod starts. Rescaling the shortened first major period
+retain a documented 90-second comparison budget, now checked across all 90
+child starts. Some residuals exceed minute truncation and remain visible in
+the audit; this is approximate agreement. Rescaling the shortened first major period
 previously displaced the next subperiod by approximately 2h15m; preserving the
 elapsed phase corrects that error.
 
-Nine monthly timestamps have external references; three were not visible.
+All twelve monthly timestamps now have external references and fit their
+printed minute buckets. The 96 planet degree entries also fit their minute
+buckets; five monthly Lagna entries have separately documented discrepancies.
 The older current-time comparison remains tested within 90 seconds. Monthly
 calculations in the app now carry the selected time model consistently with
 the annual solver. Vimshottari's confirmed 365.25-day preference is tested
@@ -124,33 +131,37 @@ independently and does not silently alter the separate Mudda convention.
 
 ## Remaining scope
 
-The annual/monthly lord correction, full Muntha results, remaining July
-monthly-lord scope question and year-selection behavior are documented in
+The annual/monthly lord correction, full Muntha results, remaining monthly
+election differences and year-selection behavior are documented in
 [VARSHESHA_MASA_MUNTHA.md](VARSHESHA_MASA_MUNTHA.md).
 
-The PL list contains ten additional names absent from our current twenty:
-Mahatmya, Asha, Samartha, Gaurava, Jeeva, Kali, Mrityu, Paradara, Vanik and
-Karyasiddhi. Their formulas are not inferred from a single numerical result.
+The complete PL list contains 37 Sahams, with 17 absent from our current
+twenty. Eighteen shared values match the end-to-end 10″ budget; Preeti and
+Vyapara have substantive definition differences recorded in the new audit.
+Missing formulas are not inferred from a single numerical result.
 Aliases include Yasa/Yasha, Bhratru/Bhratri, Pitru/Pitri, Raja/Rajya, Matru/Matri.
 
 Annual and monthly views now show supported active chart-wide yoga groups,
 without a Lagnesha/Karyesha house picker. The report deliberately excludes
 question-dependent and undefined predicates; it is not the complete sixteen-yoga
-PL9 report. See [PL9_REPORTS_ACCESSIBILITY.md](PL9_REPORTS_ACCESSIBILITY.md). Gairi-Kamboola and Kutta remain absent; several other yogas have
-remaining definition or scope differences. Strength thresholds and “unqualified
+PL9 report. See [PL9_TAJIKA_COVERAGE.md](PL9_TAJIKA_COVERAGE.md). Six condition
+families are exposed; ten remain explicitly unconfirmed. PL9 marks Nakata and
+Rudda active; their omitted app results must not be read as confirmed absence.
+Strength thresholds and “unqualified
 Moon” are not numerically specified by the supplied report. Roga's supplied
 case is daytime; its night reversal remains the inherited convention.
 
 ## Validation
 
-All **118 core XCTest tests pass** in Linux Debug and Release. They include
+All **139 core XCTest tests pass** in Linux Debug and Release. They include
 external report checks, historical-forecast values from a separately compiled
 authoritative source, time-mode isolation, Sripati/lord selection, degree-based
 Vimshottari balance and the original unchanged Python-reference checks.
 
 The actual application calculation bridge is also compiled and executed with
-a temporary Combine shim: annual time-model switching, six/three pair sets,
-365.25-day dasha selection and twelve monthly returns pass. The shim is only a
+a temporary Combine shim: the fixed PL9 profile, six/three pair sets,
+seven-planet natal/annual strength, twelve independent monthly strengths, shared
+election components and complete final Mudda coverage pass. The shim is only a
 Linux compilation aid; it is not an Apple UI test. Application/hosted-test type
 checking, SwiftUI syntax and project checks are performed. iOS/Catalyst builds
 and UI execution require Xcode and have not run in this Linux session.

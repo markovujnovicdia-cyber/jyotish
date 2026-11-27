@@ -116,6 +116,9 @@ struct CalculationOutput: Sendable {
     let vimshottariYear: VimshottariYearConvention
     let annualTajika: TajikaChartReport?
     let monthlyTajika: [Int: TajikaChartReport]
+    let natalStrength: [PlanetaryStrengthRow]
+    let annualStrength: [PlanetaryStrengthRow]
+    let monthlyStrength: [Int: [PlanetaryStrengthRow]]
 }
 
 enum NativeCalculations {
@@ -140,9 +143,15 @@ enum NativeCalculations {
         var ashtakavarga: AshtakavargaResult?
         var annualTajika: TajikaChartReport?
         var monthlyTajika: [Int: TajikaChartReport] = [:]
+        var natalStrength: [PlanetaryStrengthRow] = []
+        var annualStrength: [PlanetaryStrengthRow] = []
+        var monthlyStrength: [Int: [PlanetaryStrengthRow]] = [:]
         switch request.kind {
         case .natal:
             special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeConvention: timeConvention)
+            natalStrength = try PlanetaryStrength.calculate(chart: natal, isDaytime: Ephemeris.isDaytime(
+                julianDay: natal.julianDay, latitude: person.latitude, longitude: person.longitude,
+                timeConvention: timeConvention))
         case .dasha:
             guard request.referenceDate >= person.birthDate else {
                 throw InputError.message("Za pregled daša odaberite datum nakon rođenja.")
@@ -157,10 +166,14 @@ enum NativeCalculations {
                 year: request.year, birthTimeZone: TimeZone(identifier: person.timeZone)!,
                 tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
                 sahamsConvention: .tajikaSripati, nodeConvention: .meanTropicalTrueAyanamsa,
-                timeConvention: timeConvention, varsheshwaraConvention: .signAspect
+                timeConvention: timeConvention, varsheshwaraConvention: .signAspect,
+                panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod
             )
             try Task.checkCancellation()
-            if let annual { annualTajika = try TajikaChartReport(chart: annual.chart) }
+            if let annual {
+                annualTajika = try TajikaChartReport(chart: annual.chart)
+                annualStrength = try PlanetaryStrength.calculate(chart: annual.chart, isDaytime: annual.isDay)
+            }
             if request.kind == .masa, let annual, let sun = natal.positions["Sunce"] {
                 months = try Annual.masa(natalSunLongitude: sun.longitude, annualJulianDay: annual.chart.julianDay, latitude: person.latitude, longitude: person.longitude,
                                          nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention,
@@ -168,6 +181,10 @@ enum NativeCalculations {
                 for month in months {
                     try Task.checkCancellation()
                     monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart)
+                    monthlyStrength[month.monthNumber] = try PlanetaryStrength.calculate(
+                        chart: month.chart, isDaytime: Ephemeris.isDaytime(
+                            julianDay: month.chart.julianDay, latitude: person.latitude,
+                            longitude: person.longitude, timeConvention: timeConvention))
                 }
             }
         case .transit:
@@ -178,7 +195,8 @@ enum NativeCalculations {
         }
         try Task.checkCancellation()
         return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
-                                 annualTajika: annualTajika, monthlyTajika: monthlyTajika)
+                                 annualTajika: annualTajika, monthlyTajika: monthlyTajika,
+                                 natalStrength: natalStrength, annualStrength: annualStrength, monthlyStrength: monthlyStrength)
     }
 }
 
