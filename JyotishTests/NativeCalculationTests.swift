@@ -118,7 +118,7 @@ final class BirthInputTests: XCTestCase {
         XCTAssertEqual(result.sahamsConvention, .tajikaSripati)
         XCTAssertEqual(result.lunarNodeConvention, .meanTropicalTrueAyanamsa)
         XCTAssertEqual(result.timeConvention, .historical2019Forecast)
-        XCTAssertEqual(result.varsheshwaraConvention, .signAspect)
+        XCTAssertEqual(result.varsheshwaraConvention, .parasharaLight)
         XCTAssertEqual(result.panchavargiyaConvention, .tajika)
         XCTAssertEqual(result.muddaCoverage, .completeFinalPeriod)
         XCTAssertEqual(result.varsheshwara.winner?.planet, "Jupiter")
@@ -214,15 +214,12 @@ final class BirthInputTests: XCTestCase {
         let output = try NativeCalculations.calculate(request)
         let annual = try XCTUnwrap(output.annual)
         XCTAssertEqual(output.months.count, 12)
-        // The full report confirms ten months. Months 4 and 9 remain explicitly
-        // unresolved in the reference audit; do not call those PL9 matches.
-        let verified: [Int: String] = [1: "Jupiter", 2: "Venera", 3: "Jupiter", 5: "Venera",
-                                       6: "Venera", 7: "Merkur", 8: "Merkur", 10: "Merkur",
-                                       11: "Merkur", 12: "Jupiter"]
-        for month in output.months {
-            if let expected = verified[month.monthNumber] {
-                XCTAssertEqual(month.monthLord?.winner?.planet, expected, "Month \(month.monthNumber)")
-            }
+        let expected = ["Jupiter", "Venera", "Jupiter", "Venera", "Venera", "Venera",
+                        "Merkur", "Merkur", "Mars", "Merkur", "Merkur", "Jupiter"]
+        XCTAssertEqual(annual.varsheshwaraConvention, .parasharaLight)
+        for (month, lord) in zip(output.months, expected) {
+            XCTAssertEqual(month.monthLord?.winner?.planet, lord, "Month \(month.monthNumber)")
+            XCTAssertEqual(month.monthLord?.candidates.count, 5)
         }
         XCTAssertEqual(output.months.first?.munthaLongitude, annual.munthaLongitude)
         XCTAssertTrue(output.months.allSatisfy { $0.munthaLongitude != nil && $0.monthLord != nil })

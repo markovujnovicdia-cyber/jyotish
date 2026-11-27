@@ -2,7 +2,7 @@ import Foundation
 
 public enum PanchavargiyaConvention: String, Codable, Sendable {
     case legacyPython
-    /// Chart-relative Tajika friendship, Egyptian bounds and Chaldean faces.
+    /// Chart-relative Tajika friendship, PL9 Hudda bounds and Chaldean faces.
     case tajika
 }
 
@@ -34,22 +34,23 @@ public struct PlanetaryStrengthRow: Codable, Equatable, Sendable, Identifiable {
 public enum PlanetaryStrength {
     public static let planets = ["Sunce", "Mjesec", "Mars", "Merkur", "Jupiter", "Venera", "Saturn"]
 
-    // Egyptian bounds, expressed as exclusive upper boundaries in each sign.
-    // They differ from the preserved Python table in Taurus, Gemini and Cancer.
-    // The supplied PL9 Harsha/Panchavargeeya matrix independently tests Cancer's
-    // final Saturn term and every occupied term in that annual chart.
+    // PL9 Tajika Hudda, expressed as inclusive upper boundaries in each sign.
+    // Numerical table facts are independently described by rhuan28/ganaka,
+    // commit 08589fa0c0b2b75bb4c99303016f1c651f610035,
+    // docs/spec/time/varshaphala.md and varshaphala/strengths.ts.
+    // These are not interchangeable with a generic Egyptian-terms table.
     private static let bounds: [[(Double, String)]] = [
         [(6,"Jupiter"),(12,"Venera"),(20,"Merkur"),(25,"Mars"),(30,"Saturn")],
         [(8,"Venera"),(14,"Merkur"),(22,"Jupiter"),(27,"Saturn"),(30,"Mars")],
-        [(6,"Merkur"),(12,"Jupiter"),(17,"Venera"),(24,"Mars"),(30,"Saturn")],
+        [(6,"Merkur"),(12,"Venera"),(17,"Jupiter"),(24,"Mars"),(30,"Saturn")],
         [(7,"Mars"),(13,"Venera"),(19,"Merkur"),(26,"Jupiter"),(30,"Saturn")],
         [(6,"Jupiter"),(11,"Venera"),(18,"Saturn"),(24,"Merkur"),(30,"Mars")],
         [(7,"Merkur"),(17,"Venera"),(21,"Jupiter"),(28,"Mars"),(30,"Saturn")],
         [(6,"Saturn"),(14,"Merkur"),(21,"Jupiter"),(28,"Venera"),(30,"Mars")],
         [(7,"Mars"),(11,"Venera"),(19,"Merkur"),(24,"Jupiter"),(30,"Saturn")],
-        [(12,"Jupiter"),(17,"Venera"),(21,"Merkur"),(26,"Saturn"),(30,"Mars")],
+        [(12,"Jupiter"),(17,"Venera"),(21,"Merkur"),(26,"Mars"),(30,"Saturn")],
         [(7,"Merkur"),(14,"Jupiter"),(22,"Venera"),(26,"Saturn"),(30,"Mars")],
-        [(7,"Merkur"),(13,"Venera"),(20,"Jupiter"),(25,"Mars"),(30,"Saturn")],
+        [(7,"Venera"),(13,"Merkur"),(20,"Jupiter"),(25,"Mars"),(30,"Saturn")],
         [(12,"Venera"),(16,"Jupiter"),(19,"Merkur"),(28,"Mars"),(30,"Saturn")]
     ]
     // Aries starts with Mars; the Chaldean sequence continues through all 36
@@ -108,7 +109,7 @@ public enum PlanetaryStrength {
         let degree = position.degree
         let kshetra = relationshipPoints(planet: planet, lord: Astro.signLords[sign],
                                          maximum: 30, positions: positions)
-        let haddaLord = bounds[sign].first(where: { degree < $0.0 })!.1
+        let haddaLord = huddaLord(sign: sign, degree: degree)
         let hadda = relationshipPoints(planet: planet, lord: haddaLord, maximum: 15, positions: positions)
         let faceLord = faceSequence[(sign * 3 + min(Int(degree / 10), 2)) % faceSequence.count]
         let drekkana = relationshipPoints(planet: planet, lord: faceLord, maximum: 10, positions: positions)
@@ -119,6 +120,12 @@ public enum PlanetaryStrength {
             kshetra: kshetra, uchcha: PlanetDignity.uchcha(planet: planet, longitude: position.longitude) / 3,
             hadda: hadda, drekkana: drekkana, navamsa: navamsa
         )
+    }
+
+    /// Validated callers supply a Rashi sign and a degree in 0..<30. PL9
+    /// assigns the exact end of a Hudda to the preceding term.
+    static func huddaLord(sign: Int, degree: Double) -> String {
+        bounds[sign].first(where: { degree <= $0.0 })!.1
     }
 
     private static func relationshipPoints(planet: String, lord: String, maximum: Double,

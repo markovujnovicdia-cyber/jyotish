@@ -12,12 +12,14 @@ excluded Jupiter in Leo from the trine to Sagittarius: its degree residual is
 about 9.80°, just beyond Jupiter's 9° orb. Venus was excluded too, leaving
 Saturn as the winner even though Jupiter has the largest candidate Bala.
 
-The app now explicitly selects `VarsheshwaraConvention.signAspect`. A candidate
-qualifies through a Tajika sign aspect to the annual lagna; degree orb is not
-an additional gate. The strongest qualified candidate is selected using the
-full numerical Bala rather than a rounded display tie. The five candidate
-roles are retained. The app also selects `.tajika` Panchavargiya strength,
-using the component-level reference in the newly supplied `st.pdf`.
+The app now selects `VarsheshwaraConvention.parasharaLight` and `.tajika`
+Panchavargiya strength. Both annual and monthly elections use five offices.
+Moon is excluded from the primary competition; the strongest aspecting
+non-Moon officeholder wins if its unrounded strength is at least 5. Exact
+ties follow Sun-to-Saturn planet order. Otherwise the Muntha lord is selected,
+and that fallback may itself be Moon. Sign aspects include conjunction;
+degree orb is not an additional gate. The office day flag is calculated from
+the ecliptic Sun/Lagna relationship.
 
 For the supplied input the corrected candidate scores are Jupiter **15.17**,
 Venus **15.14** and Saturn **8.50**; the selection is **Jupiter**. The new
@@ -25,44 +27,42 @@ Venus **15.14** and Saturn **8.50**; the selection is **Jupiter**. The new
 explicit Year Lord label.
 `legacyOrb` remains the library default for the original Python fixtures.
 
-Public implementation corroboration for sign-based lord qualification is
-available in [PyJHora's Tajika module](https://github.com/naturalstupid/PyJHora/blob/f8c6de2f54338752bdb667384a8b0ca5791c5bdf/src/jhora/horoscope/transit/tajaka.py).
-That code has unrelated date/candidate-index inconsistencies and is not used
-as a numerical oracle or as proof of every PL9 rule. The inherited legacy
-strength remains only for regression comparisons. See the corrected
-[strength matrix and definitions](PLANETARY_STRENGTH.md).
+The compatibility rule is documented in the pinned, unaffiliated
+[Ganaka comparison](https://github.com/rhuan28/ganaka/blob/08589fa0c0b2b75bb4c99303016f1c651f610035/docs/spec/time/varshaphala.md#the-year-lord).
+Its formulas are independently checked against the user's twelve PDF labels;
+it is not treated as vendor-published literature. Legacy degree/orb and
+sign-aspect policies remain in the library for regression comparisons.
 
 ## Monthly lord
 
-`MasaLord.calculate` defines six monthly candidate roles: natal lagna lord,
-Muntha lord, monthly lagna lord, day/night luminary sign lord, triplicity lord
-and the separately calculated annual lord. It reuses sign-based eligibility
-and numerical election, without a lookup of expected planets by month.
+The PL9 `MasaLord.calculate` policy uses the five natal-lagna, Muntha,
+monthly-lagna, day/night luminary-sign and triplicity offices. It reuses the
+annual election rule, without adding the annual lord as a sixth office.
+Legacy calls retain their former six-office behavior where requested.
 
-The complete `ma.pdf` now supplies all twelve ML labels. Ten agree; two remain
-unresolved after correcting the strength components:
+All twelve independent ML labels in `ma.pdf` now agree:
 
 | Monthly entry, fixed CET | PL9 ML | Calculated ML |
 | --- | --- | --- |
 | 27 December 2026 | Jupiter | Jupiter |
 | 25 January 2027 | Venus | Venus |
 | 24 February 2027 | Jupiter | Jupiter |
-| 26 March 2027 | Venus | **Saturn — unresolved** |
+| 26 March 2027 | Venus | Venus |
 | 26 April 2027 | Venus | Venus |
 | 27 May 2027 | Venus | Venus |
 | 27 June 2027 | Mercury | Mercury |
 | 28 July 2027 | Mercury | Mercury |
-| 29 August 2027 | Mars | **Moon — unresolved** |
+| 29 August 2027 | Mars | Mars |
 | 28 September 2027 | Mercury | Mercury |
 | 29 October 2027 | Mercury | Mercury |
 | 28 November 2027 | Jupiter | Jupiter |
 
-The exact times and residuals are preserved in the
-[uploaded-report audit](PL9_UPLOADED_REPORT_AUDIT.md). Preferring friendly
-aspects or excluding conjunctions would fix March/August but break other
-confirmed months, so neither rule is substituted. Monthly PL9 Planetary
-Strength/Panchadhikari reports for March and August are needed to separate
-strength differences from candidate-eligibility or priority rules.
+March's Venus requires the PL9 Aquarius first Hudda ruler, Venus, raising its
+strength from 11.391362 to 14.203862, above Saturn 12.343640. August's Moon
+remains an officeholder with an aspect, but does not compete in the primary
+election; Mars wins at 9.934531. These are generic rule changes, not per-month
+exceptions. Detailed before/after evidence is in
+[MASA_LORD_PL9_FIX.md](MASA_LORD_PL9_FIX.md).
 
 The annual context must match the monthly series' starting Julian day, solar
 longitude, ephemeris time convention and node convention. Legacy calls without
@@ -110,12 +110,12 @@ reference requires **2026–2027**, whereas the active cycle before the December
 
 ## Validation
 
-Core tests cover sign qualification, full-precision ranking, ten confirmed ML
-labels, explicitly recorded disagreements, optional sixth candidate participation, Muntha progression/wrap/input
-validation and the annual-to-monthly context. Original Python reference tests
+Core tests cover all twelve external labels, full-precision ranking, threshold
+and fallback behavior, Moon eligibility, exact ties, corrected Hudda endpoints,
+day boundaries and the annual-to-monthly context. Legacy regression tests
 continue to use the explicit legacy policy. The real native calculation bridge
 has also been compiled and executed with a temporary Combine shim and verifies
-Jupiter, shared strength/election components and nonempty monthly Muntha values.
+Jupiter, all twelve monthly winners, five offices and shared displayed strengths.
 
 SwiftUI syntax/project checks and hosted-test source type checking are separate
 from a real Apple build. iOS/Catalyst UI execution requires Xcode and has not

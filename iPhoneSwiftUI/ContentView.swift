@@ -832,6 +832,10 @@ private struct TajikaAspectsCard: View {
     }
 }
 
+private enum ReturnLordText {
+    static let parasharaLight = "Pri usporedbi snage Mjesec se izuzima. Kandidat mora aspektirati lagnu i imati Balu najmanje 5; inače se uzima vladar Munthe."
+}
+
 private struct AnnualView: View {
     let annual: AnnualResult
     let zoneID: String
@@ -890,9 +894,7 @@ private struct AnnualView: View {
         DataCard {
             Text("Varshesha · godišnji vladar").font(.headline)
             LabeledContent("Odabir", value: annual.varsheshwara.winner?.planet ?? "Nema kvalificiranog kandidata")
-            Text(annual.varsheshwaraConvention == .signAspect
-                 ? "Kandidat mora aspektirati znak godišnje lagne."
-                 : "Kandidat mora aspektirati godišnju lagnu unutar orbisa.")
+            Text(lordSelectionExplanation)
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(Array(annual.varsheshwara.candidates.enumerated()), id: \.offset) { _, candidate in
                 VStack(alignment: .leading, spacing: 4) {
@@ -906,6 +908,17 @@ private struct AnnualView: View {
             }
             Text("Snaga kandidata: Panchavargiya Bala prema istoj tablici kao snaga svih planeta.")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+        }
+    }
+
+    private var lordSelectionExplanation: String {
+        switch annual.varsheshwaraConvention {
+        case .parasharaLight:
+            return ReturnLordText.parasharaLight
+        case .signAspect:
+            return "Kandidat mora aspektirati znak godišnje lagne."
+        case .legacyOrb:
+            return "Kandidat mora aspektirati godišnju lagnu unutar orbisa."
         }
     }
 
@@ -996,7 +1009,7 @@ private struct MasaView: View {
                 Text(reportZoneID).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 if let lord = month.monthLord {
                     LabeledContent("Vladar mjeseca", value: lord.winner?.planet ?? "Nema kvalificiranog kandidata")
-                    Text("Pravilo odabira mjesečnog vladara još nije potvrđeno za sve PL9 primjere.")
+                    Text(ReturnLordText.parasharaLight)
                         .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     DisclosureGroup("Kandidati za vladara mjeseca") {
                         ForEach(lord.candidates) { candidate in

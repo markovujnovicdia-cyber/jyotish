@@ -5,6 +5,12 @@ that the applications reproduce every PL9 calculation or all of its settings.
 The audit preserves every extracted numerical observation, including mismatches
 and fields that the native calculation core does not provide.
 
+This document retains the original measured snapshot. A subsequent correction
+resolves its two monthly-lord disagreements: current code matches all 12 PDF
+labels. Current selection evidence is in
+[MASA_LORD_PL9_FIX.md](MASA_LORD_PL9_FIX.md); its numeric JSON snapshot below
+remains the historical pre-fix measurement.
+
 The later natal `sb.pdf` is assessed separately in the
 [Shadbala audit](PL9_SHADBALA_AUDIT.md). It does not change the annual/monthly
 residuals recorded here.
@@ -37,10 +43,10 @@ Run the scoped regressions from the repository root:
 bash scripts/test-core.sh --filter UploadedPL9ReportsTests
 ```
 
-Seven XCTest methods completed with zero failures. Their names explicitly
-identify exact-reference versus approximate budgets and the ten verified
-monthly lords. One method checks that the two unresolved monthly disagreements
-remain recorded; it does **not** count those disagreements as matching PL9.
+The original seven-method run distinguished ten verified lords and two
+recorded disagreements. The current six-method regression instead checks all
+twelve labels strictly, after the documented election/Hudda fix, while keeping
+the separate approximate angular and time budgets.
 The complete legacy and feature suites are reported separately by their runner.
 
 ## What the uploads add
@@ -96,13 +102,15 @@ intervals. The twelve Lagna entries are assessed separately below.
 | 11 | Merkur | Merkur | +59.156 | -4.002 |
 | 12 | Jupiter | Jupiter | +4.969 | -4.065 |
 
-Monthly-lord matches are **10/12**, not twelve. March's fourth panel gives
+Monthly-lord matches in this historical snapshot were **10/12**. March's fourth panel gives
 Venus in PL9 and Saturn natively; August's ninth gives Mars in PL9 and Moon
 natively. A generic priority for benefic aspects can fix those two but changes
 other supplied months incorrectly, so that rule is not adopted as a fitted fix.
 The July eighth panel confirms Mercury, supporting the currently progressed
 Muntha candidate over the previously considered fixed annual Taurus candidate
-for this case. It does not establish every monthly-election rule generally.
+for this case. The later fix gives Venus/Mars for the two disputed entries and
+passes all twelve external labels; the old numbers are preserved here as
+before-fix evidence, not current results.
 
 All twelve absolute Muntha longitudes are within the existing explicit 10″
 approximate budget, with signed residuals from −5.912″ to −4.002″. This is
@@ -179,7 +187,7 @@ Absence is reported as unsupported, not zero or a failed numerical comparison.
 
 The reports validate a single person's annual case. They do not establish
 universal PL9 parity, complete Shadbala/SB ratios, outer-planet support or all
-sixteen yoga predicates. The source does not resolve the remaining two monthly
-lord elections, two Saham formulas, five Lagna minute-bucket discrepancies or
-the remaining Mudda timing residuals. The raw observations and actual residuals
+sixteen yoga predicates. The later monthly election fix resolves its two
+disagreements; the two Saham formulas, five Lagna minute-bucket discrepancies and
+remaining Mudda timing residuals are still documented. The raw observations and actual residuals
 are retained so later fixes can be tested without replacing the external oracle.

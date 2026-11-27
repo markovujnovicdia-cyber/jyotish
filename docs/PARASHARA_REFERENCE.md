@@ -45,7 +45,7 @@ Both targets share `NativeCalculations` and the core package. They select:
 | Manau | In-orb hostile aspect from Mars/Saturn to the faster member, including a slower malefic member | Exact five qualifying pairs |
 | Mudda | Fixed 365.2425-day year; birth phase preserved; complete final major period | All 90 child starts within a documented 90-second budget; final period extends into January 2028 |
 | Sahams | `tajikaSripati`: corrected Roga operand and Sripati cusp longitudes, retaining whole-sign house lords | Fifteen shared Sahams from the external reports |
-| Annual/monthly lords | Sign-aspect qualification; chart-relative Tajika Panchavargiya; monthly candidates include annual lord | Annual Year Lord and strength matrix match; 10/12 monthly lords match, 4 and 9 unresolved |
+| Annual/monthly lords | Five-office PL9 election, Moon excluded from primary ranking, minimum 5 and Muntha fallback; corrected Tajika Hudda | Annual Jupiter and all 12 independently supplied monthly lord labels match; see `MASA_LORD_PL9_FIX.md` |
 | Muntha | Full natal degree plus completed years; continuous monthly progression | All twelve printed positions compared; small absolute starting-degree residual remains |
 | Planet strength | Native six-component natal SB; annual/monthly Panchavargiya and Harsha | Annual matrix matches `st.pdf`; the complete supplied natal SB matrix matches within 0.005 virupa; broader comparison limits are in `SHADBALA_NATIVE.md` |
 
@@ -153,7 +153,7 @@ case is daytime; its night reversal remains the inherited convention.
 
 ## Validation
 
-All **180 core XCTest tests pass** in Linux Debug and Release. They include
+All **190 core XCTest tests pass** in Linux Debug and Release. They include
 external report checks, historical-forecast values from a separately compiled
 authoritative source, time-mode isolation, Sripati/lord selection, degree-based
 Vimshottari balance and the original unchanged Python-reference checks.

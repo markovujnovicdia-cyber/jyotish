@@ -74,7 +74,7 @@ final class UploadedPL9ReportsTests: XCTestCase {
             year: input.annualYear, birthTimeZone: XCTUnwrap(TimeZone(identifier: input.birthZone)),
             tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
             sahamsConvention: .tajikaSripati, nodeConvention: .meanTropicalTrueAyanamsa,
-            timeConvention: .historical2019Forecast, varsheshwaraConvention: .signAspect,
+            timeConvention: .historical2019Forecast, varsheshwaraConvention: .parasharaLight,
             panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod
         )
         let natal = try Ephemeris.chart(date: date(input.birthUTC), latitude: input.latitude,
@@ -155,41 +155,26 @@ final class UploadedPL9ReportsTests: XCTestCase {
         }
     }
 
-    func testTenVerifiedMonthlyLordsAndAllTwelveApproximateMunthaDegrees() throws {
+    func testAllTwelveMonthlyLordsAndApproximateMunthaDegrees() throws {
         let reference = try fixture()
         let (annual, months) = try calculations(reference)
         // Preserve the independently measured ~5.7 arcsecond starting-degree
         // discrepancy. Do not shift the natal ascendant to fit this report.
         XCTAssertEqual(Astro.signedDifference(annual.munthaLongitude - reference.annual.munthaLongitude), 0,
                        accuracy: 10.0 / 3600)
-        let unresolved = Set(reference.assessment.unresolvedMonthlyLords.map(\.monthNumber))
-        XCTAssertEqual(unresolved, [4, 9])
-        var verifiedCount = 0
+        XCTAssertEqual(months.count, 12)
+        XCTAssertEqual(reference.months.count, 12)
         for (actual, expected) in zip(months, reference.months) {
-            if !unresolved.contains(actual.monthNumber) {
-                XCTAssertEqual(actual.monthLord?.winner?.planet, expected.monthLord,
-                               "Month \(actual.monthNumber)")
-                verifiedCount += 1
-            }
+            XCTAssertEqual(actual.monthLord?.winner?.planet, expected.monthLord,
+                           "Month \(actual.monthNumber)")
             let longitude = try XCTUnwrap(actual.munthaLongitude)
             XCTAssertEqual(Astro.signedDifference(longitude - expected.munthaLongitude), 0,
                            accuracy: 10.0 / 3600, "Absolute Muntha month \(actual.monthNumber)")
         }
-        XCTAssertEqual(verifiedCount, 10)
-    }
-
-    func testMonthlyLordAuditExplicitlyRecordsBothRemainingDisagreements() throws {
-        let reference = try fixture()
-        let months = try calculations(reference).1
-        XCTAssertEqual(reference.assessment.unresolvedMonthlyLords.count, 2)
-        for issue in reference.assessment.unresolvedMonthlyLords {
-            let source = try XCTUnwrap(reference.months.first { $0.monthNumber == issue.monthNumber })
-            let actual = try XCTUnwrap(months.first { $0.monthNumber == issue.monthNumber })
-            XCTAssertEqual(issue.expected, source.monthLord)
-            XCTAssertEqual(actual.monthLord?.winner?.planet, issue.actual)
-            XCTAssertNotEqual(issue.actual, issue.expected,
-                              "This is unresolved audit metadata, not a matching PL9 result")
-        }
+        // ma.pdf independently supplies every categorical winner. Unlike the
+        // approximate degree checks above, none of the twelve lord labels is
+        // omitted or accepted under a numerical tolerance.
+        XCTAssertTrue(reference.assessment.unresolvedMonthlyLords.isEmpty)
     }
 
     func testAllNinetyMuddaChildBeginningsAndCompleteFinalPeriod() throws {

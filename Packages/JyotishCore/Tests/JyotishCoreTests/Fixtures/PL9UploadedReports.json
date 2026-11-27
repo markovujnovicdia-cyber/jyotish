@@ -995,19 +995,8 @@
     }
   ],
   "assessment": {
-    "note": "Analyst scope, not source-PDF output. These disagreements remain unresolved and are excluded from matched-count claims.",
-    "unresolvedMonthlyLords": [
-      {
-        "monthNumber": 4,
-        "expected": "Venera",
-        "actual": "Saturn"
-      },
-      {
-        "monthNumber": 9,
-        "expected": "Mars",
-        "actual": "Mjesec"
-      }
-    ],
+    "note": "Analyst scope, not source-PDF output. All twelve monthly lord labels agree under the explicit PL9 election. The remaining Saham and ascendant disagreements remain excluded from matched-count claims.",
+    "unresolvedMonthlyLords": [],
     "unresolvedSahams": [
       "Preeti",
       "Vyapara"

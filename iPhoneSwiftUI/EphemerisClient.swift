@@ -171,7 +171,7 @@ enum NativeCalculations {
                 year: request.year, birthTimeZone: TimeZone(identifier: person.timeZone)!,
                 tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
                 sahamsConvention: .tajikaSripati, nodeConvention: .meanTropicalTrueAyanamsa,
-                timeConvention: timeConvention, varsheshwaraConvention: .signAspect,
+                timeConvention: timeConvention, varsheshwaraConvention: .parasharaLight,
                 panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod
             )
             try Task.checkCancellation()
@@ -187,9 +187,7 @@ enum NativeCalculations {
                     try Task.checkCancellation()
                     monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart)
                     monthlyStrength[month.monthNumber] = try PlanetaryStrength.calculate(
-                        chart: month.chart, isDaytime: Ephemeris.isDaytime(
-                            julianDay: month.chart.julianDay, latitude: person.latitude,
-                            longitude: person.longitude, timeConvention: timeConvention))
+                        chart: month.chart, isDaytime: Varsheshwara.parasharaLightDaytime(chart: month.chart))
                 }
             }
         case .transit:

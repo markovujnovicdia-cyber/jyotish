@@ -50,7 +50,9 @@ matrix:
 
 The fixed app profile now uses `.tajika` strength for both these rows and
 annual/monthly lord elections. It uses chart-relative Tajika relationships,
-Egyptian bounds and Chaldean faces. The former natural-friendship/Parashari-D3
+the documented PL9 Tajika Hudda table and Chaldean faces. Hudda upper
+boundaries belong to the ending term, including the corrected Gemini,
+Sagittarius and Aquarius term rulers. The former natural-friendship/Parashari-D3
 formula remains available only through the core's legacy default for regression
 comparisons, and is not selectable in either app. No scores are hard-coded for
 this person or year.

@@ -173,7 +173,12 @@ public enum Annual {
         let age = year - birthYear
         let annualMuntha = try Muntha.annualLongitude(natalAscendant: natal.ascendantLongitude, completedYears: age)
         let munthaSign = Int(annualMuntha / 30)
-        let isDay = try Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
+        let isDay: Bool
+        if varsheshwaraConvention == .parasharaLight {
+            isDay = try Varsheshwara.parasharaLightDaytime(chart: chart)
+        } else {
+            isDay = try Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
+        }
         let arudha = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
         let bhrigu = try SpecialPoints.bhriguBindu(moonLongitude: chart.positions["Mjesec"]!.longitude, rahuLongitude: chart.positions["Rahu"]!.longitude)
         let gulika = optionalGulika(julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
@@ -232,6 +237,7 @@ public enum Annual {
                     munthaSign: Int(progressed / 30), chart: chart,
                     isDaytime: Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude,
                                                    timeConvention: timeConvention),
+                    convention: annualContext.varsheshwaraConvention == .parasharaLight ? .parasharaLight : .signAspect,
                     panchavargiyaConvention: annualContext.panchavargiyaConvention
                 )
             } else {

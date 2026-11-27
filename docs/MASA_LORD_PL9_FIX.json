@@ -1,0 +1,535 @@
+{
+  "annualLord" : "Jupiter",
+  "months" : [
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.174794789809287,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.142287597553658,
+          "hudda" : 15,
+          "planet" : "Venera",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.174794789809287,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.174794789809287,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 8.501771489359147,
+          "hudda" : 7.5,
+          "planet" : "Saturn",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Jupiter",
+      "lord" : "Jupiter",
+      "month" : 1,
+      "returnUTC" : "2026-12-27T06:43:23Z",
+      "winnerBala" : 15.174794789809287
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : false,
+          "bala" : 13.371029831850073,
+          "hudda" : 11.25,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 9.755457177654606,
+          "hudda" : 11.25,
+          "planet" : "Venera",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 10.97289192502778,
+          "hudda" : 3.75,
+          "planet" : "Sunce",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 10.97289192502778,
+          "hudda" : 3.75,
+          "planet" : "Sunce",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 10.97289192502778,
+          "hudda" : 3.75,
+          "planet" : "Sunce",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Venera",
+      "lord" : "Venera",
+      "month" : 2,
+      "returnUTC" : "2027-01-25T17:35:08Z",
+      "winnerBala" : 9.755457177654606
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.66475727373426,
+          "hudda" : 11.25,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 8.519692716497161,
+          "hudda" : 3.75,
+          "planet" : "Venera",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 8.519692716497161,
+          "hudda" : 3.75,
+          "planet" : "Venera",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 12.129952334617975,
+          "hudda" : 11.25,
+          "planet" : "Saturn",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 8.519692716497161,
+          "hudda" : 3.75,
+          "planet" : "Venera",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Jupiter",
+      "lord" : "Jupiter",
+      "month" : 3,
+      "returnUTC" : "2027-02-24T08:56:00Z",
+      "winnerBala" : 15.66475727373426
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : false,
+          "bala" : 16.680631136648643,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 14.203862069763662,
+          "hudda" : 15,
+          "planet" : "Venera",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 9.57443469173091,
+          "hudda" : 7.5,
+          "planet" : "Merkur",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 16.680631136648643,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 12.343640284569656,
+          "hudda" : 11.25,
+          "planet" : "Saturn",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Venera",
+      "lord" : "Venera",
+      "month" : 4,
+      "returnUTC" : "2027-03-26T09:51:27Z",
+      "winnerBala" : 14.203862069763662
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : false,
+          "bala" : 14.187238494019148,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 16.167693417968174,
+          "hudda" : 11.25,
+          "planet" : "Venera",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 14.187238494019148,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 14.187238494019148,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 12.237221610306978,
+          "hudda" : 11.25,
+          "planet" : "Saturn",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Venera",
+      "lord" : "Venera",
+      "month" : 5,
+      "returnUTC" : "2027-04-25T23:04:54Z",
+      "winnerBala" : 16.167693417968174
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : false,
+          "bala" : 11.61677574165477,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 16.53453898236299,
+          "hudda" : 11.25,
+          "planet" : "Venera",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 12.137785438544398,
+          "hudda" : 15,
+          "planet" : "Saturn",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 12.137785438544398,
+          "hudda" : 15,
+          "planet" : "Saturn",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 11.61677574165477,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Venera",
+      "lord" : "Venera",
+      "month" : 6,
+      "returnUTC" : "2027-05-27T00:05:08Z",
+      "winnerBala" : 16.53453898236299
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.861364411282118,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 16.290638976839105,
+          "hudda" : 15,
+          "planet" : "Merkur",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 9.860441453746171,
+          "hudda" : 7.5,
+          "planet" : "Sunce",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 16.290638976839105,
+          "hudda" : 15,
+          "planet" : "Merkur",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.861364411282118,
+          "hudda" : 15,
+          "planet" : "Jupiter",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Merkur",
+      "lord" : "Merkur",
+      "month" : 7,
+      "returnUTC" : "2027-06-27T09:02:19Z",
+      "winnerBala" : 16.290638976839105
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : true,
+          "bala" : 12.255755139560147,
+          "hudda" : 7.5,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 15.63914998747535,
+          "hudda" : 11.25,
+          "planet" : "Merkur",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 8.583036026771632,
+          "hudda" : 11.25,
+          "planet" : "Saturn",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 14.712282377825442,
+          "hudda" : 15,
+          "planet" : "Venera",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 12.255755139560147,
+          "hudda" : 7.5,
+          "planet" : "Jupiter",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Merkur",
+      "lord" : "Merkur",
+      "month" : 8,
+      "returnUTC" : "2027-07-28T19:46:05Z",
+      "winnerBala" : 15.63914998747535
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : false,
+          "bala" : 11.758116300978873,
+          "hudda" : 11.25,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : false,
+          "bala" : 11.376696664445038,
+          "hudda" : 11.25,
+          "planet" : "Merkur",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 13.623216902954649,
+          "hudda" : 3.75,
+          "planet" : "Mjesec",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 13.623216902954649,
+          "hudda" : 3.75,
+          "planet" : "Mjesec",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 9.934530965918437,
+          "hudda" : 3.75,
+          "planet" : "Mars",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Mars",
+      "lord" : "Mars",
+      "month" : 9,
+      "returnUTC" : "2027-08-29T01:34:22Z",
+      "winnerBala" : 9.934530965918437
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : true,
+          "bala" : 13.761754584073898,
+          "hudda" : 11.25,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 14.702345638800775,
+          "hudda" : 15,
+          "planet" : "Merkur",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 14.702345638800775,
+          "hudda" : 15,
+          "planet" : "Merkur",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 6.735441437293594,
+          "hudda" : 3.75,
+          "planet" : "Sunce",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 14.702345638800775,
+          "hudda" : 15,
+          "planet" : "Merkur",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Merkur",
+      "lord" : "Merkur",
+      "month" : 10,
+      "returnUTC" : "2027-09-28T21:14:07Z",
+      "winnerBala" : 14.702345638800775
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : false,
+          "bala" : 11.096315381761531,
+          "hudda" : 3.75,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 18.157056133415207,
+          "hudda" : 11.25,
+          "planet" : "Merkur",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 18.157056133415207,
+          "hudda" : 11.25,
+          "planet" : "Merkur",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 5.030942768462348,
+          "hudda" : 3.75,
+          "planet" : "Venera",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 5.030942768462348,
+          "hudda" : 3.75,
+          "planet" : "Venera",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Merkur",
+      "lord" : "Merkur",
+      "month" : 11,
+      "returnUTC" : "2027-10-29T04:27:59Z",
+      "winnerBala" : 18.157056133415207
+    },
+    {
+      "candidates" : [
+        {
+          "aspectsAscendant" : true,
+          "bala" : 14.091971816997491,
+          "hudda" : 11.25,
+          "planet" : "Jupiter",
+          "role" : "Janma Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 10.839940836200318,
+          "hudda" : 7.5,
+          "planet" : "Merkur",
+          "role" : "Muntha Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 10.839940836200318,
+          "hudda" : 7.5,
+          "planet" : "Merkur",
+          "role" : "Masa Lagna Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 8.283189064761574,
+          "hudda" : 3.75,
+          "planet" : "Mars",
+          "role" : "Dina-Ratri Pati"
+        },
+        {
+          "aspectsAscendant" : true,
+          "bala" : 6.68376359456597,
+          "hudda" : 3.75,
+          "planet" : "Venera",
+          "role" : "Tri-Rashi Pati"
+        }
+      ],
+      "expectedPL9Lord" : "Jupiter",
+      "lord" : "Jupiter",
+      "month" : 12,
+      "returnUTC" : "2027-11-28T00:21:04Z",
+      "winnerBala" : 14.091971816997491
+    }
+  ],
+  "profile" : "parasharaLight \/ tajika",
+  "sourceFixture" : "PL9UploadedReports.json"
+}

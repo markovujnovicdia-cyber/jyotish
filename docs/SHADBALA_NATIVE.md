@@ -89,7 +89,7 @@ disagreement is explained by the source and Swiss ascendants differing by
 or hidden substitution is added to the chart to conceal it. This diagnostic
 is distinct from the automated XCTest count.
 
-All 180 core XCTest tests passed in Debug and Release. The executed app bridge
+All 190 core XCTest tests passed in Debug and Release. The executed app bridge
 also verifies that unavailable SB leaves the natal chart intact and that
 annual/monthly Tajika strength data still reaches the same calculation output.
 

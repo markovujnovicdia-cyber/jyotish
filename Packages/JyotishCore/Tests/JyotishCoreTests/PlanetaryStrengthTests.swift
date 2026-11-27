@@ -17,7 +17,7 @@ final class PlanetaryStrengthTests: XCTestCase {
             year: 2026, birthTimeZone: try XCTUnwrap(TimeZone(identifier: "Europe/Zagreb")),
             tajikaConvention: .longitudeBothOrbs, sahamsConvention: .tajikaSripati,
             nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: .historical2019Forecast,
-            varsheshwaraConvention: .signAspect, panchavargiyaConvention: .tajika
+            varsheshwaraConvention: .parasharaLight, panchavargiyaConvention: .tajika
         )
     }
 
@@ -83,9 +83,8 @@ final class PlanetaryStrengthTests: XCTestCase {
             annualContext: annual
         )
         XCTAssertEqual(months.count, 12)
-        // The corrected strength resolves the final month's PL9 Jupiter lord.
-        // The separate monthly-reference audit records the remaining election
-        // differences; no strength component is fitted to force those labels.
+        // This runs the same PL9 strength convention as the five-office lord
+        // election. The separate uploaded-reference test checks all 12 labels.
         XCTAssertEqual(months.last?.monthLord?.winner?.planet, "Jupiter")
         for month in months {
             let daylight = try Ephemeris.isDaytime(julianDay: month.chart.julianDay, latitude: 45.45,
@@ -113,15 +112,16 @@ final class PlanetaryStrengthTests: XCTestCase {
         XCTAssertEqual(try Varsheshwara.bala(planet: "Merkur", longitude: 248).kshetra, 15)
     }
 
-    func testEgyptianBoundsChangeOwnerAtTheirExactUpperBoundary() throws {
+    func testPL9HuddaBoundsKeepTheirOwnerAtTheExactUpperBoundary() throws {
         let base = ["Jupiter": 122.0, "Saturn": 342.0]
-        for (longitude, expected) in [(115.999999, 7.5), (116.0, 11.25)] {
+        for (longitude, expected) in [(115.999999, 7.5), (116.0, 7.5), (116.000001, 11.25)] {
             var values = base
             values["Mjesec"] = longitude
             let chart = synthetic(values)
             XCTAssertEqual(try PlanetaryStrength.panchavargiya(planet: "Mjesec", positions: chart.positions).hadda, expected)
         }
-        for (longitude, expected) in [(43.999999, 15.0), (44.0, 3.75), (65.999999, 15.0), (66.0, 11.25)] {
+        for (longitude, expected) in [(43.999999, 15.0), (44.0, 15.0), (44.000001, 3.75),
+                                       (65.999999, 15.0), (66.0, 15.0), (66.000001, 3.75)] {
             var values = base
             values["Merkur"] = longitude
             let chart = synthetic(values)

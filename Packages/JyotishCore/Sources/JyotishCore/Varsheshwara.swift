@@ -63,7 +63,16 @@ public struct VarsheshwaraCandidate: Codable, Equatable, Sendable, Identifiable 
 public struct VarsheshwaraResult: Codable, Equatable, Sendable {
     public let candidates: [VarsheshwaraCandidate]
     public let winner: VarsheshwaraCandidate?
+    /// Historical API name: a ruler was selected. The PL9 convention can
+    /// select the Muntha lord by fallback even without a qualifying aspect.
     public var anyQualified: Bool { winner != nil }
+}
+
+public enum VarsheshwaraError: Error, LocalizedError {
+    case missingMunthaCandidate
+    public var errorDescription: String? {
+        "PL9 izbor vladara zahtijeva kandidata Muntha Pati."
+    }
 }
 
 /// Candidate eligibility is distinct from the degree/orb tests used for yogas.
@@ -72,6 +81,10 @@ public enum VarsheshwaraConvention: String, Codable, Sendable {
     /// A traditional Tajika sign aspect qualifies the candidate. Rank by full
     /// Pancha Vargiya Bala; rounding is only for the displayed score.
     case signAspect
+    /// PL9 annual/monthly election: five officeholders, Moon excluded,
+    /// sign aspects, minimum strength 5, canonical planetary tie order,
+    /// and the Muntha lord when no qualifying officeholder reaches 5.
+    case parasharaLight
 }
 
 public enum Varsheshwara {
@@ -120,16 +133,24 @@ public enum Varsheshwara {
             throw TajikaError.invalidSign
         }
         try validate(chart: chart)
-        let dayPlanet = chart.positions[isDaytime ? "Sunce" : "Mjesec"]!
+        let electionIsDay = convention == .parasharaLight ? try parasharaLightDaytime(chart: chart) : isDaytime
+        let dayPlanet = chart.positions[electionIsDay ? "Sunce" : "Mjesec"]!
         let definitions = [
             ("Janma Lagna Pati", Astro.signLords[natalAscendantSign]),
             ("Muntha Pati", Astro.signLords[munthaSign]),
             ("Varsha Lagna Pati", Astro.signLords[chart.ascendantSign]),
             ("Dina-Ratri Pati", Astro.signLords[dayPlanet.signIndex]),
-            ("Tri-Rashi Pati", (isDaytime ? triplicityDay : triplicityNight)[chart.ascendantSign])
+            ("Tri-Rashi Pati", (electionIsDay ? triplicityDay : triplicityNight)[chart.ascendantSign])
         ]
         return try evaluate(definitions: definitions, chart: chart, convention: convention,
                              panchavargiyaConvention: panchavargiyaConvention)
+    }
+
+    /// PL9's annual/monthly office election defines day by the ecliptic Sun
+    /// ahead of the Lagna, independently of sunrise-refraction conventions.
+    public static func parasharaLightDaytime(chart: Chart) throws -> Bool {
+        try validate(chart: chart)
+        return Astro.normalize(chart.positions["Sunce"]!.longitude - chart.ascendantLongitude) > 180
     }
 
     private static func validate(chart: Chart) throws {
@@ -161,7 +182,7 @@ public enum Varsheshwara {
             let aspect = Tajika.aspect(signA: p.signIndex, signB: chart.ascendantSign)
             let qualifies: Bool
             switch convention {
-            case .signAspect:
+            case .signAspect, .parasharaLight:
                 qualifies = aspect != nil
             case .legacyOrb:
                 qualifies = aspect.map {
@@ -174,6 +195,9 @@ public enum Varsheshwara {
             candidates.append(VarsheshwaraCandidate(role: role, planet: planet, strengthScore: rounded,
                                                     aspectsAscendant: qualifies, bala: strength))
         }
+        if convention == .parasharaLight {
+            return VarsheshwaraResult(candidates: candidates, winner: try selectParasharaLight(candidates: candidates))
+        }
         // Python max retains the first equally scored qualified candidate.
         var winner: VarsheshwaraCandidate?
         for c in candidates where c.aspectsAscendant {
@@ -182,5 +206,21 @@ public enum Varsheshwara {
             if previousScore == nil || score > previousScore! { winner = c }
         }
         return VarsheshwaraResult(candidates: candidates, winner: winner)
+    }
+
+    /// Independent implementation of published PL9 algorithm facts (ganaka
+    /// 08589fa0, time/varshaphala.md). Candidate-role order does not decide ties.
+    static func selectParasharaLight(candidates: [VarsheshwaraCandidate]) throws -> VarsheshwaraCandidate {
+        guard let muntha = candidates.first(where: { $0.role == "Muntha Pati" }) else {
+            throw VarsheshwaraError.missingMunthaCandidate
+        }
+        var strongest: VarsheshwaraCandidate?
+        for planet in PlanetaryStrength.planets where planet != "Mjesec" {
+            guard let candidate = candidates.first(where: {
+                $0.planet == planet && $0.aspectsAscendant
+            }) else { continue }
+            if strongest == nil || candidate.bala.total > strongest!.bala.total { strongest = candidate }
+        }
+        return strongest.flatMap { $0.bala.total >= 5 ? $0 : nil } ?? muntha
     }
 }

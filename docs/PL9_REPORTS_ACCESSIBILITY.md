@@ -76,7 +76,7 @@ See [strength definitions and the full PL9 matrix](PLANETARY_STRENGTH.md).
 
 ## Validation
 
-All **180 core XCTest tests passed in Debug and Release** on Linux. The new
+All **190 core XCTest tests passed in Debug and Release** on Linux. The new
 chart-wide report checks cover monthly independence, grouping, active-only
 and global handling, explicit coverage, excluded context and invalid inputs. The actual
 native calculation bridge was compiled and executed with a temporary Combine
