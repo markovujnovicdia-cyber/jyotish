@@ -5,6 +5,10 @@ that the applications reproduce every PL9 calculation or all of its settings.
 The audit preserves every extracted numerical observation, including mismatches
 and fields that the native calculation core does not provide.
 
+The later natal `sb.pdf` is assessed separately in the
+[Shadbala audit](PL9_SHADBALA_AUDIT.md). It does not change the annual/monthly
+residuals recorded here.
+
 ## Inputs and reproducibility
 
 The reports identify 26 December 1976, 11:55:00 local birth time, Sisak

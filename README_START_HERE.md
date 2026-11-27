@@ -89,7 +89,7 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**139 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
+**145 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
 Ispravljena je i pogreška simulatora: Swiss Ephemeris tiho odbacuje putanje
@@ -135,3 +135,5 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 [Snaga planeta: mjere, usporedba s PL9 i ograničenja natalne Shadbale](docs/PLANETARY_STRENGTH.md).
 
 [Numerička provjera osam novih PL9 izvještaja](docs/PL9_UPLOADED_REPORT_AUDIT.md).
+
+[Provjera natalnog Shadbala izvještaja i SB omjera](docs/PL9_SHADBALA_AUDIT.md).

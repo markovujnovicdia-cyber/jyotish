@@ -13,12 +13,13 @@ own-sign flags are shown separately. The source remains natal D1 when another
 divisional chart is selected.
 
 Uchcha is one component of Shadbala, not a complete Shadbala total or PL9's SB
-ratio. The card says this explicitly. The supplied natal screenshot and annual
-`va.pdf` have rounded SB ratios but no six-component Shadbala breakdown. Those
-ratios cannot validate a complete implementation. A PL9 Shadbala report with
-Sthana, Dig, Kaala, Cheshta, Naisargika and Drik components is still needed for
-that separate comparison. Natural-friendship dignity is not labelled as PL9's
-compound Status column.
+ratio. The card says this explicitly. The subsequently supplied `sb.pdf` now
+provides the natal six-component Shadbala breakdown. Its values, source
+arithmetic, ratio/rank conventions and comparison with the existing natal
+Uchcha calculation are recorded in [the Shadbala audit](PL9_SHADBALA_AUDIT.md).
+The new reference is not a completed six-component native implementation;
+the app still displays only its independently calculated Uchcha component.
+Natural-friendship dignity is not labelled as PL9's compound Status column.
 
 ## Varshaphala and Masa Pravesha
 

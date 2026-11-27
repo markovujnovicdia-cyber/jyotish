@@ -153,7 +153,7 @@ case is daytime; its night reversal remains the inherited convention.
 
 ## Validation
 
-All **139 core XCTest tests pass** in Linux Debug and Release. They include
+All **145 core XCTest tests pass** in Linux Debug and Release. They include
 external report checks, historical-forecast values from a separately compiled
 authoritative source, time-mode isolation, Sripati/lord selection, degree-based
 Vimshottari balance and the original unchanged Python-reference checks.
