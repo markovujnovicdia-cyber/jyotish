@@ -41,12 +41,19 @@ count for this repository. Its
 documents numerical compatibility rules read from PL9 and checked against
 those reports. It is a technical comparison source, not PL9's bibliography.
 
-Two relevant rules explain why the previous general formulas differed:
+The numerical rules explain why previous general formulas differed:
 
 - The Shadbala day uses Lagna/Sun crossings rather than ordinary physical
   sunrise and sunset. Nata, day thirds and civil-cycle lords follow that day.
 - Chesta uses approximate dated motion cycles, sampled stations and directed
   angular arcs, rather than the printed 1900 mean-longitude midpoint method.
+- The Delta-T comparison identifies the complete Swiss Ephemeris 2.00.00 table,
+  interpolation and forecast, not just a similar modern future formula. Its
+  2019 endpoint is 70.00 seconds. Separate Lagna/Sripati formulas use UT-based
+  geometry. The app now selects these through `.parasharaLight2000`.
+- The Saham formula table specifies operands, night reversals and strict arc
+  containment. Only the existing twenty app Sahams were corrected; the
+  additional seventeen listed by the source were not added.
 
 The compatibility rules are implemented independently in Swift from their
 mathematical description. Their output is then checked against the user's
@@ -58,3 +65,10 @@ The final native model, its independently verified residuals, supported range
 and UI behavior are recorded in [SHADBALA_NATIVE.md](SHADBALA_NATIVE.md).
 The original PDF transcription and user-confirmed Mercury/weight settings
 remain in [PL9_SHADBALA_AUDIT.md](PL9_SHADBALA_AUDIT.md).
+
+The latest [twenty-Saham correction](SAHAMS_EXISTING_CORRECTION.md) compares
+every existing field with the user's independent `sa.pdf` within 1″. It also
+distinguishes the seventeen formulas whose angular inputs are printed from
+the three requiring unprinted Sripati middles. These measured checks and the
+203 passing Debug/Release core tests are this repository's evidence, separate
+from the third-party project's broader claims.

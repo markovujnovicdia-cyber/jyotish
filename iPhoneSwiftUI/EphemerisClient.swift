@@ -120,20 +120,29 @@ struct CalculationOutput: Sendable {
     let shadbalaError: String?
     let annualStrength: [PlanetaryStrengthRow]
     let monthlyStrength: [Int: [PlanetaryStrengthRow]]
+    let usesSwissGeometry: Bool
 }
 
 enum NativeCalculations {
     // The app exposes one tested profile. Legacy core options remain only for
     // numerical regression/reference tests and cannot be chosen by a request.
-    static let pl9TimeConvention = EphemerisTimeConvention.historical2019Forecast
+    static let pl9TimeConvention = EphemerisTimeConvention.parasharaLight2000
     static func calculate(_ request: CalculationRequest) throws -> CalculationOutput {
         try Task.checkCancellation()
         let person = request.person
         let timeConvention = pl9TimeConvention
         let vimshottariYear = VimshottariYearConvention.julian
         try person.validate()
-        let natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude,
-                                        nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+        let usesSwissGeometry = abs(person.latitude) > 65
+        let natal: Chart
+        if usesSwissGeometry {
+            natal = try Ephemeris.chartWithSwissGeometry(date: person.birthDate, latitude: person.latitude,
+                                                        longitude: person.longitude, nodeConvention: .meanTropicalTrueAyanamsa,
+                                                        timeConvention: timeConvention)
+        } else {
+            natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude,
+                                       nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+        }
         try Task.checkCancellation()
         var special: NatalSpecialPoints?
         var annual: AnnualResult?
@@ -170,7 +179,7 @@ enum NativeCalculations {
                 birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
                 year: request.year, birthTimeZone: TimeZone(identifier: person.timeZone)!,
                 tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
-                sahamsConvention: .tajikaSripati, nodeConvention: .meanTropicalTrueAyanamsa,
+                sahamsConvention: .parasharaLight, nodeConvention: .meanTropicalTrueAyanamsa,
                 timeConvention: timeConvention, varsheshwaraConvention: .parasharaLight,
                 panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod
             )
@@ -191,8 +200,14 @@ enum NativeCalculations {
                 }
             }
         case .transit:
-            transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude,
-                                          nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+            if usesSwissGeometry {
+                transit = try Ephemeris.chartWithSwissGeometry(date: request.referenceDate, latitude: person.latitude,
+                                                              longitude: person.longitude, nodeConvention: .meanTropicalTrueAyanamsa,
+                                                              timeConvention: timeConvention)
+            } else {
+                transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude,
+                                              nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+            }
         case .ashtakavarga:
             ashtakavarga = try Ashtakavarga.calculate(chart: natal)
         }
@@ -200,7 +215,8 @@ enum NativeCalculations {
         return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
                                  annualTajika: annualTajika, monthlyTajika: monthlyTajika,
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
-                                 annualStrength: annualStrength, monthlyStrength: monthlyStrength)
+                                 annualStrength: annualStrength, monthlyStrength: monthlyStrength,
+                                 usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind))
     }
 }
 

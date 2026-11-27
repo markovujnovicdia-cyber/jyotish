@@ -75,9 +75,12 @@ Usporedba s dostavljenim izvještajima **Parashara’s Light 9** za Varshaphalu
 parove, potpuni godišnji Harsha/Panchavargiya prikaz, svih 90 referentnih
 Mudda početaka i svih 12 mjesečnih povrataka. Obje aplikacije koriste
 korekcije u istoj jezgri. Potvrđene postavke uključuju Vimshottari godinu od
-365,25 dana i ostatak prema stupnju Mjeseca; referentni model vremena daje
-povratak 27.12.2026. u 07:43:23,18, a 15 zajedničkih Sahama provjereno je s
-izvještajem. Za usporedbu ove osobe ručno unesite širinu 45,45 i dužinu
+365,25 dana i ostatak prema stupnju Mjeseca. Aktualni profil
+`parasharaLight2000` koristi potpuni Swiss 2.00.00 model ΔT te PL9 geometriju
+lagne i Sripati kuća; povratak je 27.12.2026. u 07:43:22,669 CET, odnosno
+0,331 sekundu prije tiskanog vremena. Svih postojećih **20 sahama** slaže se
+s izvještajem unutar **1 lučne sekunde**; ostalih 17 nije dodano. Za usporedbu
+ove osobe ručno unesite širinu 45,45 i dužinu
 16,3666666667, uz Europe/Zagreb. Aplikacija koristi isključivo PL9 referentni profil;
 izbor drugog modela uklonjen je. To nije potpuno podudaranje svih PL9 izračuna:
 preostale razlike, točnost vremenskih usporedbi i nedostajuće postavke navedene
@@ -90,29 +93,36 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**190 XCTest testova prolazi u Debug i Release konfiguraciji**. Referentni slučajevi
+**203 XCTest testa prolaze u Debug i Release konfiguraciji**; prethodni
+rezultat sa 190 testova pripada ranijoj referentnoj inačici. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
 Ispravljena je i pogreška simulatora: Swiss Ephemeris tiho odbacuje putanje
 dulje od 242 UTF-8 bajta. Takve se ugrađene efemeride sada pripremaju kao
 identična kopija u kratkoj lokalnoj mapi. Za provjeru stvarnih resursa u putanji
 duljoj od 350 bajtova na Linuxu pokrenite `bash scripts/test-long-resource-path.sh`
-nakon builda. Astronomske formule i zabrana tihog Moshier fallbacka ostaju iste.
+nakon builda. Priprema putanje ne mijenja izračune; tihi Moshier fallback
+i dalje se odbija.
 
 Dodatno su provjereni izvorni aplikacijski računski most i spremanje osoba na
-Linuxu uz privremenu Combine zamjenu; to nije zamjena za SwiftUI/iOS test.
+Linuxu uz privremenu Combine zamjenu. Aktualni most potvrđuje svih sedam
+natalnih SB omjera/rupa/poredaka, 12 mjesečnih vladara i 20 sahama unutar 1″.
+Na širini većoj od 65° po apsolutnoj vrijednosti aplikacija izričito koristi
+Swiss geometriju i navodi da podudarnost PL9 kutova nije potvrđena. To nije
+zamjena za SwiftUI/iOS test.
 
 Izvorni Python paket: **225 prolazi, dva PDF testa padaju** zbog prethodno
 postojećeg problema s hrvatskim znakovima u fontu Helvetica. Svih 128 datoteka
 `OriginalPython/` ostalo je jednako ZIP izvoru.
 
-Izvorni Python bez `.se1` datoteka prelazio je na Moshier. Nova aplikacija
-ugrađuje Swiss podatke i odbija tihi fallback. Izmjerene razlike backendova i
-popravak nepotvrđenog intervala solarnog povratka za neka rođenja 31. dana
-objašnjeni su u [numeričkoj usporedbi](docs/NUMERICAL_PARITY.md). Masa sada
-čuva sekunde, a unos rođenja koristi stvarnu odabranu zonu. Ostale navedene
-konvencije izvornog računanja zadržane su; povijesna ispravnost Hadda tablice
-nije dodatno potvrđena.
+Povijesna [numerička usporedba](docs/NUMERICAL_PARITY.md) čuva nalaze
+izvornog Python modela: bez `.se1` datoteka prelazio je na Moshier, a za neka
+rođenja 31. dana solarni povratak nije bio pravilno omeđen. Nova aplikacija
+ugrađuje Swiss podatke, odbija tihi fallback i čuva sekunde te stvarnu zonu
+rođenja. Aktualne PL9 konvencije, uključujući ispravljenu Hudda tablicu i
+formule postojećih sahama, opisane su u
+[referentnoj usporedbi](docs/PARASHARA_REFERENCE.md); stare konvencije ostaju
+samo u zasebnim regresijskim API-jima jezgre.
 
 Efemeridne datoteke pokrivaju 1800–2399; godišnji izbor završava 2398 jer treba
 i sljedeći povratak. Za zahtjev čiji stvarni povratak izlazi iz dostupnih
@@ -144,3 +154,5 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 [Literatura i izvori provjere PL9 formula](docs/PL9_LITERATURE.md).
 
 [Ispravak Masa Pravesha: svih 12 vladara odgovara PL9 izvještaju](docs/MASA_LORD_PL9_FIX.md).
+
+[Ispravak postojećih 20 sahama, geometrije i vremena bez dodavanja novih](docs/SAHAMS_EXISTING_CORRECTION.md).

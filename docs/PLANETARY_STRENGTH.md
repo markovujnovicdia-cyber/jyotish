@@ -11,6 +11,10 @@ card. Every classical planet has its calculated total in rupas, ratio to its
 required minimum and relative rank. A disclosure shows Sthana, Dig, Kaala,
 Chesta, Naisargika and signed Drig values, plus total and minimum in virupas.
 The source remains natal D1 when another divisional chart is selected.
+The fixed app time/angle profile is now `.parasharaLight2000`; its separate
+[twenty-Saham correction](SAHAMS_EXISTING_CORRECTION.md) documents the full
+Swiss 2.00.00 Delta-T model, PL9 Lagna/Sripati geometry and explicit
+high-latitude Swiss-geometry notice.
 
 SB ratio 1.00 means 100% of the required strength. Totals and ratios retain
 full precision; printed-page ranking follows the displayed two-decimal ratios
@@ -69,6 +73,9 @@ vertical layout; wide normal-text windows use compact horizontal rows.
 VoiceOver names the planet, metric and value; natal rows report SB ratio,
 rupas and rank rather than describing the old Uchcha metric.
 
+All 203 core tests pass in Debug and Release. The executed current-profile
+app bridge retains all seven supplied SB ratios/rupas/ranks and all twelve
+monthly lord labels; no strength values come from the reference files.
 Core reference tests compare the complete supplied strength matrix. Native
 bridge tests verify that the app forwards the Tajika profile and computes all
 twelve month-keyed strengths, using the same values as lord election. SwiftUI

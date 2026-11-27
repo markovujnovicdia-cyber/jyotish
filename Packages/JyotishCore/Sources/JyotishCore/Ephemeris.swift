@@ -83,6 +83,9 @@ public enum EphemerisTimeConvention: String, Codable, Sendable {
     /// Official historical Swiss future forecast after its 2019 table end;
     /// earlier observational epochs retain the current Swiss Delta T model.
     case historical2019Forecast
+    /// PL9's complete Swiss 2.00.00 Delta T model and UT-based house geometry.
+    /// The two earlier modes retain their previous numerical behavior.
+    case parasharaLight2000
 }
 
 /// Swiss Ephemeris owns process-global state. Every C entry is serialized and its
@@ -121,7 +124,13 @@ public enum Ephemeris {
         let status = directory.path.withCString { jy_set_path($0) }
         if status == -2 { throw EphemerisError.conflictingResourceOverride }
         guard status == 0 else { throw EphemerisError.resourcePathTooLong }
-        guard jy_set_time_convention(julianDay, timeConvention == .historical2019Forecast ? 1 : 0) == 0 else {
+        let timeMode: Int32
+        switch timeConvention {
+        case .currentSwiss: timeMode = 0
+        case .historical2019Forecast: timeMode = 1
+        case .parasharaLight2000: timeMode = 2
+        }
+        guard jy_set_time_convention(julianDay, timeMode) == 0 else {
             throw EphemerisError.calculation("Nevaljana konvencija astronomskog vremena.")
         }
     }
@@ -180,6 +189,9 @@ public enum Ephemeris {
         lock.lock(); defer { lock.unlock() }
         try coordinates(latitude, longitude)
         try configure(julianDay: julianDay, timeConvention: timeConvention)
+        if timeConvention == .parasharaLight2000 {
+            return try configuredParasharaLightAngles(julianDay: julianDay, latitude: latitude, longitude: longitude).ascendant
+        }
         var ascendant = 0.0
         guard jy_ascendant(julianDay, latitude, longitude, &ascendant) >= 0, ascendant.isFinite else {
             throw EphemerisError.calculation("Ascendent nije dostupan")
@@ -191,6 +203,23 @@ public enum Ephemeris {
                               timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Chart {
         let jd = julianDay(date: date)
         return try Chart(julianDay: jd, ascendantLongitude: ascendant(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention), positions: positions(julianDay: jd, nodeConvention: nodeConvention, timeConvention: timeConvention))
+    }
+    /// Explicit generic chart for callers that need Swiss geometry at polar
+    /// latitudes while retaining the selected planetary/time profile. This is
+    /// never an implicit fallback for PL9 Lagna, Sripati or Saham geometry.
+    public static func chartWithSwissGeometry(date: Date, latitude: Double, longitude: Double,
+                                               nodeConvention: LunarNodeConvention = .swissSidereal,
+                                               timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Chart {
+        lock.lock(); defer { lock.unlock() }
+        try coordinates(latitude, longitude)
+        let jd = julianDay(date: date)
+        try configure(julianDay: jd, timeConvention: timeConvention)
+        var ascendant = 0.0
+        guard jy_ascendant(jd, latitude, longitude, &ascendant) >= 0, ascendant.isFinite else {
+            throw EphemerisError.calculation("Swiss ascendent nije dostupan.")
+        }
+        return try Chart(julianDay: jd, ascendantLongitude: Astro.normalize(ascendant),
+                          positions: positions(julianDay: jd, nodeConvention: nodeConvention, timeConvention: timeConvention))
     }
     public static func sunLongitude(julianDay: Double,
                                      timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Double {
@@ -236,11 +265,53 @@ public enum Ephemeris {
         lock.lock(); defer { lock.unlock() }
         try coordinates(latitude, longitude)
         try configure(julianDay: julianDay, timeConvention: timeConvention)
+        if timeConvention == .parasharaLight2000 {
+            return try configuredParasharaLightAngles(julianDay: julianDay, latitude: latitude, longitude: longitude).sripatiMidpoints
+        }
         var cusps = [Double](repeating: 0, count: 12)
         guard jy_sripati_cusps(julianDay, latitude, longitude, &cusps) >= 0,
               cusps.allSatisfy(\.isFinite) else {
             throw EphemerisError.calculation("Sripati kuće nisu dostupne.")
         }
         return cusps.map(Astro.normalize)
+    }
+
+    /// Mean Lahiri ayanamsha without nutation. The PL9 house helper applies
+    /// its independently documented 0.1382″ library difference itself.
+    public static func meanLahiriAyanamsha(julianDay: Double,
+                                         timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Double {
+        lock.lock(); defer { lock.unlock() }
+        try configure(julianDay: julianDay, timeConvention: timeConvention)
+        return try configuredMeanLahiriAyanamsha(julianDay: julianDay)
+    }
+
+    public static func parasharaLightHouseAngles(julianDay: Double, latitude: Double,
+                                                  longitude: Double) throws -> ParasharaLightHouseAngles {
+        lock.lock(); defer { lock.unlock() }
+        try coordinates(latitude, longitude)
+        try configure(julianDay: julianDay, timeConvention: .parasharaLight2000)
+        return try configuredParasharaLightAngles(julianDay: julianDay, latitude: latitude, longitude: longitude)
+    }
+
+    public static func parasharaLightDeltaTSeconds(julianDay: Double) throws -> Double {
+        let seconds = jy_parashara_light_2000_delta_t_seconds(julianDay)
+        guard seconds.isFinite else { throw EphemerisError.unsupportedDate }
+        return seconds
+    }
+
+    private static func configuredMeanLahiriAyanamsha(julianDay: Double) throws -> Double {
+        var angle = 0.0
+        var error = [CChar](repeating: 0, count: 256)
+        let status = jy_mean_lahiri_ayanamsha(julianDay, &angle, &error)
+        guard status >= 0, status & 2 != 0, angle.isFinite else {
+            throw EphemerisError.calculation("Srednja Lahiri ayanamsha nije dostupna: \(String(cString: error))")
+        }
+        return Astro.normalize(angle)
+    }
+
+    private static func configuredParasharaLightAngles(julianDay: Double, latitude: Double,
+                                                        longitude: Double) throws -> ParasharaLightHouseAngles {
+        try ParasharaLightAngles.calculate(julianDay: julianDay, latitude: latitude, longitude: longitude,
+                                           meanLahiriAyanamsha: configuredMeanLahiriAyanamsha(julianDay: julianDay))
     }
 }

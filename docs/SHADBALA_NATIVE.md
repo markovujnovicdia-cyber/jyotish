@@ -47,9 +47,12 @@ and the limits of the source attribution are in [PL9_LITERATURE.md](PL9_LITERATU
   total. Eligible opponents are strictly less than one degree apart; their
   actual tropical latitudes and Venus priority determine the signed award.
 
-The base astronomy remains bundled Swiss Ephemeris, Lahiri and the app's fixed
-PL9 reference time profile. New tropical calls preserve frame separation,
-backend checks and serialized restoration of Swiss global state.
+The base astronomy remains bundled Swiss Ephemeris and Lahiri. The app now
+selects `.parasharaLight2000`: complete Swiss 2.00.00 Delta T plus the PL9
+Lagna/Sripati geometry. Tropical calls preserve frame separation, backend
+checks and serialized restoration of Swiss global state. The current geometry
+and its independent angle tests are documented in
+[the twenty-Saham correction](SAHAMS_EXISTING_CORRECTION.md).
 
 ## Verification and limits
 
@@ -68,30 +71,36 @@ seven displayed SB ratios, rupas and ranks equal the user's `sb.pdf`:
 | Saturn | 340.30 | 5.67 | 1.13 | 6 |
 
 All six components and totals in that independently transcribed case are
-within the printed half-hundredth (0.005 virupa); the largest raw total
-residual is approximately 0.004058. A complete-report XCTest checks components,
-totals, rupas, ratios, minima and ranks. No expected value is used by the app.
+within the printed half-hundredth (0.005 virupa). The current app bridge
+retains all seven printed ratios/rupas/ranks; its largest raw total residual
+is **0.00401319 virupa**. The prior profile measured about 0.004058.
+A complete-report XCTest checks components, totals, rupas, ratios, minima
+and ranks. No expected value is used by the app.
 
 Component tests compare the complete supplied natal strength matrix at its
 printed precision. Additional published PL9 cases test the day/calendar rules
 beyond this one birth: 350 individual time-component/total values from five
 secondary-source transcriptions pass the strict 0.005 budget, including
-northern and southern latitudes between 60 and 65 degrees. Integration cases cover other countries and instants,
+northern and southern latitudes between 60 and 65 degrees. Integration cases
+cover other countries and instants,
 geographic sensitivity, mode isolation, signed war metadata, input rejection
 and ratio/rank contracts. Hosted-test source checks and an executed native
 calculation bridge separately verify the app's data flow.
 
-A separate full-report diagnostic on those five published cases compared 560
+A separate historical-profile diagnostic on those five published cases compared 560
 values: 559 are within 0.00501 and all 35 ranks agree. The remaining Mercury
 Dig value in `ref-0031` is 58.194655 versus printed 58.20. This small rounding
 disagreement is explained by the source and Swiss ascendants differing by
 6.43 arcseconds; the planet differs by about 0.14 arcseconds. No fitted angle
 or hidden substitution is added to the chart to conceal it. This diagnostic
-is distinct from the automated XCTest count.
+is distinct from the automated XCTest count and has not been rerun as a
+current `.parasharaLight2000` five-case accuracy claim.
 
-All 190 core XCTest tests passed in Debug and Release. The executed app bridge
-also verifies that unavailable SB leaves the natal chart intact and that
-annual/monthly Tajika strength data still reaches the same calculation output.
+All **203 core XCTest tests passed in Debug and Release**. The executed
+current-profile app bridge confirms seven SB ratios/rupas/ranks, all twelve
+monthly lords and twenty Sahams within 1″. It also verifies that unavailable
+SB leaves the natal chart intact and that monthly strengths remain independent.
+The previous 190-test count describes the earlier-profile baseline.
 
 These checks do not certify every PL9 option or all dates. The app has one
 fixed convention set matching the supplied preferences. No person-specific
@@ -102,6 +111,9 @@ to the mid-2040s depending on the planet. The kernel rejects an unenclosed
 cycle rather than evaluating date zero or returning a fabricated zero score.
 Latitude magnitudes above 65 degrees are explicitly unsupported for SB;
 the program does not silently replace a southern location with 60° north.
+For other chart data above latitude magnitude 65°, the app explicitly uses
+Swiss geometry and displays that PL9 angular agreement is unverified. The
+strict PL9 angle API itself does not silently fall back.
 Nonconvergent day solvers, missing components and unresolved exact war ties
 also produce an explicit unavailable result. Other natal chart information
 remains usable because an SB-specific error is caught separately.

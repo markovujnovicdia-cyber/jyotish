@@ -288,6 +288,12 @@ struct ContentView: View {
     }
 
     @ViewBuilder private func results(_ output: CalculationOutput, person: Person) -> some View {
+        if output.usesSwissGeometry {
+            DataCard {
+                Text("Na ovoj visokoj geografskoj širini prikaz koristi Swiss geometriju; podudarnost s PL9 kutovima nije potvrđena.")
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            }
+        }
         switch screen {
         case .natal:
             NatalView(chart: output.natal, special: output.specialPoints,
@@ -944,9 +950,8 @@ private struct AnnualView: View {
             ForEach(Sahams.order, id: \.self) { name in
                 if let value = annual.sahams[name] { LabeledContent(name, value: AstroMath.position(value)) }
             }
-            Text("Preeti i Vyapara još odstupaju od dostavljenog PL9 izvještaja.")
+            Text("Primjenjuju se dnevna i noćna pravila te korekcija luka +30°.")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-            Text("Vivaha i Putra: bez noćnog obrata. Zadržana korekcija luka +30°.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 

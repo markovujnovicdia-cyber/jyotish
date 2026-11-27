@@ -5,9 +5,13 @@ int jy_max_path_bytes(void);
 int jy_set_path(const char *path);
 const char *jy_version(void);
 /* The pure forecast is defined only after fractional year 2019; otherwise NaN.
- * The setter always resets prior overrides; 0=current, 1=historical forecast. */
+ * The setter resets prior overrides; 0=current, 1=historical forecast,
+ * 2=Parashara Light's complete Swiss 2.00.00 Delta T table/model. */
 double jy_historical_2019_forecast_seconds(double jd);
+double jy_parashara_light_2000_delta_t_seconds(double jd);
 int jy_set_time_convention(double jd, int historical_forecast);
+/* Mean Lahiri ayanamsha (without nutation), with checked Swiss backend. */
+int jy_mean_lahiri_ayanamsha(double jd, double *result, char *error);
 int jy_calc(double jd, int body, double *values, char *error);
 /* Apparent geocentric tropical coordinates, SWIEPH|SPEED; values[0..5]. */
 int jy_calc_tropical(double jd, int body, double *values, char *error);

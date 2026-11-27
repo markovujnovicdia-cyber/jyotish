@@ -75,7 +75,8 @@ public enum Annual {
 
     /// Retains the Python ±3-day bisection when its endpoints bracket the root.
     /// If the day-28 guess excludes a late-month return, expands the *search*
-    /// window; the solar longitude formula and angular tolerance are unchanged.
+    /// window. Legacy tolerances remain unchanged; the explicit PL9 precision
+    /// profile uses a tighter root so house angles do not inherit time error.
     public static func solarReturn(natalSunLongitude: Double, targetYear: Int, birthMonth: Int, birthDay: Int,
                                    timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Double {
         guard natalSunLongitude.isFinite, (1800...2399).contains(targetYear),
@@ -91,6 +92,7 @@ public enum Annual {
 
     private static func findSolarLongitude(targetLongitude: Double, guess: Double, initialWindow: Double, timeConvention: EphemerisTimeConvention) throws -> Double {
         guard targetLongitude.isFinite, guess.isFinite else { throw AnnualError.invalidInput("Nevaljana dužina ili Julijanski dan.") }
+        let tolerance = timeConvention == .parasharaLight2000 ? 1e-9 : 1e-6
         func difference(_ jd: Double) throws -> Double {
             Astro.signedDifference(try Ephemeris.sunLongitude(julianDay: jd, timeConvention: timeConvention) - targetLongitude)
         }
@@ -101,8 +103,8 @@ public enum Annual {
         var high = min(maximumJD, guess + initialWindow)
         var dLow = try difference(low)
         var dHigh = try difference(high)
-        if abs(dLow) < 1e-6 { return low }
-        if abs(dHigh) < 1e-6 { return high }
+        if abs(dLow) < tolerance { return low }
+        if abs(dHigh) < tolerance { return high }
         if !(dLow < 0 && dHigh > 0) {
             low = max(minimumJD, guess - 14)
             high = min(maximumJD, guess + 14)
@@ -113,7 +115,7 @@ public enum Annual {
         for _ in 0..<60 {
             let middle = (low + high) / 2
             let dMiddle = try difference(middle)
-            if abs(dMiddle) < 1e-6 { return middle }
+            if abs(dMiddle) < tolerance { return middle }
             if (dLow < 0) == (dMiddle < 0) {
                 low = middle
                 dLow = dMiddle
@@ -122,7 +124,7 @@ public enum Annual {
             }
         }
         let answer = (low + high) / 2
-        guard abs(try difference(answer)) < 1e-6 else { throw AnnualError.unbracketedSolarReturn }
+        guard abs(try difference(answer)) < tolerance else { throw AnnualError.unbracketedSolarReturn }
         return answer
     }
 
@@ -182,7 +184,7 @@ public enum Annual {
         let arudha = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
         let bhrigu = try SpecialPoints.bhriguBindu(moonLongitude: chart.positions["Mjesec"]!.longitude, rahuLongitude: chart.positions["Rahu"]!.longitude)
         let gulika = optionalGulika(julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
-        let cusps = sahamsConvention == .tajikaSripati
+        let cusps = (sahamsConvention == .tajikaSripati || sahamsConvention == .parasharaLight)
             ? try Ephemeris.sripatiCusps(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
             : nil
         return AnnualResult(

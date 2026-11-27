@@ -1,0 +1,189 @@
+{
+  "nativeLagnaResidualArcseconds" : 0.18889512280111376,
+  "nativeReturnResidualSeconds" : -0.33071327209472656,
+  "printedInputCaveat" : "Only seventeen inputs are wholly printed angles. Artha\/Labha\/Paradesa use native Sripati middles at the printed return instant because source annual cusps are not printed.",
+  "profile" : "PL9 explicit Saham rules, parasharaLight2000",
+  "rows" : [
+    {
+      "expectedLongitude" : 117.44555555555556,
+      "name" : "Punya",
+      "nativeLongitude" : 117.44561992718278,
+      "nativeResidualArcseconds" : 0.23173785798462632,
+      "printedInputLongitude" : 117.44555555555556,
+      "printedInputResidualArcseconds" : 0,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 57.06722222222222,
+      "name" : "Vidya",
+      "nativeLongitude" : 57.06726279232987,
+      "nativeResidualArcseconds" : 0.14605238751528304,
+      "printedInputLongitude" : 57.0672222222222,
+      "printedInputResidualArcseconds" : -1.0231815394945443e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 287.2683333333333,
+      "name" : "Yasha",
+      "nativeLongitude" : 287.26820902806287,
+      "nativeResidualArcseconds" : -0.4474989736081625,
+      "printedInputLongitude" : 287.2683333333333,
+      "printedInputResidualArcseconds" : 0,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 239.63416666666663,
+      "name" : "Mitra",
+      "nativeLongitude" : 239.63412058363298,
+      "nativeResidualArcseconds" : -0.16589892114780014,
+      "printedInputLongitude" : 239.63444444444445,
+      "printedInputResidualArcseconds" : 1.0000000001696208,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 142.9425,
+      "name" : "Vivaha",
+      "nativeLongitude" : 142.94256791030432,
+      "nativeResidualArcseconds" : 0.2444770955662534,
+      "printedInputLongitude" : 142.94250000000008,
+      "printedInputResidualArcseconds" : 3.069544618483633e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 191.87805555555556,
+      "name" : "Preeti",
+      "nativeLongitude" : 191.87808422490343,
+      "nativeResidualArcseconds" : 0.10320965233177049,
+      "printedInputLongitude" : 191.87805555555553,
+      "printedInputResidualArcseconds" : -1.0231815394945443e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 288.2505555555555,
+      "name" : "Putra",
+      "nativeLongitude" : 288.2505420312214,
+      "nativeResidualArcseconds" : -0.04868760263434524,
+      "printedInputLongitude" : 288.25055555555554,
+      "printedInputResidualArcseconds" : 2.0463630789890885e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 139.07805555555552,
+      "name" : "Karma",
+      "nativeLongitude" : 139.07800169609223,
+      "nativeResidualArcseconds" : -0.1938940678542167,
+      "printedInputLongitude" : 139.07805555555555,
+      "printedInputResidualArcseconds" : 1.0231815394945443e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 139.07805555555552,
+      "name" : "Vyapara",
+      "nativeLongitude" : 139.07800169609223,
+      "nativeResidualArcseconds" : -0.1938940678542167,
+      "printedInputLongitude" : 139.07805555555555,
+      "printedInputResidualArcseconds" : 1.0231815394945443e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 200.17000000000002,
+      "name" : "Artha",
+      "nativeLongitude" : 200.17018339869807,
+      "nativeResidualArcseconds" : 0.6602353130006122,
+      "printedInputLongitude" : 200.17134547322044,
+      "printedInputResidualArcseconds" : 4.84370359353079,
+      "printedInputUsesNativeCusps" : true
+    },
+    {
+      "expectedLongitude" : 289.0775,
+      "name" : "Labha",
+      "nativeLongitude" : 289.077583892114,
+      "nativeResidualArcseconds" : 0.3020116103698456,
+      "printedInputLongitude" : 289.0787861436236,
+      "printedInputResidualArcseconds" : 4.630117044916915,
+      "printedInputUsesNativeCusps" : true
+    },
+    {
+      "expectedLongitude" : 119.72944444444445,
+      "name" : "Roga",
+      "nativeLongitude" : 119.72938080051057,
+      "nativeResidualArcseconds" : -0.22911816198529777,
+      "printedInputLongitude" : 119.72944444444437,
+      "printedInputResidualArcseconds" : -3.069544618483633e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 164.09722222222226,
+      "name" : "Matri",
+      "nativeLongitude" : 164.09737536845412,
+      "nativeResidualArcseconds" : 0.5513264347200675,
+      "printedInputLongitude" : 164.09722222222223,
+      "printedInputResidualArcseconds" : -1.0231815394945443e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 344.9186111111111,
+      "name" : "Pitri",
+      "nativeLongitude" : 344.918559367937,
+      "nativeResidualArcseconds" : -0.18627542669946706,
+      "printedInputLongitude" : 344.91861111111103,
+      "printedInputResidualArcseconds" : -2.0463630789890885e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 53.94555555555556,
+      "name" : "Bandhu",
+      "nativeLongitude" : 53.94563824473903,
+      "nativeResidualArcseconds" : 0.2976810604991442,
+      "printedInputLongitude" : 53.94555555555553,
+      "printedInputResidualArcseconds" : -1.0231815394945443e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 60.7775,
+      "name" : "Bhratri",
+      "nativeLongitude" : 60.77760259046718,
+      "nativeResidualArcseconds" : 0.36932568184511183,
+      "printedInputLongitude" : 60.77750000000006,
+      "printedInputResidualArcseconds" : 2.0463630789890885e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 344.9186111111111,
+      "name" : "Rajya",
+      "nativeLongitude" : 344.918559367937,
+      "nativeResidualArcseconds" : -0.18627542669946706,
+      "printedInputLongitude" : 344.91861111111103,
+      "printedInputResidualArcseconds" : -2.0463630789890885e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 56.67361111111111,
+      "name" : "Sastra",
+      "nativeLongitude" : 56.6736450397178,
+      "nativeResidualArcseconds" : 0.12214298405979207,
+      "printedInputLongitude" : 56.67361111111117,
+      "printedInputResidualArcseconds" : 2.0463630789890885e-10,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 351.90472222222223,
+      "name" : "Sraddha",
+      "nativeLongitude" : 351.9047501297399,
+      "nativeResidualArcseconds" : 0.10046706363482372,
+      "printedInputLongitude" : 351.90472222222223,
+      "printedInputResidualArcseconds" : 0,
+      "printedInputUsesNativeCusps" : false
+    },
+    {
+      "expectedLongitude" : 152.42583333333334,
+      "name" : "Paradesa",
+      "nativeLongitude" : 152.42582845084263,
+      "nativeResidualArcseconds" : -0.01757696657023189,
+      "printedInputLongitude" : 152.42711947695688,
+      "printedInputResidualArcseconds" : 4.630117044712279,
+      "printedInputUsesNativeCusps" : true
+    }
+  ],
+  "scope" : "Exactly the existing twenty Sahams; all thirty-seven PDF observations retained separately"
+}

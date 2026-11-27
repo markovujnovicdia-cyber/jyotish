@@ -73,18 +73,18 @@ final class UploadedPL9ReportsTests: XCTestCase {
             birthDate: date(input.birthUTC), latitude: input.latitude, longitude: input.longitude,
             year: input.annualYear, birthTimeZone: XCTUnwrap(TimeZone(identifier: input.birthZone)),
             tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
-            sahamsConvention: .tajikaSripati, nodeConvention: .meanTropicalTrueAyanamsa,
-            timeConvention: .historical2019Forecast, varsheshwaraConvention: .parasharaLight,
+            sahamsConvention: .parasharaLight, nodeConvention: .meanTropicalTrueAyanamsa,
+            timeConvention: .parasharaLight2000, varsheshwaraConvention: .parasharaLight,
             panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod
         )
         let natal = try Ephemeris.chart(date: date(input.birthUTC), latitude: input.latitude,
                                        longitude: input.longitude, nodeConvention: .meanTropicalTrueAyanamsa,
-                                       timeConvention: .historical2019Forecast)
+                                       timeConvention: .parasharaLight2000)
         let sun = try XCTUnwrap(natal.positions["Sunce"]?.longitude)
         let months = try Annual.masa(natalSunLongitude: sun, annualJulianDay: annual.chart.julianDay,
                                     latitude: input.latitude, longitude: input.longitude,
                                     nodeConvention: .meanTropicalTrueAyanamsa,
-                                    timeConvention: .historical2019Forecast, annualContext: annual)
+                                    timeConvention: .parasharaLight2000, annualContext: annual)
         return (annual, months)
     }
 
@@ -120,9 +120,9 @@ final class UploadedPL9ReportsTests: XCTestCase {
         let reference = try fixture()
         let annual = try calculations(reference).0
         let lagna = try XCTUnwrap(reference.annual.positions.first { $0.name == "Lagna" })
-        // Observed residual is −1.524″. This approximate check is intentionally
-        // separate from the 1″ planetary checks and does not establish parity
-        // at the report's printed 1″ resolution. See the complete audit.
+        // Retain the explicit approximate angular budget separately from the
+        // 1″ planetary checks. Current residuals are measured in the audit;
+        // this 2″ assertion alone does not establish printed-second parity.
         XCTAssertEqual(Astro.signedDifference(annual.chart.ascendantLongitude - lagna.longitude), 0,
                        accuracy: 2.0 / 3600)
     }
@@ -140,9 +140,9 @@ final class UploadedPL9ReportsTests: XCTestCase {
             XCTAssertGreaterThanOrEqual(seconds, -0.5, "Month \(actual.monthNumber)")
             XCTAssertLessThan(seconds, 60.5, "Month \(actual.monthNumber)")
             XCTAssertEqual(expected.degreesWithinSign.count, 9)
-            // Lagna has five documented exceptions to the printed-minute
-            // bucket; it remains in the full fixture and audit evidence, not
-            // counted among these verified 96 planetary entries.
+            // The previous-profile audit recorded five Lagna minute-bucket
+            // exceptions. They are not reclassified by this planetary check;
+            // Lagna remains in the full fixture, outside these 96 entries.
             let planets = expected.degreesWithinSign.filter { $0.key != "Lagna" }
             XCTAssertEqual(planets.count, 8)
             for (name, printedDegree) in planets {
@@ -158,8 +158,9 @@ final class UploadedPL9ReportsTests: XCTestCase {
     func testAllTwelveMonthlyLordsAndApproximateMunthaDegrees() throws {
         let reference = try fixture()
         let (annual, months) = try calculations(reference)
-        // Preserve the independently measured ~5.7 arcsecond starting-degree
-        // discrepancy. Do not shift the natal ascendant to fit this report.
+        // Retain the prior audit's explicit 10″ budget; that profile measured
+        // a ~5.7″ starting-degree difference. This is not a measurement of
+        // the new profile, and no natal ascendant is shifted to fit the PDF.
         XCTAssertEqual(Astro.signedDifference(annual.munthaLongitude - reference.annual.munthaLongitude), 0,
                        accuracy: 10.0 / 3600)
         XCTAssertEqual(months.count, 12)
@@ -208,24 +209,61 @@ final class UploadedPL9ReportsTests: XCTestCase {
                        6 * 365.2425 / 120, accuracy: 1e-9)
     }
 
-    func testEighteenSupportedSahamsWithinExplicitTenArcsecondBudget() throws {
+    func testAllTwentyExistingSahamsMatchWithinOneArcsecond() throws {
         let reference = try fixture()
         let annual = try calculations(reference).0
         XCTAssertEqual(reference.sahams.count, 37)
         let shared = reference.sahams.filter { annual.sahams[$0.name] != nil }
         XCTAssertEqual(shared.count, 20)
-        // Preeti and Vyapara have substantive formula differences; seventeen
-        // other printed Sahams are absent. They remain in the full fixture and
-        // audit and are not counted as passed. The remaining eighteen show
-        // measured residuals up to 4.162″, so this is explicitly approximate
-        // agreement at 10″ rather than the source's printed 1″ resolution.
-        XCTAssertEqual(Set(reference.assessment.unresolvedSahams), ["Preeti", "Vyapara"])
-        let excluded = Set(reference.assessment.unresolvedSahams)
-        let verified = shared.filter { !excluded.contains($0.name) }
-        XCTAssertEqual(verified.count, 18)
-        for row in verified {
+        XCTAssertEqual(Set(annual.sahams.keys), Set(Sahams.order))
+        XCTAssertEqual(Set(shared.map(\.name)), Set(Sahams.order))
+        XCTAssertTrue(reference.assessment.unresolvedSahams.isEmpty)
+        // The explicit PL9 time/angle profile now supports comparison at the
+        // printed coordinate's 1″ resolution for all twenty. This does not
+        // assert identical rounding to 0.5″ or every unprinted decimal. The
+        // seventeen other source names remain observations, not new outputs.
+        for row in shared {
             XCTAssertEqual(Astro.signedDifference(try XCTUnwrap(annual.sahams[row.name]) - row.longitude), 0,
-                           accuracy: 10.0 / 3600, row.sourceName)
+                           accuracy: 1.0 / 3600, row.sourceName)
+        }
+    }
+
+    func testSeventeenSahamsFromPrintedPlanetaryInputsWithinRoundingBudget() throws {
+        let reference = try fixture()
+        let lagna = try XCTUnwrap(reference.annual.positions.first { $0.name == "Lagna" })
+        let positions = try Dictionary(uniqueKeysWithValues: reference.annual.positions
+            .filter { $0.name != "Lagna" }.map { row in
+                (row.name, PlanetPosition(name: row.name, longitude: row.longitude,
+                                          speed: try XCTUnwrap(row.speed)))
+            })
+        // The upload supplies no numerical Sripati middles. Populate the
+        // required input with native cusps at the source's return instant,
+        // but exclude all three cusp-dependent fields from this independent
+        // printed-input formula check.
+        let cusps = try Ephemeris.sripatiCusps(
+            julianDay: Ephemeris.julianDay(date: date(reference.annual.returnTime)),
+            latitude: reference.input.latitude, longitude: reference.input.longitude,
+            timeConvention: .parasharaLight2000
+        )
+        let sun = try XCTUnwrap(positions["Sunce"]?.longitude)
+        let actual = try Sahams.calculate(
+            ascendant: lagna.longitude, positions: positions,
+            isDay: Astro.normalize(sun - lagna.longitude) > 180,
+            convention: .parasharaLight, houseCusps: cusps
+        )
+        let cuspDependent: Set<String> = ["Artha", "Labha", "Paradesa"]
+        let expected = reference.sahams.filter {
+            actual[$0.name] != nil && !cuspDependent.contains($0.name)
+        }
+        XCTAssertEqual(actual.count, 20)
+        XCTAssertEqual(expected.count, 17)
+        for row in expected {
+            // Substitution of Punya/Vidya can leave five signed input-angle
+            // terms. Half an arcsecond per printed input, plus half for the
+            // printed result, bounds rounding propagation by 3″. This test
+            // isolates formulas from the native Lagna/return calculation.
+            XCTAssertEqual(Astro.signedDifference(try XCTUnwrap(actual[row.name]) - row.longitude), 0,
+                           accuracy: 3.0 / 3600 + 1e-12, row.sourceName)
         }
     }
 }

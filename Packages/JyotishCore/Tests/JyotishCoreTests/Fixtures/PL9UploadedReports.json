@@ -995,12 +995,9 @@
     }
   ],
   "assessment": {
-    "note": "Analyst scope, not source-PDF output. All twelve monthly lord labels agree under the explicit PL9 election. The remaining Saham and ascendant disagreements remain excluded from matched-count claims.",
+    "note": "Analyst scope, not source-PDF output. All twelve monthly lord labels and all twenty implemented Sahams agree within the declared regression scopes under the explicit PL9 profiles. The monthly ascendant exception list retains prior-profile audit markers; this Saham correction does not reclassify those measurements.",
     "unresolvedMonthlyLords": [],
-    "unresolvedSahams": [
-      "Preeti",
-      "Vyapara"
-    ],
+    "unresolvedSahams": [],
     "monthlyAscendantMinuteBucketExceptions": [
       5,
       7,

@@ -5,15 +5,15 @@ that the applications reproduce every PL9 calculation or all of its settings.
 The audit preserves every extracted numerical observation, including mismatches
 and fields that the native calculation core does not provide.
 
-This document retains the original measured snapshot. A subsequent correction
-resolves its two monthly-lord disagreements: current code matches all 12 PDF
-labels. Current selection evidence is in
-[MASA_LORD_PL9_FIX.md](MASA_LORD_PL9_FIX.md); its numeric JSON snapshot below
-remains the historical pre-fix measurement.
-
-The later natal `sb.pdf` is assessed separately in the
-[Shadbala audit](PL9_SHADBALA_AUDIT.md). It does not change the annual/monthly
-residuals recorded here.
+This document and `PL9_UPLOADED_REPORT_AUDIT.json` retain the original
+**historical-profile measurement**. Current code has since corrected all 12
+monthly-lord labels and all 20 existing Sahams. The latest app uses the full
+`.parasharaLight2000` time/angle profile and tighter solar roots. Current
+measurements are in [the monthly-lord correction](MASA_LORD_PL9_FIX.md) and
+[the twenty-Saham correction](SAHAMS_EXISTING_CORRECTION.md); the old numbers
+below are preserved as before-fix evidence, not presented as current output.
+The natal `sb.pdf` is assessed separately in the
+[Shadbala audit](PL9_SHADBALA_AUDIT.md).
 
 ## Inputs and reproducibility
 
@@ -23,7 +23,7 @@ The reports identify 26 December 1976, 11:55:00 local birth time, Sisak
 The printed reports use **fixed UTC+01:00**, including summer dates; this is
 separate from the applications' optional civil-time display with DST.
 
-Profile compared: Lahiri, mean tropical node minus true ayanamsha,
+Historical snapshot profile: Lahiri, mean tropical node minus true ayanamsha,
 `historical2019Forecast`, longitude/both-orbs Tajika aspects, corrected Tajika
 Panchavargiya strength and sign-aspect lord election, Sripati Sahams,
 365.2425-day Mudda year and complete final Mudda period. This extends the first
@@ -34,7 +34,7 @@ The independent expected values and original-document SHA-256 hashes are in
 [PL9UploadedReports.json](../Packages/JyotishCore/Tests/JyotishCoreTests/Fixtures/PL9UploadedReports.json).
 Its `assessment` object is analyst scope metadata, explicitly separate from
 source-PDF observations. [PL9_UPLOADED_REPORT_AUDIT.json](PL9_UPLOADED_REPORT_AUDIT.json)
-contains all measured residuals. The snapshot was captured from the working
+contains all residuals from that historical run. The snapshot was captured from the working
 tree based on `f8816e8`, including the new strength and full-period fixes.
 
 Run the scoped regressions from the repository root:
@@ -44,10 +44,11 @@ bash scripts/test-core.sh --filter UploadedPL9ReportsTests
 ```
 
 The original seven-method run distinguished ten verified lords and two
-recorded disagreements. The current six-method regression instead checks all
-twelve labels strictly, after the documented election/Hudda fix, while keeping
-the separate approximate angular and time budgets.
-The complete legacy and feature suites are reported separately by their runner.
+recorded disagreements. The current seven-method regression instead checks all
+twelve labels strictly, all twenty Sahams within 1″ and seventeen independent
+printed-angle formulas within a propagated 3″ budget. It retains the separate
+angular/time scopes for other fields. All 203 core tests pass in Debug and
+Release; the old raw JSON is not regenerated from those later results.
 
 ## What the uploads add
 
@@ -62,7 +63,7 @@ The complete legacy and feature suites are reported separately by their runner.
 | `sa.pdf` | Supplies 37 Sahams. Twenty have native counterparts; seventeen are absent. |
 | `ta.pdf` | Same yoga report as the earlier `tajika.pdf` after whitespace normalization; the only extracted-text difference is indentation of the Om symbol. See [PL9_TAJIKA_COVERAGE.md](PL9_TAJIKA_COVERAGE.md). |
 
-## Annual coordinates and election
+## Historical annual coordinates and election
 
 | Quantity | Measured result | Interpretation |
 | --- | ---: | --- |
@@ -74,12 +75,12 @@ The complete legacy and feature suites are reported separately by their runner.
 | Muntha sign/lord | Taurus / Venus | Exact categorical match. |
 | Muntha house / its lord's house | 6 / 11 | Exact categorical matches using the displayed sign-house convention. |
 
-The annual Muntha starting longitude is about 5.69″ below the printed value.
-The natal ascendant itself is about 3.69″ below the natal screenshot, and that
+In this historical run, annual Muntha was about 5.69″ below the printed value.
+The natal ascendant was about 3.69″ below the natal screenshot, and that
 screenshot's degree is 2″ below the printed annual Muntha. No fitted angular
 constant is added to the native natal ascendant or Muntha formula.
 
-## All twelve monthly reports
+## Historical twelve-month measurements
 
 Times below are residuals from the **start of the printed fixed-CET minute**.
 All twelve lie in that minute's interval: the minimum is +0.741 s and maximum
@@ -116,8 +117,9 @@ All twelve absolute Muntha longitudes are within the existing explicit 10″
 approximate budget, with signed residuals from −5.912″ to −4.002″. This is
 not agreement at the source's printed 1″ precision.
 
-Five monthly Lagna entries do not fit a literal truncation interpretation of
-the printed arcminute. All five remain in the fixture and measured JSON:
+Five monthly Lagna entries in this historical run did not fit a literal
+truncation interpretation of the printed arcminute. The original observations
+and historical assessment remain in the fixture and measured JSON:
 
 | Month | Printed degree in sign | Native degree, rounded to second | Residual from printed minute start |
 | ---: | --- | --- | ---: |
@@ -132,7 +134,7 @@ provides degree-within-sign text, not a text table of monthly sign identities;
 this regression does not claim independent validation of every diagram's sign
 placement merely by checking the degree columns.
 
-## Mudda chronology and coverage
+## Historical Mudda chronology and coverage
 
 All ten major-lord names and all ninety subperiod-lord names match in order.
 The final Sun major period is now retained whole, ending in January 2028 as
@@ -158,15 +160,16 @@ person-specific time shift or fitted dasha-year constant is applied.
 | 9: Venera | +31.100 | +82.400 |
 | 10: Sunce | +35.480 | +76.100 |
 
-## Sahams: coverage and remaining formula differences
+## Historical Saham coverage and formula differences
 
 Of 37 source Sahams, twenty have native names after explicit transliteration
 aliases (`Yasa→Yasha`, `Bhratru→Bhratri`, `Pitru→Pitri`, `Raja→Rajya`,
-`Matru→Matri`). Eighteen agree within **4.162″**, and the regression deliberately
-uses an approximate 10″ budget for those eighteen; most do not reproduce the
-printed 1″ coordinate exactly. Yasha, Sastra and Artha are within 1″.
+`Matru→Matri`). In this snapshot, eighteen agreed within **4.162″** and the
+original regression used an approximate 10″ budget for those eighteen; most
+did not reproduce the printed 1″ coordinate exactly. Yasha, Sastra and Artha
+were within 1″. The current twenty-field 1″ comparison is linked above.
 
-Two supported fields have substantive disagreements:
+Two supported fields had substantive disagreements in this snapshot:
 
 | Saham | PL9 | Native | Signed longitude residual |
 | --- | --- | --- | ---: |
@@ -175,19 +178,25 @@ Two supported fields have substantive disagreements:
 
 The native Vyapara value instead agrees with the source's **Satru / Enemy**
 within about 1.38″. The PL9 Vyapara value equals its printed Karma value.
-These observations indicate a formula/name-family difference; they are not
-used to invent a per-case equality or silently substitute expected coordinates.
+These observations led to checking independently documented formula facts.
+The later explicit PL9 profile corrects both formulas and the time/angle
+model: current Preeti is +0.103210″ from the source and Vyapara −0.193894″.
+All twenty existing fields now agree within 1″; see the current evidence link
+above. No expected coordinate is substituted into a production calculation.
 
 Seventeen source fields are absent from the native twenty-Saham implementation:
 Mahatmya, Asha, Samartha, Gaurava, Jeeva, Kali, Mrityu, Paradara, Vanik,
 Karyasiddhi, Santapa, Jadya, Satru, Jalapathana, Bandhana, Apamrityu and Prasava.
-Absence is reported as unsupported, not zero or a failed numerical comparison.
+These seventeen remain unimplemented by the user's explicit request; absence
+is reported as unsupported, not zero or a failed numerical comparison.
 
 ## Limits of this evidence
 
-The reports validate a single person's annual case. They do not establish
-universal PL9 parity, complete Shadbala/SB ratios, outer-planet support or all
-sixteen yoga predicates. The later monthly election fix resolves its two
-disagreements; the two Saham formulas, five Lagna minute-bucket discrepancies and
-remaining Mudda timing residuals are still documented. The raw observations and actual residuals
-are retained so later fixes can be tested without replacing the external oracle.
+The reports validate a single person's annual case, not universal PL9 parity,
+outer-planet support or all sixteen yoga predicates. The current monthly
+selection and twenty-Saham corrections resolve the categorical/formula gaps
+recorded here. Historical Lagna/Muntha and Mudda residuals remain available in
+the original JSON; they must not be quoted as measurements of the new geometry
+profile. The existing approximate Mudda and Muntha checks still pass, and
+unconfirmed yoga coverage remains explicit. Current natal SB verification is
+recorded in [SHADBALA_NATIVE.md](SHADBALA_NATIVE.md).

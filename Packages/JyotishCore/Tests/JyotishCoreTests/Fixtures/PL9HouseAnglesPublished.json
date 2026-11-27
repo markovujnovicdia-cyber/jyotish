@@ -1,0 +1,133 @@
+{
+  "source": "Numeric PL9 chart and house-cusp printout transcriptions published by unaffiliated Ganaka; no implementation code copied",
+  "repository": "https://github.com/rhuan28/ganaka",
+  "commit": "08589fa0c0b2b75bb4c99303016f1c651f610035",
+  "licenseOfSourceRepository": "AGPL-3.0-or-later",
+  "cases": [
+    {
+      "id": "ref-0004",
+      "input": {
+        "jdUt": 2423726.5357049,
+        "latitude": 32.8668,
+        "longitudeEast": -77.7669
+      },
+      "ascendant": 60.30486463946,
+      "sripatiMidpoints": [
+        60.305,
+        84.100278,
+        107.895556,
+        131.691111,
+        167.895556,
+        204.100278,
+        240.305,
+        264.100278,
+        287.895556,
+        311.691111,
+        347.895556,
+        24.100278
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0004.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0004.json"
+    },
+    {
+      "id": "ref-0031",
+      "input": {
+        "jdUt": 2456579.040927,
+        "latitude": 61.0789,
+        "longitudeEast": -43.2429
+      },
+      "ascendant": 206.431827464203,
+      "sripatiMidpoints": [
+        206.431944,
+        247.332222,
+        288.232778,
+        329.133333,
+        348.232778,
+        7.332222,
+        26.431944,
+        67.332222,
+        108.232778,
+        149.133333,
+        168.232778,
+        187.332222
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0031.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0031.json"
+    },
+    {
+      "id": "ref-0027",
+      "input": {
+        "jdUt": 2453406.2679827,
+        "latitude": -38.4648,
+        "longitudeEast": -149.5606
+      },
+      "ascendant": 329.529675811641,
+      "sripatiMidpoints": [
+        329.529722,
+        359.239167,
+        28.948611,
+        58.658056,
+        88.948611,
+        119.239167,
+        149.529722,
+        179.239167,
+        208.948611,
+        238.658056,
+        268.948611,
+        299.239167
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0027.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0027.json"
+    },
+    {
+      "id": "ref-0095",
+      "input": {
+        "jdUt": 2454721.7294288,
+        "latitude": -63.0663,
+        "longitudeEast": -68.0166
+      },
+      "ascendant": 31.483708333472,
+      "sripatiMidpoints": [
+        31.483611,
+        75.2375,
+        118.991389,
+        162.745278,
+        178.991389,
+        195.2375,
+        211.483611,
+        255.2375,
+        298.991389,
+        342.745278,
+        358.991389,
+        15.2375
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0095.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0095.json"
+    },
+    {
+      "id": "ref-0270",
+      "input": {
+        "jdUt": 2444904.8342341,
+        "latitude": -30.3646,
+        "longitudeEast": 110.2691
+      },
+      "ascendant": 333.08846614476,
+      "sripatiMidpoints": [
+        333.088333,
+        3.026667,
+        32.965,
+        62.903333,
+        92.965,
+        123.026667,
+        153.088333,
+        183.026667,
+        212.965,
+        242.903333,
+        272.965,
+        303.026667
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0270.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0270.json"
+    }
+  ]
+}

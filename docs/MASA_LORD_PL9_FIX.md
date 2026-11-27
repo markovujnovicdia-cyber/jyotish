@@ -1,9 +1,15 @@
 # PL9 Masa Pravesha lord correction
 
 All twelve monthly-lord labels in the user's independent `ma.pdf` now match
-the native app calculation. The 2026 annual lord remains Jupiter and the
-annual seven-planet strength matrix is unchanged. The same code serves iPhone
-and Mac Catalyst.
+the native app calculation. The 2026 annual lord remains Jupiter. The same code serves iPhone and Mac
+Catalyst. Current tests and the executed app bridge recheck all twelve labels
+after the later `.parasharaLight2000` time/angle correction.
+
+The detailed strengths and JSON snapshot below record the earlier
+`historical2019Forecast` profile at the time of the election fix. They remain
+historical evidence rather than replacing that snapshot with later numbers.
+The current profile and independent measured output are documented in
+[the twenty-Saham correction](SAHAMS_EXISTING_CORRECTION.md).
 
 ## Causes and resulting behavior
 
@@ -60,7 +66,9 @@ and aspect flags. It is evidence, not an input to the app's calculation.
 
 ## Verification and scope
 
-All **190 core XCTest tests passed in Debug and Release**. New tests cover
+All **203 core XCTest tests passed in Debug and Release**; the previous
+190-test result was the baseline before the time/angle and Saham correction.
+Tests cover
 the minimum threshold, Moon exclusion and possible Moon fallback, exact ties,
 Hudda ruler/endpoints, day boundaries and public annual-to-monthly propagation.
 The app bridge was compiled and executed: all twelve labels match exactly,
@@ -74,6 +82,7 @@ degree-orb policy. SwiftUI syntax, hosted-test source type checking and Xcode
 project structure pass. Actual Apple compilation and UI execution require
 Xcode and are not established by Linux checks.
 
-This confirms the supplied twelve-month case and the tested rules, not every
-possible PL9 output. Muntha's small angular residuals, Saham differences and
-unconfirmed yoga coverage described elsewhere are separate issues.
+This confirms the supplied twelve-month case and tested rules, not every
+possible PL9 output. The existing twenty Sahams now also match within 1″;
+no further Sahams were added. Muntha/Mudda precision limits and unconfirmed
+yoga coverage remain separate scopes in the historical and current audits.

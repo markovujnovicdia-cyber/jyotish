@@ -25,6 +25,19 @@ const char *jy_version(void) {
 int jy_calc(double jd, int body, double *values, char *error) {
     return swe_calc_ut(jd, body, SEFLG_SIDEREAL | SEFLG_SWIEPH | SEFLG_SPEED, values, error);
 }
+int jy_mean_lahiri_ayanamsha(double jd, double *result, char *error) {
+    if (!isfinite(jd) || result == NULL) {
+        strcpy(error, "Invalid input for mean Lahiri ayanamsha");
+        return -1;
+    }
+    int status = swe_get_ayanamsa_ex_ut(jd, SEFLG_SWIEPH | SEFLG_NONUT, result, error);
+    if (status < 0) return status;
+    if (!(status & SEFLG_SWIEPH) || !isfinite(*result)) {
+        strcpy(error, "Swiss mean Lahiri ayanamsha is unavailable");
+        return -1;
+    }
+    return status;
+}
 int jy_calc_tropical(double jd, int body, double *values, char *error) {
     return swe_calc_ut(jd, body, SEFLG_SWIEPH | SEFLG_SPEED, values, error);
 }
