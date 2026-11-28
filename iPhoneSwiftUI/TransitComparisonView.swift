@@ -56,7 +56,7 @@ public struct TransitComparisonView: View {
                 .frame(maxWidth: 440)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("transit-overlay-chart")
-            Text("Prva kuća: \(Astro.signs[referenceSign()]). Oba sloja prikazuju položaje u istom zodijaku.")
+            LabeledContent("Prva kuća", value: Astro.signs[referenceSign()])
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
         TransitCard {

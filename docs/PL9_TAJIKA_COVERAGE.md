@@ -4,9 +4,16 @@ The application supports **eight families** through the explicit
 `.parasharaLight` profile. Eight remain unconfirmed. The November reports now
 identify three annual charts, 2025–2027, rather than only the earlier 2026 case.
 
+The [classical-source check](TAJIKA_KLASICNI_IZVORI.md) confirms all sixteen
+textual definitions in Nīlakaṇṭhī and Hāyanaratna. It does not establish
+all-sixteen PL9 parity. The user explicitly retained strict PL9 matching
+as the final calculation basis. Coverage and methodology prose have been
+removed from the shared iPhone/Mac interface at the user's request; this
+document retains the scope of the implementation.
+
 ## What the application compares
 
-A group appears only when active. Unsupported conditions are reported separately
+A group appears only when active. Unsupported conditions are recorded here
 as unconfirmed coverage and are not returned as negative calculations.
 
 | PL9 label | Internal name | Primary evidence, 2025 / 2026 / 2027 |

@@ -85,3 +85,10 @@ vendor statement establishes it as PL9's numerical specification.
 The [literature findings](NAKATA_YAMAYA_LITERATURA.md) record the examples,
 page mapping, scan hash, internal numerical caveats and remaining questions.
 No unresolved transfer rule was promoted into the application on that basis.
+
+The subsequent [classical-source verification](TAJIKA_KLASICNI_IZVORI.md)
+reads Nīlakaṇṭha's Tājika-nīlakaṇṭhī and Balabhadra's Hāyanaratna directly.
+All sixteen names and core definitions are attested. The documented
+differences in motion, orbs, strength and disputed examples prevent treating
+that attestation as proof of the PL9 implementation. The user selected strict
+PL9 parity; the runtime calculation model remains unchanged.

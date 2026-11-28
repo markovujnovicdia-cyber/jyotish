@@ -57,11 +57,12 @@ PDF stranice 61–63 odgovaraju tiskanim stranicama 49–51. Sken nije ugrađen
 u aplikaciju ni u ovaj repozitorij. [Trenutačni ispravak](PL9_TAJIKA_NOVEMBER_FIX.md)
 obuhvaća osam podržanih obitelji; Nakata i Yamaya ostaju izričito nepotvrđene.
 
-## Daljnji izvori
+## Naknadno pročitani klasični izvori
 
-Tajika Nilakanthi i Ganstenov prijevod Balabhadrine Hāyanaratne ostaju
-relevantni izvori za daljnje čitanje. Pronađena je poveznica na
-[poglavlje o orbisima u Hāyanaratni](https://www.wisdomlib.org/hinduism/book/hayanaratna-the-jewel-of-annual-astrology/d/doc1500903.html),
-ali mrežna pravila okruženja trenutačno blokiraju čitanje te stranice i
-službene PL9 stranice. Njihov sadržaj i izdavačevu bibliografiju još nisam
-proglasio provjerenima.
+Nakon Ramanova izlaganja pročitani su stvarni sken Nīlakaṇṭhine
+Tājika-nīlakaṇṭhī i Ganstenovo kritičko izdanje Balabhadrine Hāyanaratne.
+[Potvrda svih šesnaest yoga](TAJIKA_KLASICNI_IZVORI.md) navodi stranice,
+različite primjere po izdanjima, hashove skenova i neslaganja koja utječu
+na računalna pravila. Ti su PDF-ovi dostupni preko navedenih kopija;
+pristup Wisdomlibu više nije potreban za ovu provjeru. Službena PL9
+bibliografija i potpuna brojčana podudarnost i dalje nisu potvrđene.

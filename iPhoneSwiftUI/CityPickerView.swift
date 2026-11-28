@@ -35,21 +35,16 @@ struct CityPickerView: View {
 
                 if loading {
                     Spacer()
-                    ProgressView("Pretraživanje na uređaju…")
+                    ProgressView("Pretraživanje…")
                         .accessibilityIdentifier("city-search-progress")
                     Spacer()
                 } else if let error {
                     ContentUnavailableView("Baza gradova nije dostupna", systemImage: "exclamationmark.triangle", description: Text(error))
                 } else if cities.isEmpty {
-                    ContentUnavailableView.search(text: query)
-                    Text("Grad nije u bazi? Vratite se i unesite koordinate i vremensku zonu ručno.")
-                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText).padding()
+                    ContentUnavailableView("Nema rezultata", systemImage: "magnifyingglass")
                 } else {
                     cityList
                 }
-                Text("GeoNames · offline baza. Odaberite mjesto rođenja, zatim provjerite podatke u obrascu.")
-                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                    .frame(maxWidth: .infinity, alignment: .leading).padding()
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle("Mjesto rođenja")
@@ -71,7 +66,7 @@ struct CityPickerView: View {
         List(cities) { city in
             Button {
                 guard TimeZone(identifier: city.timeZone) != nil else {
-                    selectionError = "Ovaj uređaj ne prepoznaje vremensku zonu \(city.timeZone). Ažurirajte sustav ili unesite potvrđenu zonu i koordinate ručno."
+                    selectionError = "Nepodržana vremenska zona: \(city.timeZone). Unesite zonu ručno."
                     return
                 }
                 onSelect(city)

@@ -23,8 +23,6 @@ struct AshtakavargaView: View {
         card {
             Text("Sarvashtakavarga").font(.headline)
             Text("SAV · bindui po znakovima").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-            Text("Izvori: sedam klasičnih planeta i Lagna. Rahu i Ketu nisu uključeni. Bez Trikona i Ekadhipatya redukcija.")
-                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 
@@ -59,7 +57,6 @@ struct AshtakavargaView: View {
     private var table: some View {
         card {
             Text("Bhinna i Sarva · sve vrijednosti").font(.headline)
-            Text("Pomičite tablicu vodoravno za svih 12 znakova.").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             AshtakavargaMatrix(result: result)
         }
     }
