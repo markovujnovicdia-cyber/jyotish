@@ -70,5 +70,18 @@ The latest [twenty-Saham correction](SAHAMS_EXISTING_CORRECTION.md) compares
 every existing field with the user's independent `sa.pdf` within 1″. It also
 distinguishes the seventeen formulas whose angular inputs are printed from
 the three requiring unprinted Sripati middles. These measured checks and the
-203 passing Debug/Release core tests are this repository's evidence, separate
+203-test Debug/Release baseline at that correction is this repository's evidence, separate
 from the third-party project's broader claims.
+
+## Nakta and Yamaya
+
+The actual Raman *Varshaphal or the Hindu Progressed Horoscope* scan has now
+been read, including sections 66–67 on printed pages 49–51 (PDF pages 61–63).
+Its positive Yamaya example includes the Moon ahead of helper Jupiter, so a
+strict both-legs-applying interpretation does not reproduce the author's own
+illustration. This is a verified primary source for Raman's exposition; no
+vendor statement establishes it as PL9's numerical specification.
+
+The [literature findings](NAKATA_YAMAYA_LITERATURA.md) record the examples,
+page mapping, scan hash, internal numerical caveats and remaining questions.
+No unresolved transfer rule was promoted into the application on that basis.
