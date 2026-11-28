@@ -2,6 +2,8 @@ import Foundation
 import XCTest
 @testable import JyotishCore
 
+/// Retained six-family legacy-profile comparisons. Current app coverage and
+/// the three newly supplied years are checked by TajikaNovemberReportsTests.
 final class TajikaPLCoverageTests: XCTestCase {
     private struct YogaReference: Decodable {
         let name: String
@@ -70,7 +72,7 @@ final class TajikaPLCoverageTests: XCTestCase {
         XCTAssertEqual(reference.reportedYogas.count, 16)
         let allNames = Set(reference.reportedYogas.map(\.name))
         XCTAssertEqual(allNames.count, 16)
-        let unavailable = Set(Tajika.chartWideYogaLimitations)
+        let unavailable = Set(Tajika.legacyChartWideYogaLimitations)
         XCTAssertTrue(comparedNames.isDisjoint(with: unavailable))
         XCTAssertEqual(comparedNames.union(unavailable), allNames)
         // The source actually reports these two as active. Their omission
@@ -93,6 +95,6 @@ final class TajikaPLCoverageTests: XCTestCase {
         // for original numerical comparisons without leaking it into PL UI.
         XCTAssertTrue(try XCTUnwrap(legacy.first(where: { $0.name == "Radda" })).found)
         let report = try Tajika.activeYogas(positions: chart.positions, ascendantSign: chart.ascendantSign)
-        XCTAssertTrue(report.allSatisfy { !Tajika.chartWideYogaLimitations.contains($0.name) })
+        XCTAssertTrue(report.allSatisfy { !Tajika.legacyChartWideYogaLimitations.contains($0.name) })
     }
 }

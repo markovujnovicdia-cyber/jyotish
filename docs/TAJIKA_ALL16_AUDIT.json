@@ -1,4 +1,9 @@
 {
+  "historicalSnapshot": {
+    "commit": "0999948",
+    "scope": "The original runtime description, runtime.changed=false and all numerical observations below describe the audit before the November eight-family correction; they are retained unchanged.",
+    "currentRuntimeDocumentation": "PL9_TAJIKA_NOVEMBER_FIX.md"
+  },
   "runtime": {
     "changed": false,
     "supportedFamilies": [

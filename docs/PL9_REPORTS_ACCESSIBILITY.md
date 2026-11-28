@@ -27,16 +27,22 @@ proxies do not reproduce the PL9 report; they are now excluded from the app's
 list rather than being presented as verified results. Legacy selected-pair
 numerical APIs remain unchanged for regression comparisons.
 
-The app report supports Ishkavala, Induvara, Ithasala, Isarapha, Manau and
-Kambula. A visible coverage note and disclosure list the ten unconfirmed
-conditions. In particular, PL9 reports Nakata and Rudda active for this chart,
-but their full pair lists cannot yet be reproduced by documented rules.
+The app report supports eight families: Ishkavala, Induvara, Ithasala,
+Isarapha, Manau, Kambula, Radda and Duparikutha. A visible coverage note and
+disclosure list the eight unconfirmed conditions. Nakata is positive in the
+2026 source and Yamaya in 2027; their omitted app results mean unconfirmed
+coverage. Radda and the other supported pair lists match the three
+user-confirmed annual reports, including positive Kamboola in 2025.
 This is a partial active list, not complete sixteen-yoga parity. See the
-[condition-by-condition evidence](PL9_TAJIKA_COVERAGE.md).
+[condition-by-condition evidence](PL9_TAJIKA_COVERAGE.md) and
+[November correction](PL9_TAJIKA_NOVEMBER_FIX.md).
 
 Both cards retain Ithasala/applying and Esharpha/separating aspect lists, with
 planet pairs, aspect, residual and effective orb. Synthetic and external tests
-check all six reference Ithasala, three Esharpha and five Manua pairs.
+check all 24 supported flags and 54 listed pair entries in the 2025–2027
+annual references. Groups and cards share the explicit `.parasharaLight`
+sign/degree, mean-orb and fixed-rank relation model. All twelve monthly reports
+are recalculated from their own inputs; the annual PDFs are not a monthly oracle.
 
 ## Color and text
 

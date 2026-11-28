@@ -98,9 +98,9 @@ struct TajikaChartReport: Equatable, Sendable {
 
     init(chart: Chart) throws {
         activeYogas = try Tajika.activeYogas(positions: chart.positions, ascendantSign: chart.ascendantSign,
-                                            speedConvention: .ephemeris, aspectConvention: .longitudeBothOrbs)
-        ithasala = try Tajika.ithasala(positions: chart.positions, aspectConvention: .longitudeBothOrbs)
-        isarapha = try Tajika.isarapha(positions: chart.positions, aspectConvention: .longitudeBothOrbs)
+                                            speedConvention: .ephemeris, aspectConvention: .parasharaLight)
+        ithasala = try Tajika.ithasala(positions: chart.positions, aspectConvention: .parasharaLight)
+        isarapha = try Tajika.isarapha(positions: chart.positions, aspectConvention: .parasharaLight)
     }
 }
 
@@ -178,7 +178,7 @@ enum NativeCalculations {
             annual = try Annual.calculate(
                 birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
                 year: request.year, birthTimeZone: TimeZone(identifier: person.timeZone)!,
-                tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
+                tajikaConvention: .parasharaLight, muddaYearConvention: .fixedGregorianYear,
                 sahamsConvention: .parasharaLight, nodeConvention: .meanTropicalTrueAyanamsa,
                 timeConvention: timeConvention, varsheshwaraConvention: .parasharaLight,
                 panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod

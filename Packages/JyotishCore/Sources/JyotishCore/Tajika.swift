@@ -2,12 +2,14 @@ import Foundation
 
 public enum TajikaError: Error, LocalizedError {
     case invalidPlanet(String), missingPlanet(String), invalidCoordinate, invalidSign
+    case unsupportedLegacyAPI
     public var errorDescription: String? {
         switch self {
         case .invalidPlanet(let name): return "Planet nije dio sedam klasičnih Tajika planeta: \(name)."
         case .missingPlanet(let name): return "Nedostaje položaj planeta \(name)."
         case .invalidCoordinate: return "Tajika zahtijeva konačne koordinate i brzine."
         case .invalidSign: return "Indeks znaka mora biti između 0 i 11."
+        case .unsupportedLegacyAPI: return "PL9 profil koristi izvještaj aktivnih yoga; stari odabir parova i globalni približni uvjeti nisu dio tog profila."
         }
     }
 }
@@ -25,6 +27,9 @@ public enum TajikaAspectConvention: String, Codable, Sendable {
     /// An angular aspect may cross a sign boundary; both planets must reach
     /// the exact aspect within their individual deeptamsha.
     case longitudeBothOrbs
+    /// The PL9 report's fixed speed order, sign relations, mean deeptamsha
+    /// and ordinary/complete/sign-crossing Ithasala variants.
+    case parasharaLight
 }
 
 public struct TajikaRelation: Codable, Equatable, Sendable, Identifiable {
@@ -98,6 +103,7 @@ public enum Tajika {
     public static func analyze(_ a: PlanetPosition, _ b: PlanetPosition,
                                speedConvention: TajikaSpeedConvention = .ephemeris,
                                aspectConvention: TajikaAspectConvention = .legacySignBased) throws -> TajikaRelation {
+        if aspectConvention == .parasharaLight { return try PL9Tajika.analyze(a, b) }
         guard a.name != b.name else { throw TajikaError.invalidPlanet(a.name) }
         guard let rankA = planets.firstIndex(of: a.name),
               let rankB = planets.firstIndex(of: b.name),
@@ -162,13 +168,17 @@ public enum Tajika {
 
     public static func isarapha(positions: [String: PlanetPosition],
                                  aspectConvention: TajikaAspectConvention = .legacySignBased) throws -> [TajikaRelation] {
-        try relations(positions: positions, aspectConvention: aspectConvention).filter { $0.aspect != nil && $0.withinOrb && $0.isSeparating }
+        try relations(positions: positions, aspectConvention: aspectConvention).filter {
+            $0.aspect != nil && $0.withinOrb && $0.isSeparating
+                && (aspectConvention != .parasharaLight || $0.faster != "Jupiter")
+        }
     }
 
     public static func karyeshaYogas(lagnesha: String, karyesha: String,
                                      positions: [String: PlanetPosition], ascendantSign: Int,
                                      speedConvention: TajikaSpeedConvention = .legacyMean,
                                      aspectConvention: TajikaAspectConvention = .legacySignBased) throws -> [TajikaYoga] {
+        guard aspectConvention != .parasharaLight else { throw TajikaError.unsupportedLegacyAPI }
         guard (0..<12).contains(ascendantSign) else { throw TajikaError.invalidSign }
         try requireAll(positions)
         guard planets.contains(lagnesha), planets.contains(karyesha) else {
@@ -278,6 +288,7 @@ public enum Tajika {
     public static func globalYogas(positions: [String: PlanetPosition], ascendantSign: Int,
                                    speedConvention: TajikaSpeedConvention = .legacyMean,
                                      aspectConvention: TajikaAspectConvention = .legacySignBased) throws -> [TajikaYoga] {
+        guard aspectConvention != .parasharaLight else { throw TajikaError.unsupportedLegacyAPI }
         guard (0..<12).contains(ascendantSign) else { throw TajikaError.invalidSign }
         try requireAll(positions)
         let apoklima: Set<Int> = [3, 6, 9, 12]

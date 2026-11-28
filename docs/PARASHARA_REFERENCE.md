@@ -41,8 +41,8 @@ Both targets share `NativeCalculations` and the core package. They select:
 | Zodiac | Lahiri, zero additional offset | User preference screenshot; seven classical natal/annual longitudes within 1″ |
 | Mean nodes | `meanTropicalTrueAyanamsa`: non-nutated tropical mean node minus true Lahiri ayanamsha | Both supplied node epochs within 1″; annual speed within 1″/day |
 | Vimshottari | `.julian`, 365.25 days, initial Moon fraction by degree | User preference screenshot; cycle/balance/boundary tests |
-| Tajika aspects | `longitudeBothOrbs`: angular geometry, residual inside both individual deeptamshas | Exact six Ithasala and three Esharpha pairs |
-| Manau | In-orb hostile aspect from Mars/Saturn to the faster member, including a slower malefic member | Exact five qualifying pairs |
+| Tajika aspects | Explicit `parasharaLight`: fixed ranks, sign aspects, strict mean deeptamshas and four Ithasala subtypes | All 24 supported flags and 54 listed pair entries across primary 2025–2027 annual reports |
+| Manau | Ordinary Ithasala plus the reconstructed Mars/Saturn sign-relation report gate; no extra malefic orb | Exact 6 / 5 / 3 primary pair sets; broader secondary limitations remain |
 | Mudda | Fixed 365.2425-day year; birth phase preserved; complete final major period | All 90 child starts within a documented 90-second budget; final period extends into January 2028 |
 | Sahams | `.parasharaLight`: corrected operands/night rules and strict directed arc; PL9 Sripati midpoints with whole-sign house lords | All existing 20 within 1″ of `sa.pdf`; no further Sahams added |
 | Annual/monthly lords | Five-office PL9 election, Moon excluded from primary ranking, minimum 5 and Muntha fallback; corrected Tajika Hudda | Annual Jupiter and all 12 independently supplied monthly lord labels match; see `MASA_LORD_PL9_FIX.md` |
@@ -91,9 +91,12 @@ The external pair sets are checked in full, including absence of extra pairs:
 - Manau: Mercury–Sun, Mercury–Mars, Mercury–Saturn, Sun–Mars, Sun–Saturn.
 
 The Moon–Jupiter conjunction crosses a sign boundary and was previously
-rejected. An averaged angular orb admits an extra Venus–Jupiter pair; requiring
-both individual deeptamshas matches the supplied list. This is an explicit
-model consistent with the examples, not proof of every internal PL9 rule.
+rejected. The current PL9 profile includes its cross-sign Ithasala subtype.
+The earlier angular policy used both individual deeptamshas to remove an
+extra Venus–Jupiter pair; that policy remains in a separate legacy API.
+The current profile uses one sign/degree relation frame for eight supported
+families and the aspect lists. The three primary matches do not establish
+every internal PL9 rule; broader discrepancies remain documented.
 
 All **20 existing Sahams** pass an end-to-end **1″** coordinate comparison
 with `sa.pdf`; the largest residual is +0.660235″, Artha. Preeti and Vyapara
@@ -142,22 +145,23 @@ Bhratru/Bhratri, Pitru/Pitri, Raja/Rajya and Matru/Matri.
 Annual and monthly views now show supported active chart-wide yoga groups,
 without a Lagnesha/Karyesha house picker. The report deliberately excludes
 question-dependent and undefined predicates; it is not the complete sixteen-yoga
-PL9 report. See [PL9_TAJIKA_COVERAGE.md](PL9_TAJIKA_COVERAGE.md). Six condition
-families are exposed; ten remain explicitly unconfirmed. PL9 marks Nakata and
-Rudda active; their omitted app results must not be read as confirmed absence.
-Strength thresholds and “unqualified
-Moon” are not numerically specified by the supplied report. Saham day/night
+PL9 report. See [PL9_TAJIKA_COVERAGE.md](PL9_TAJIKA_COVERAGE.md). Eight condition
+families are exposed; eight remain explicitly unconfirmed. Radda is included.
+PL9 marks Nakata active in 2026 and Yamaya active in 2027; their omitted app
+results must not be read as confirmed absence. “Unqualified Moon” and several
+remaining qualifications are not numerically established by the supplied
+reports. Saham day/night
 rules also have independent direct-input tests; the user's annual case is daytime.
 
-The [all-sixteen Tajika audit](TAJIKA_ALL16_AUDIT.md) preserves the primary
-observations and a broader 161-chart secondary comparison. Two individually
-matching additional predicates remain research-only: their relation model
-cannot be mixed unconditionally with the existing report, and the complete
-candidate has counterexamples. Current six-family runtime coverage is unchanged.
+The [all-sixteen Tajika audit](TAJIKA_ALL16_AUDIT.md) preserves the earlier
+`0999948` snapshot and its broader 161-chart secondary comparison. Its historical
+six-family/no-runtime-change statements describe that audit, not the current
+[eight-family correction](PL9_TAJIKA_NOVEMBER_FIX.md). The new profile resolves
+the relation-base mismatch; broader all-sixteen counterexamples remain recorded.
 
 ## Validation
 
-All **206 core XCTest tests pass** in Linux Debug and Release. They include
+All **216 core XCTest tests pass** in Linux Debug and Release. They include
 the full twenty-Saham comparison, independent time/angle and day/night tests,
 time-mode isolation, Sripati/lord selection, degree-based Vimshottari balance
 and the original unchanged Python-reference checks. The previous 190-test

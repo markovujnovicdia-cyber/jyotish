@@ -55,8 +55,9 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
   omjerom potrebne snage i poretkom te Panchavargiya i Harsha Bala
   u godišnjoj i svakoj mjesečnoj karti, s brojčanim vrijednostima i sastavnicama.
 - Tajika aspekti i popis podržanih aktivnih yoga u Varshaphali i svakoj Masa
-  Praveši, bez odabira kuće; djelomičan popis yoga jasno navodi nepotvrđene
-  uvjete. Prikazano je 20 sahama i Mudda razdoblja.
+  Praveši, bez odabira kuće; osam podržanih obitelji uključuje Ruddu i
+  Duphali-Kuttu, a osam ostaje izričito nepotvrđeno. Yoge i aspekti koriste
+  isti PL9 model odnosa. Prikazano je 20 sahama i Mudda razdoblja.
 - Svih 12 Masa Praveša te zajednički natalni/tranzitni dijagram s kućama od lagne i Mjeseca.
 - Ashtakavarga: svih sedam BAV tablica, SAV i graf po znakovima, bez stalnih zbrojeva u sučelju.
 - Offline odabir mjesta rođenja iz 36.895 zapisa, s automatskim koordinatama i IANA zonom.
@@ -86,6 +87,13 @@ izbor drugog modela uklonjen je. To nije potpuno podudaranje svih PL9 izračuna:
 preostale razlike, točnost vremenskih usporedbi i nedostajuće postavke navedene
 su u [referentnoj usporedbi](docs/PARASHARA_REFERENCE.md).
 
+Tri nova Tajika izvještaja, za korisnički potvrđene godine 2025., 2026. i
+2027., podudaraju se sa svih 24 podržanih oznaka i 54 navedena para. Sačuvano
+je svih 48 izvornih oznaka, uključujući pozitivne Nakatu i Yamayu, koje još
+nisu potvrđene u aplikacijskom modelu. To nije potvrda svih 16 yoga; izvori,
+verzijska oznaka `05/19/2022` i granice provjere opisani su u
+[ispravku Tajika izračuna](docs/PL9_TAJIKA_NOVEMBER_FIX.md).
+
 ```sh
 bash scripts/test-core.sh
 bash scripts/test-core.sh -c release
@@ -93,7 +101,7 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**206 XCTest testova prolazi u Debug i Release konfiguraciji**; raniji
+**216 XCTest testova prolazi u Debug i Release konfiguraciji**; raniji
 rezultati s 203 i 190 testova pripadaju prethodnim referentnim inačicama. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
@@ -157,4 +165,6 @@ i porijeklo podataka su u [licencnoj bilješci](docs/SWISS_EPHEMERIS_LICENSE.md)
 
 [Ispravak postojećih 20 sahama, geometrije i vremena bez dodavanja novih](docs/SAHAMS_EXISTING_CORRECTION.md).
 
-[Audit svih 16 Tajika yoga: šest podržanih u aplikaciji, potpuni dokazi i preostale razlike](docs/TAJIKA_ALL16_AUDIT.md).
+[Tajika: osam podržanih obitelji i tri provjerena godišnja izvještaja](docs/PL9_TAJIKA_NOVEMBER_FIX.md).
+
+[Povijesni audit svih 16 Tajika yoga i preostale razlike](docs/TAJIKA_ALL16_AUDIT.md).

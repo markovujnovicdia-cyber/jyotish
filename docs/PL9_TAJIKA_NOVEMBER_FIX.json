@@ -1,0 +1,425 @@
+{
+  "annualCases" : [
+    {
+      "annualReturnUTC" : "2025-12-27T00:30:15Z",
+      "independentMonthlyReports" : 12,
+      "sourceFile" : "1.pdf",
+      "sourceSha256" : "bae6c0e6a3c5887cd371cfdd19b671a48724a174a3d4db6c79e7583bd8a14f8f",
+      "supportedChecks" : [
+        {
+          "name" : "Ishkavala",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Induvara",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Ithasala",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Mjesec",
+              "Saturn"
+            ],
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Isarapha",
+          "pairs" : [
+            [
+              "Venera",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Manau",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Mjesec",
+              "Saturn"
+            ],
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Kambula",
+          "pairs" : [
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Radda",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Mjesec",
+              "Saturn"
+            ],
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Duparikutha",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        }
+      ],
+      "year" : 2025
+    },
+    {
+      "annualReturnUTC" : "2026-12-27T06:43:22Z",
+      "independentMonthlyReports" : 12,
+      "sourceFile" : "2.pdf",
+      "sourceSha256" : "371f9f2426ab2589377f7030854aed4249f4ee4e45ec70a4d9494e8019f36c71",
+      "supportedChecks" : [
+        {
+          "name" : "Ishkavala",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Induvara",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Ithasala",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Jupiter"
+            ],
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Mars"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Isarapha",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Merkur",
+              "Jupiter"
+            ],
+            [
+              "Sunce",
+              "Jupiter"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Manau",
+          "pairs" : [
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Mars"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Kambula",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Radda",
+          "pairs" : [
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Mars"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Duparikutha",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        }
+      ],
+      "year" : 2026
+    },
+    {
+      "annualReturnUTC" : "2027-12-27T12:51:25Z",
+      "independentMonthlyReports" : 12,
+      "sourceFile" : "3.pdf",
+      "sourceSha256" : "b1eb0f7554f644d11ecccc824c9be1ded6b1afc59838ea37b93aeb34b61f38e2",
+      "supportedChecks" : [
+        {
+          "name" : "Ishkavala",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Induvara",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Ithasala",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Mars",
+              "Jupiter"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Isarapha",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Jupiter"
+            ],
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Sunce",
+              "Jupiter"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Manau",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Mars",
+              "Jupiter"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Kambula",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        },
+        {
+          "name" : "Radda",
+          "pairs" : [
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Mars",
+              "Jupiter"
+            ]
+          ],
+          "presence" : true
+        },
+        {
+          "name" : "Duparikutha",
+          "pairs" : [
+
+          ],
+          "presence" : false
+        }
+      ],
+      "year" : 2027
+    }
+  ],
+  "matchedPrimaryPairEntries" : 54,
+  "matchedPrimaryPresenceFields" : 24,
+  "scope" : "Eight supported families; eight remain explicitly unconfirmed. Monthly checks verify recomputation, not independent monthly PL9 observations.",
+  "supportedNames" : [
+    "Ishkavala",
+    "Induvara",
+    "Ithasala",
+    "Isarapha",
+    "Manau",
+    "Kambula",
+    "Radda",
+    "Duparikutha"
+  ],
+  "unconfirmedNames" : [
+    "Nakta",
+    "Yamaya",
+    "Gairi-Kambula",
+    "Khallasara",
+    "Duttota",
+    "Tambira",
+    "Kutta",
+    "Durupha"
+  ]
+}

@@ -4,9 +4,10 @@ import Foundation
 
 extension ParasharaLightTajika {
     /// Translation/collection of light is a three-planet condition. The
-    /// supplied PL9 PDF prints the two mediator legs, not the disconnected
-    /// endpoint pair. Keep the endpoints and mediator explicit so the report
-    /// does not turn those printed legs into four unrelated pair yogas.
+    /// 2026 supplied PDF's four pairs suggested two mediator legs rather than
+    /// the endpoint pair. This graph interpretation is only a hypothesis:
+    /// the additional 2025/2027 primary reports contradict this candidate's
+    /// presence rules. No such reinterpretation enters the runtime report.
     ///
     /// The pinned secondary comparison suppresses these two names despite
     /// publishing their mathematical rules. That suppression contradicts the

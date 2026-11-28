@@ -792,7 +792,7 @@ private struct ActiveTajikaYogasCard: View {
                     Divider()
                 }
             }
-            Text("Popis je djelomičan. Yoge čija podudarnost s PL9 još nije potvrđena nisu uključene.")
+            Text("Provjerava se \(16 - Tajika.chartWideYogaLimitations.count) od 16 vrsta yoga. Ostale još nisu potvrđene prema PL9.")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             DisclosureGroup("Yoge koje još nisu potvrđene") {
                 Text(Tajika.chartWideYogaLimitations.map(TajikaYogaLabels.name).joined(separator: ", "))
@@ -811,7 +811,7 @@ private struct TajikaAspectsCard: View {
     var body: some View {
         DataCard {
             Text("Tajika aspekti").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-            Text("Aspekti po stupnjevima · unutar orbisa obaju planeta")
+            Text("PL9 · aspekti znakova i stupnjevi unutar znaka · srednji orbis")
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             relations(report.ithasala, heading: "Ithasala · primjena")
             Divider()

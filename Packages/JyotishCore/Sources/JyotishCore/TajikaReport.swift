@@ -26,16 +26,22 @@ extension Tajika {
     /// predicates; the remaining names require undefined strength rules or
     /// question-lord context. An omitted condition is unconfirmed, not absent.
     /// Legacy selected-pair calculations remain available separately.
-    public static let chartWideYogaLimitations = [
+    public static let legacyChartWideYogaLimitations = [
         "Nakta", "Yamaya", "Gairi-Kambula", "Khallasara", "Radda",
         "Duparikutha", "Duttota", "Tambira", "Kutta", "Durupha"
     ]
+    /// Unconfirmed families in the app's explicit PL9 report. The new primary
+    /// reports contain positive Nakata/Yamaya observations; unsupported does
+    /// not mean absent.
+    public static let chartWideYogaLimitations = [
+        "Nakta", "Yamaya", "Gairi-Kambula", "Khallasara", "Duttota", "Tambira", "Kutta", "Durupha"
+    ]
 
-    /// Active numerical conditions across the seven classical planets, without
-    /// selecting a question, house or Lagnesha/Karyesha pair. This scans generic
-    /// verified pair conditions only; it does not claim all sixteen PL9 yogas
-    /// are known. In particular, the legacy Nakta/Yamaya, Radda, Duparikutha
-    /// and Duttota proxies are not substituted for the PL report's conditions.
+    /// Active conditions without selecting a question, house or question-lord
+    /// pair. The explicit `.parasharaLight` case selects the app's coherent
+    /// eight-family report. Earlier conventions retain the six-family pipeline
+    /// below for regression comparisons; their additional selected-pair proxies
+    /// are never substituted for the app's unconfirmed conditions.
     public static func activeYogas(
         positions: [String: PlanetPosition], ascendantSign: Int,
         speedConvention: TajikaSpeedConvention = .ephemeris,
@@ -43,6 +49,9 @@ extension Tajika {
     ) throws -> [TajikaYogaGroup] {
         guard (0..<12).contains(ascendantSign) else { throw TajikaError.invalidSign }
         try validateReportPositions(positions)
+        if aspectConvention == .parasharaLight {
+            return try PL9Tajika.activeYogas(positions: positions, ascendantSign: ascendantSign)
+        }
         let order = [
             "Ishkavala", "Induvara", "Ithasala", "Isarapha", "Manau", "Kambula"
         ]

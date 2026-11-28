@@ -1,5 +1,13 @@
 # All sixteen Tajika families: evidence and remaining gaps
 
+**Historical snapshot at commit `0999948`, before the November correction.**
+The six-family runtime description, 161-chart research statistics and JSON
+`runtime.changed: false` below describe that earlier audit. They are preserved
+as historical facts. The current application uses eight families in one PL9
+relation model; see [the November correction](PL9_TAJIKA_NOVEMBER_FIX.md).
+New primary 2027 evidence also contains positive Yamaya, so the older source's
+zero-count observations must not be read as universal absence.
+
 The request is to confirm all sixteen PL9 yoga families for annual and monthly charts.
 Production retains **six supported families and ten explicitly unconfirmed**.
 Rudda/Radda and Duphali-Kutta/Duparikutha pass individual research comparisons,

@@ -113,7 +113,7 @@ final class BirthInputTests: XCTestCase {
                             latitude: 45.45, longitude: 16.0 + 22.0 / 60.0, timeZone: "Europe/Zagreb")
         let request = CalculationRequest(person: person, kind: .annual, year: 2026, referenceDate: birth)
         let result = try XCTUnwrap(NativeCalculations.calculate(request).annual)
-        XCTAssertEqual(result.tajikaConvention, .longitudeBothOrbs)
+        XCTAssertEqual(result.tajikaConvention, .parasharaLight)
         XCTAssertEqual(result.muddaYearConvention, .fixedGregorianYear)
         XCTAssertEqual(result.sahamsConvention, .parasharaLight)
         XCTAssertEqual(result.lunarNodeConvention, .meanTropicalTrueAyanamsa)

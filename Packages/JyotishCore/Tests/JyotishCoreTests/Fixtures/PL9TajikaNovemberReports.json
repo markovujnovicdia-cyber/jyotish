@@ -1,0 +1,918 @@
+{
+  "schemaVersion": 1,
+  "source": "Original user-supplied Tajika Yogas PDFs uploaded 27 November 2026; observations only",
+  "transcriptionScope": "All sixteen explicit presence flags and all printed planet pairs; no chart dates, planetary positions, missing families or source exceptions are inferred.",
+  "applicationScreenshotEvidence": {
+    "titlebarLiteral": "Parashara’s Light 9.0",
+    "updateDialogFieldLiteral": "Current version:",
+    "updateDialogValueLiteral": "05/19/2022",
+    "interpretation": "Date-like version label shown in the user screenshot; no numeric build number inferred.",
+    "association": "Evidence about the user’s running application, not an embedded date field or proof of the producing build of each PDF."
+  },
+  "reports": [
+    {
+      "id": "november-2026-report-1",
+      "sourceFile": "1.pdf",
+      "attachmentPath": "/workspace/attachments/d83bbeeb-368d-42a3-a850-b57a38779e14/1.pdf",
+      "sourceSha256": "bae6c0e6a3c5887cd371cfdd19b671a48724a174a3d4db6c79e7583bd8a14f8f",
+      "textExtraction": {
+        "tool": "pdftotext -layout",
+        "sourcePath": "/tmp/pl9-tajika-nov27/1.txt",
+        "sha256": "616abb4d758132a639aa5a25f379471afbc93483af78e0ac3f1d6a8cf1afafe4"
+      },
+      "printedProductVersion": "Parashara's Light 9.0",
+      "printedPersonLabel": "Marko",
+      "chartContext": {
+        "status": "unknown",
+        "chartDate": null,
+        "chartKind": null,
+        "birthInputBinding": null,
+        "planetaryPositions": null,
+        "evidence": "The PDF prints the label Marko but supplies no chart date, chart type, birth inputs or planetary coordinates. Any normalized content match is recorded separately and is not an input binding.",
+        "scope": "Printed PDF evidence only; the separate modelInputBinding records later explicit user confirmation."
+      },
+      "reportedYogas": [
+        {
+          "name": "Ishkavala",
+          "sourceName": "Iqabala",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Induvara",
+          "sourceName": "Induvara",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Ithasala",
+          "sourceName": "Ithasala",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Venus",
+            "Moon and Sun",
+            "Venus and Sun",
+            "Venus and Mars",
+            "Sun and Mars",
+            "Moon and Saturn"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Mjesec",
+              "Saturn"
+            ]
+          ]
+        },
+        {
+          "name": "Isarapha",
+          "sourceName": "Esharpha",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Venus and Saturn",
+            "Sun and Saturn"
+          ],
+          "pairs": [
+            [
+              "Venera",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ]
+        },
+        {
+          "name": "Nakta",
+          "sourceName": "Nakata",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Yamaya",
+          "sourceName": "Yamaya",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Manau",
+          "sourceName": "Manua",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Venus",
+            "Moon and Sun",
+            "Moon and Saturn",
+            "Venus and Sun",
+            "Venus and Mars",
+            "Sun and Mars"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Mjesec",
+              "Saturn"
+            ],
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ]
+        },
+        {
+          "name": "Kambula",
+          "sourceName": "Kamboola",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Venus and Sun",
+            "Venus and Mars",
+            "Sun and Mars"
+          ],
+          "pairs": [
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ]
+        },
+        {
+          "name": "Gairi-Kambula",
+          "sourceName": "Gairi-Kamboola",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Khallasara",
+          "sourceName": "Khallsara",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Radda",
+          "sourceName": "Rudda",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Venus",
+            "Moon and Sun",
+            "Moon and Saturn",
+            "Venus and Sun",
+            "Venus and Mars",
+            "Sun and Mars"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Mjesec",
+              "Saturn"
+            ],
+            [
+              "Venera",
+              "Sunce"
+            ],
+            [
+              "Venera",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ]
+          ]
+        },
+        {
+          "name": "Duparikutha",
+          "sourceName": "Duphali-Kutta",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Duttota",
+          "sourceName": "Dutthotta-Daivira",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Tambira",
+          "sourceName": "Tambira",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Kutta",
+          "sourceName": "Kutta",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Durupha",
+          "sourceName": "Durupha",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        }
+      ],
+      "modelInputBinding": {
+        "authority": "Explicit user confirmation in this conversation: 1.pdf is 2025; 2.pdf is 2026; 3.pdf is 2027.",
+        "annualYear": 2025,
+        "birthUTC": "1976-12-26T10:55:00Z",
+        "birthZone": "Europe/Zagreb",
+        "latitude": 45.45,
+        "longitude": 16.366666666666667,
+        "birthInputReference": {
+          "fixtureFile": "PL9UploadedReports.json",
+          "jsonPointer": "/input",
+          "fields": [
+            "birthUTC",
+            "birthZone",
+            "latitude",
+            "longitude"
+          ],
+          "provenance": "Previously user-confirmed Marko birth date, local time, Sisak coordinates and Europe/Zagreb zone; the year mapping is the later explicit user clarification."
+        },
+        "scope": "Inputs authorized for model comparison. These are not chart dates or coordinates printed in this PDF; no calculated angles are inserted into the observed source rows."
+      }
+    },
+    {
+      "id": "november-2026-report-2",
+      "sourceFile": "2.pdf",
+      "attachmentPath": "/workspace/attachments/b01cc28b-141b-4ddc-ab6a-d0d402058134/2.pdf",
+      "sourceSha256": "371f9f2426ab2589377f7030854aed4249f4ee4e45ec70a4d9494e8019f36c71",
+      "textExtraction": {
+        "tool": "pdftotext -layout",
+        "sourcePath": "/tmp/pl9-tajika-nov27/2.txt",
+        "sha256": "27fd69fb483c5b465848bb3ffc5122f5e75bc2556b52b2e32d961157815c6c76"
+      },
+      "printedProductVersion": "Parashara's Light 9.0",
+      "printedPersonLabel": "Marko",
+      "chartContext": {
+        "status": "unknown",
+        "chartDate": null,
+        "chartKind": null,
+        "birthInputBinding": null,
+        "planetaryPositions": null,
+        "evidence": "The PDF prints the label Marko but supplies no chart date, chart type, birth inputs or planetary coordinates. Any normalized content match is recorded separately and is not an input binding.",
+        "scope": "Printed PDF evidence only; the separate modelInputBinding records later explicit user confirmation."
+      },
+      "reportedYogas": [
+        {
+          "name": "Ishkavala",
+          "sourceName": "Iqabala",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Induvara",
+          "sourceName": "Induvara",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Ithasala",
+          "sourceName": "Ithasala",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Mercury and Sun",
+            "Mercury and Mars",
+            "Mercury and Saturn",
+            "Sun and Mars",
+            "Sun and Saturn",
+            "Moon and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Mars"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ],
+            [
+              "Mjesec",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Isarapha",
+          "sourceName": "Esharpha",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Venus",
+            "Mercury and Jupiter",
+            "Sun and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Venera"
+            ],
+            [
+              "Merkur",
+              "Jupiter"
+            ],
+            [
+              "Sunce",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Nakta",
+          "sourceName": "Nakata",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Mars and Mercury",
+            "Mars and Sun",
+            "Jupiter and Mercury",
+            "Jupiter and Sun"
+          ],
+          "pairs": [
+            [
+              "Mars",
+              "Merkur"
+            ],
+            [
+              "Mars",
+              "Sunce"
+            ],
+            [
+              "Jupiter",
+              "Merkur"
+            ],
+            [
+              "Jupiter",
+              "Sunce"
+            ]
+          ]
+        },
+        {
+          "name": "Yamaya",
+          "sourceName": "Yamaya",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Manau",
+          "sourceName": "Manua",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Mercury and Sun",
+            "Mercury and Mars",
+            "Mercury and Saturn",
+            "Sun and Mars",
+            "Sun and Saturn"
+          ],
+          "pairs": [
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Mars"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ]
+        },
+        {
+          "name": "Kambula",
+          "sourceName": "Kamboola",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Gairi-Kambula",
+          "sourceName": "Gairi-Kamboola",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Khallasara",
+          "sourceName": "Khallsara",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Radda",
+          "sourceName": "Rudda",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Mercury and Sun",
+            "Mercury and Mars",
+            "Mercury and Saturn",
+            "Sun and Mars",
+            "Sun and Saturn"
+          ],
+          "pairs": [
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Mars"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Sunce",
+              "Mars"
+            ],
+            [
+              "Sunce",
+              "Saturn"
+            ]
+          ]
+        },
+        {
+          "name": "Duparikutha",
+          "sourceName": "Duphali-Kutta",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Duttota",
+          "sourceName": "Dutthotta-Daivira",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Tambira",
+          "sourceName": "Tambira",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Kutta",
+          "sourceName": "Kutta",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Durupha",
+          "sourceName": "Durupha",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        }
+      ],
+      "relationToEarlierReference": {
+        "relation": "normalizedTextEqual",
+        "referenceFile": "ta.pdf",
+        "referenceSha256": "fd161a6a0a3ef9234e987060edaecbbb26d6e4a65b1d453c1cd4a3953f130263",
+        "normalization": "Collapse each Unicode whitespace run to one ASCII space and trim.",
+        "normalizedTextSha256": "72bf4144ea7241a65db76fa70726c1008a825e76479227443dc757164f57c1bc",
+        "literalExtractedTextEqual": false,
+        "allSixteenFlagsAndOrderedPairsEqual": true,
+        "scope": "Content matches the earlier report previously associated with the 2026–2027 annual case; this does not independently identify the new PDF’s chart inputs."
+      },
+      "modelInputBinding": {
+        "authority": "Explicit user confirmation in this conversation: 1.pdf is 2025; 2.pdf is 2026; 3.pdf is 2027.",
+        "annualYear": 2026,
+        "birthUTC": "1976-12-26T10:55:00Z",
+        "birthZone": "Europe/Zagreb",
+        "latitude": 45.45,
+        "longitude": 16.366666666666667,
+        "birthInputReference": {
+          "fixtureFile": "PL9UploadedReports.json",
+          "jsonPointer": "/input",
+          "fields": [
+            "birthUTC",
+            "birthZone",
+            "latitude",
+            "longitude"
+          ],
+          "provenance": "Previously user-confirmed Marko birth date, local time, Sisak coordinates and Europe/Zagreb zone; the year mapping is the later explicit user clarification."
+        },
+        "scope": "Inputs authorized for model comparison. These are not chart dates or coordinates printed in this PDF; no calculated angles are inserted into the observed source rows."
+      }
+    },
+    {
+      "id": "november-2026-report-3",
+      "sourceFile": "3.pdf",
+      "attachmentPath": "/workspace/attachments/e7537883-4bbf-44cc-8e12-ee60f015303f/3.pdf",
+      "sourceSha256": "b1eb0f7554f644d11ecccc824c9be1ded6b1afc59838ea37b93aeb34b61f38e2",
+      "textExtraction": {
+        "tool": "pdftotext -layout",
+        "sourcePath": "/tmp/pl9-tajika-nov27/3.txt",
+        "sha256": "1870b8401fd454835e6e3624f7c340cd85aef9ad4fd68207193073d0119cde04"
+      },
+      "printedProductVersion": "Parashara's Light 9.0",
+      "printedPersonLabel": "Marko",
+      "chartContext": {
+        "status": "unknown",
+        "chartDate": null,
+        "chartKind": null,
+        "birthInputBinding": null,
+        "planetaryPositions": null,
+        "evidence": "The PDF prints the label Marko but supplies no chart date, chart type, birth inputs or planetary coordinates. Any normalized content match is recorded separately and is not an input binding.",
+        "scope": "Printed PDF evidence only; the separate modelInputBinding records later explicit user confirmation."
+      },
+      "reportedYogas": [
+        {
+          "name": "Ishkavala",
+          "sourceName": "Iqabala",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Induvara",
+          "sourceName": "Induvara",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Ithasala",
+          "sourceName": "Ithasala",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Sun",
+            "Mercury and Saturn",
+            "Mars and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Mars",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Isarapha",
+          "sourceName": "Esharpha",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Jupiter",
+            "Mercury and Sun",
+            "Sun and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Jupiter"
+            ],
+            [
+              "Merkur",
+              "Sunce"
+            ],
+            [
+              "Sunce",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Nakta",
+          "sourceName": "Nakata",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Yamaya",
+          "sourceName": "Yamaya",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Jupiter",
+            "Sun and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Jupiter"
+            ],
+            [
+              "Sunce",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Manau",
+          "sourceName": "Manua",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Sun",
+            "Mercury and Saturn",
+            "Mars and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Mars",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Kambula",
+          "sourceName": "Kamboola",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Gairi-Kambula",
+          "sourceName": "Gairi-Kamboola",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Khallasara",
+          "sourceName": "Khallsara",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Radda",
+          "sourceName": "Rudda",
+          "active": true,
+          "extractedPresenceGlyph": "ü",
+          "pairFieldState": "listed",
+          "printedPlanetPairs": [
+            "Moon and Sun",
+            "Mercury and Saturn",
+            "Mars and Jupiter"
+          ],
+          "pairs": [
+            [
+              "Mjesec",
+              "Sunce"
+            ],
+            [
+              "Merkur",
+              "Saturn"
+            ],
+            [
+              "Mars",
+              "Jupiter"
+            ]
+          ]
+        },
+        {
+          "name": "Duparikutha",
+          "sourceName": "Duphali-Kutta",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Duttota",
+          "sourceName": "Dutthotta-Daivira",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "printedNA",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Tambira",
+          "sourceName": "Tambira",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Kutta",
+          "sourceName": "Kutta",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        },
+        {
+          "name": "Durupha",
+          "sourceName": "Durupha",
+          "active": false,
+          "extractedPresenceGlyph": "û",
+          "pairFieldState": "notPrinted",
+          "printedPlanetPairs": [],
+          "pairs": []
+        }
+      ],
+      "modelInputBinding": {
+        "authority": "Explicit user confirmation in this conversation: 1.pdf is 2025; 2.pdf is 2026; 3.pdf is 2027.",
+        "annualYear": 2027,
+        "birthUTC": "1976-12-26T10:55:00Z",
+        "birthZone": "Europe/Zagreb",
+        "latitude": 45.45,
+        "longitude": 16.366666666666667,
+        "birthInputReference": {
+          "fixtureFile": "PL9UploadedReports.json",
+          "jsonPointer": "/input",
+          "fields": [
+            "birthUTC",
+            "birthZone",
+            "latitude",
+            "longitude"
+          ],
+          "provenance": "Previously user-confirmed Marko birth date, local time, Sisak coordinates and Europe/Zagreb zone; the year mapping is the later explicit user clarification."
+        },
+        "scope": "Inputs authorized for model comparison. These are not chart dates or coordinates printed in this PDF; no calculated angles are inserted into the observed source rows."
+      }
+    }
+  ]
+}
