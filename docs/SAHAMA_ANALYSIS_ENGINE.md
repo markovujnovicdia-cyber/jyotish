@@ -5,12 +5,14 @@ računsku jezgru. Nadogradnja radi bez interneta ili AI servisa.
 
 Naknadna prilagodba prikaza: literatura i citati više se ne prikazuju uz
 sahame; izvorni metapodaci ostaju u jezgri. Mjesečevi tranziti prikazuju
-se samo uz tranzit drugog planeta do 24 protekla sata prije ili poslije.
-Pretraga uključuje dan izvan obiju granica razdoblja, a prikaz zadržava
-izvorni raspon. Mac detalji sada su široki najviše 640 točaka i ograničeni
+se samo kada je Mjesec vladar odabrane sahame. To zamjenjuje prethodni
+uvjet podudaranja unutar 24 sata; pretraga ostaje u odabranom razdoblju.
+Podržavajuća i ograničavajuća pravila, pripadajući brojači i doprinosi
+indeksu te apliciranje/separiranje više se ne prikazuju. Svi ti podaci
+i njihov doprinos proračunu ostaju u jezgri. Mac detalji široki su najviše 640 točaka i ograničeni
 stvarnim prostorom prozora; duge vrijednosti prelamaju se uz zadržanu
-veličinu teksta. Nakon tih izmjena prolaze **274 testa u Debugu**, uključujući
-devet novih provjera vremenskog filtra. Appleov vizualni prikaz ovdje nije
+veličinu teksta. Nakon tih izmjena prolazi **271 test u Debugu**, uključujući
+šest provjera prikaza prema vladaru sahame. Appleov vizualni prikaz ovdje nije
 izvršen. Brojevi Debug/Release u nastavku opisuju prvotno izdanje jezgre.
 
 ## Jedan određeni izračun

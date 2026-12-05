@@ -71,67 +71,45 @@ public enum SahamaTransitEngine {
         work: "Swiss Ephemeris", author: "Astrodienst / geometrijski izračun",
         chapter: "Dopunski tranziti", note: "Egzaktni aspekti fiksne točke; bez utjecaja na klasičnu procjenu.")
     private static let branches = [0, 60, 90, 120, 180, 240, 270, 300]
-    private static let moonWindow: TimeInterval = 24 * 3600
-
-    /// Look beyond both display boundaries so a corroborating planet just
-    /// outside the selected month/year still qualifies the lunar transit.
+    /// One presentation policy: lunar transits are relevant only when the
+    /// Moon rules the selected Sahama. This replaces the former 24-hour rule.
+    /// Exclude other lunar events before root finding as well as display.
     public static func displayEvents(targets: [SahamaTransitTarget], interval: DateInterval,
-                                      includeNodes: Bool = false,
+                                      sahamaLord: String?, includeNodes: Bool = false,
                                       timeConvention: EphemerisTimeConvention = .currentSwiss,
                                       nodeConvention: LunarNodeConvention = .swissSidereal) throws -> [SahamaTransitEvent] {
-        try displayEvents(interval: interval) { searchInterval in
-            try events(targets: targets, interval: searchInterval, includeNodes: includeNodes,
-                       timeConvention: timeConvention, nodeConvention: nodeConvention)
-        }
+        let planets = (includeNodes ? Astro.planetOrder : Array(Astro.planetOrder.prefix(7)))
+            .filter { $0 != "Mjesec" || sahamaLord == "Mjesec" }
+        return try swissEvents(targets: targets, planets: planets, interval: interval,
+                               timeConvention: timeConvention, nodeConvention: nodeConvention)
     }
 
-    static func displayEvents(interval: DateInterval,
-                              search: (DateInterval) throws -> [SahamaTransitEvent]) throws -> [SahamaTransitEvent] {
-        guard interval.start.timeIntervalSince1970.isFinite, interval.end.timeIntervalSince1970.isFinite,
-              interval.duration > 0, interval.duration <= 400 * 86400 else { throw SahamaTransitError.invalidInput }
-        var all = try search(interval)
-        let dataStart = Ephemeris.date(julianDay: Ephemeris.supportedJulianDays.lowerBound)
-        let dataEnd = Ephemeris.date(julianDay: Ephemeris.supportedJulianDays.upperBound).addingTimeInterval(-1)
-        let before = max(dataStart, interval.start.addingTimeInterval(-moonWindow))
-        if before < interval.start {
-            all = try search(DateInterval(start: before, end: interval.start)) + all
-        }
-        let after = min(dataEnd, interval.end.addingTimeInterval(moonWindow))
-        if after > interval.end {
-            all += try search(DateInterval(start: interval.end, end: after))
-        }
-        return displayEvents(all, within: interval)
-    }
-
-    /// Presentation rule for one Sahama's selected transit targets. Lunar
-    /// events need another transiting body within 24 elapsed hours either
-    /// side. Other lunar events cannot corroborate one another. Keep the
-    /// original event order and leave all astronomical results unchanged.
-    public static func displayEvents(_ events: [SahamaTransitEvent],
+    /// Preserve all other bodies and the original ordering. Missing ruler
+    /// context never enables the Moon. The interval stays half-open.
+    public static func displayEvents(_ events: [SahamaTransitEvent], sahamaLord: String?,
                                       within interval: DateInterval? = nil) -> [SahamaTransitEvent] {
-        let otherDates = events.filter { $0.planet != "Mjesec" }.map(\.date).sorted()
-        return events.filter { event in
+        events.filter { event in
             if let interval, event.date < interval.start || event.date >= interval.end { return false }
-            guard event.planet == "Mjesec" else { return true }
-            let earliest = event.date.addingTimeInterval(-moonWindow)
-            var low = 0, high = otherDates.count
-            while low < high {
-                let middle = low + (high - low) / 2
-                if otherDates[middle] < earliest { low = middle + 1 }
-                else { high = middle }
-            }
-            return low < otherDates.count && otherDates[low].timeIntervalSince(event.date) <= moonWindow
+            return event.planet != "Mjesec" || sahamaLord == "Mjesec"
         }
     }
 
-    /// A user-selected Sahama can provide six independent fixed targets.
-    /// Every returned UTC instant can be formatted in the chart's civil zone.
+    /// Unfiltered astronomical events remain available for independent
+    /// numerical checks; the app uses displayEvents with its selected ruler.
     public static func events(targets: [SahamaTransitTarget], interval: DateInterval,
                               includeNodes: Bool = false,
                               timeConvention: EphemerisTimeConvention = .currentSwiss,
                               nodeConvention: LunarNodeConvention = .swissSidereal) throws -> [SahamaTransitEvent] {
+        try swissEvents(targets: targets,
+            planets: includeNodes ? Astro.planetOrder : Array(Astro.planetOrder.prefix(7)),
+            interval: interval, timeConvention: timeConvention, nodeConvention: nodeConvention)
+    }
+
+    private static func swissEvents(targets: [SahamaTransitTarget], planets: [String], interval: DateInterval,
+                                     timeConvention: EphemerisTimeConvention,
+                                     nodeConvention: LunarNodeConvention) throws -> [SahamaTransitEvent] {
         var cache: [Date: [String: PlanetPosition]] = [:]
-        return try events(targets: targets, planets: includeNodes ? Astro.planetOrder : Array(Astro.planetOrder.prefix(7)),
+        return try events(targets: targets, planets: planets,
             interval: interval, positionAt: { name, date in
                 if cache[date] == nil {
                     cache[date] = try Ephemeris.positions(julianDay: Ephemeris.julianDay(date: date),

@@ -163,8 +163,6 @@ struct SahamaReportView: View {
                 cell("Manifestacija", width: 190)
                 cell("Kvaliteta", width: 140)
                 cell("Aktivacija", width: 150)
-                cell("Podrška", width: 60)
-                cell("Ograničenja", width: 95)
             }
         }.font(.subheadline.bold()).padding(.vertical, 10)
     }
@@ -186,17 +184,11 @@ struct SahamaReportView: View {
                 cell(row.manifestation?.classification.label ?? "—", width: 190)
                 cell(row.manifestation?.quality.label ?? "—", width: 140)
                 cell(row.mainActivationDate.map { BirthMoment.display($0, zoneID: zoneID) } ?? "—", width: 150)
-                cell(ruleCount(row, supporting: true), width: 60)
-                cell(ruleCount(row, supporting: false), width: 95)
             }
         }
         .foregroundStyle(.primary).font(.body).monospacedDigit().padding(.vertical, 12)
     }
 
-    private func ruleCount(_ row: SahamaAnalysisResult, supporting: Bool) -> String {
-        guard let assessment = row.manifestation else { return "—" }
-        return String(supporting ? assessment.supportingRuleCount : assessment.limitingRuleCount)
-    }
     private func cell(_ text: String, width: CGFloat) -> some View {
         Text(text).fixedSize(horizontal: false, vertical: true).frame(width: width, alignment: .leading)
     }
@@ -263,12 +255,9 @@ private struct SahamaDetailView: View {
                         strengthSection(title: currentAnalysisTitle, strength: row.strength)
                         lordSection
                         aspectsSection
-                        motionSection
                         yogasSection
                     }
                     Group {
-                        ruleSection(title: "Podržavajuća pravila", supporting: true)
-                        ruleSection(title: "Ograničavajuća pravila", supporting: false)
                         conflictsSection
                         classificationSection
                         if !row.timing.isEmpty {
@@ -370,19 +359,6 @@ private struct SahamaDetailView: View {
             }
         }.font(.subheadline)
     }
-    private var motionSection: some View {
-        SahamaCard {
-            Text("Apliciranje i separiranje").font(.headline)
-            ForEach(row.aspects) { aspect in
-                VStack(alignment: .leading, spacing: 4) {
-                    LabeledContent(aspect.planet, value: motion(aspect.motion))
-                    LabeledContent("Brzina", value: String(format: "%+.6f° / dan", aspect.speed))
-                    LabeledContent("Odstupanje", value: String(format: "%.6f°", aspect.offset))
-                }.font(.subheadline)
-                Divider()
-            }
-        }
-    }
     private var yogasSection: some View {
         SahamaCard {
             Text("Relevantne Tajika yoge").font(.headline)
@@ -397,23 +373,6 @@ private struct SahamaDetailView: View {
                 Divider()
             }
             if active.isEmpty { Text("Nema aktivnih yoga.") }
-        }
-    }
-    private func ruleSection(title: String, supporting: Bool) -> some View {
-        SahamaCard {
-            Text(title).font(.headline)
-            if let assessment = row.manifestation {
-                ForEach(Array(assessment.rules.filter { $0.status != .insufficientData && $0.status != .notApplicable && (supporting ? [.supports, .favorable, .cancelsLimitation].contains($0.effect) : [.limits, .unfavorable, .mixed].contains($0.effect)) }.enumerated()), id: \.offset) { _, result in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(result.rule.title).fontWeight(.semibold)
-                        Text(result.status.label).font(.subheadline)
-                        ForEach(result.facts.keys.sorted(), id: \.self) { key in
-                            LabeledContent(key, value: result.facts[key] ?? "—").font(.subheadline)
-                        }
-                    }
-                    Divider()
-                }
-            } else { Text("—") }
         }
     }
     private var conflictsSection: some View {
@@ -432,15 +391,6 @@ private struct SahamaDetailView: View {
                 LabeledContent("Manifestacija", value: assessment.classification.label)
                 LabeledContent("Kvaliteta", value: assessment.quality.label)
                 LabeledContent("Tehnički indeks kriterija", value: assessment.technicalIndex.map { String(format: "%.1f / 100", $0) } ?? "—")
-                DisclosureGroup("Doprinosi indeksu") {
-                    ForEach(assessment.indexContributions) { contribution in
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(contribution.criterion).fontWeight(.semibold)
-                            LabeledContent("Ispunjenost", value: contribution.supporting ? "1" : "0")
-                            LabeledContent("Težina", value: String(format: "%.3f", contribution.weight))
-                        }
-                    }
-                }
                 if let first = assessment.firstHalfQuality { LabeledContent("Prva polovica", value: first.label) }
                 if let second = assessment.secondHalfQuality { LabeledContent("Druga polovica", value: second.label) }
             } else { Text("—") }
@@ -541,9 +491,10 @@ private struct SahamaDetailView: View {
         }
         let selectedTargets = targets
         let nodes = includeNodes
+        let sahamaLord = row.lord
         let work = Task.detached(priority: .userInitiated) {
             try SahamaTransitEngine.displayEvents(targets: selectedTargets, interval: DateInterval(start: start, end: end),
-                includeNodes: nodes, timeConvention: NativeCalculations.pl9TimeConvention,
+                sahamaLord: sahamaLord, includeNodes: nodes, timeConvention: NativeCalculations.pl9TimeConvention,
                 nodeConvention: .meanTropicalTrueAyanamsa)
         }
         do {
@@ -556,14 +507,6 @@ private struct SahamaDetailView: View {
             transitError = error.localizedDescription
         }
         if !Task.isCancelled { transitsLoading = false }
-    }
-    private func motion(_ value: SahamaAspectMotion) -> String {
-        switch value {
-        case .applying: return "Aplicirajući"
-        case .exact: return "Egzaktni"
-        case .separating: return "Separirajući"
-        case .stationary: return "Stacionarni"
-        }
     }
     private func hand(_ value: SahamaAspectHand) -> String {
         switch value {
