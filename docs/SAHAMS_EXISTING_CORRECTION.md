@@ -1,5 +1,10 @@
 # Correction of the existing twenty Sahams
 
+Historical PL9 compatibility correction. The December 2026
+[Sahama Analysis Engine](SAHAMA_ANALYSIS_ENGINE.md) now displays the expanded
+Balabhadra catalogue. The old twenty-formula API and the measured comparisons
+below remain independent regression evidence, not a claim about the new UI.
+
 The iPhone and Mac apps retain exactly their existing **20 Sahams**. Every
 one now agrees within **1 arcsecond** with the user's independent `sa.pdf`
 for the 2026–2027 return. Preeti and Vyapara are included; no result is skipped.

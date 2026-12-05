@@ -276,6 +276,19 @@ public enum Ephemeris {
         return cusps.map(Astro.normalize)
     }
 
+    /// Explicit Swiss house geometry, matching chartWithSwissGeometry while
+    /// retaining the caller's planetary/time convention at polar latitudes.
+    public static func sripatiCuspsWithSwissGeometry(julianDay: Double, latitude: Double, longitude: Double,
+                                                     timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> [Double] {
+        lock.lock(); defer { lock.unlock() }
+        try coordinates(latitude, longitude)
+        try configure(julianDay: julianDay, timeConvention: timeConvention)
+        var cusps = [Double](repeating: 0, count: 12)
+        guard jy_sripati_cusps(julianDay, latitude, longitude, &cusps) >= 0,
+              cusps.allSatisfy(\.isFinite) else { throw EphemerisError.calculation("Sripati kuće nisu dostupne.") }
+        return cusps.map(Astro.normalize)
+    }
+
     /// Mean Lahiri ayanamsha without nutation. The PL9 house helper applies
     /// its independently documented 0.1382″ library difference itself.
     public static func meanLahiriAyanamsha(julianDay: Double,

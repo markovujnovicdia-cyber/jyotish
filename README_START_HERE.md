@@ -47,7 +47,7 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 
 - Lahiri ayanamsha, siderealni zodijak, Mean Rahu/Ketu i Whole Sign kuće.
 - Natalna karta i stvarni sjevernoindijski dijagram; D1/D7/D9/D10/D12 za planete i lagnu.
-- Nakshatre/pade, Arudha Lagna, Upapada, Darapada, Bhrigu Bindu, Gulika i Mandi.
+- Nakshatre/pade, Arudha Lagna, Upapada, Darapada, Bhrigu Bindu i Gulika.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
   svih pet komponenti Panchavargiya Bale.
@@ -57,7 +57,14 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Tajika aspekti i popis podržanih aktivnih yoga u Varshaphali i svakoj Masa
   Praveši, bez odabira kuće; osam podržanih obitelji uključuje Ruddu i
   Duphali-Kuttu, a osam ostaje izričito nepotvrđeno. Yoge i aspekti koriste
-  isti PL9 model odnosa. Prikazano je 20 sahama i Mudda razdoblja.
+  isti PL9 model odnosa. Zadržana su Mudda razdoblja.
+- Sahama Analysis Engine: svih **75 klasičnih sahama**, **300 obiteljskih
+  izvedenih sahama** i zadržana Labha. Jedna Balabhadrina metoda, bez
+  birača varijanti. Svaki naziv ima jednu hrvatsku riječ u istom stupcu.
+  Dostupni su natalna/godišnja/mjesečna analiza, brojčana snaga vladara,
+  aspekti, uvjeti procjene, Kisima, Yadavina metoda i dopunski tranziti.
+  [Izvještaj nadogradnje](docs/SAHAMA_ANALYSIS_ENGINE.md) navodi formule,
+  izvore, tekstualne odluke i opseg provjere.
 - Svih 12 Masa Praveša te zajednički natalni/tranzitni dijagram s kućama od lagne i Mjeseca.
 - Ashtakavarga: svih sedam BAV tablica, SAV i graf po znakovima, bez stalnih zbrojeva u sučelju.
 - Offline odabir mjesta rođenja iz 36.895 zapisa, s automatskim koordinatama i IANA zonom.
@@ -79,11 +86,14 @@ korekcije u istoj jezgri. Potvrđene postavke uključuju Vimshottari godinu od
 365,25 dana i ostatak prema stupnju Mjeseca. Aktualni profil
 `parasharaLight2000` koristi potpuni Swiss 2.00.00 model ΔT te PL9 geometriju
 lagne i Sripati kuća; povratak je 27.12.2026. u 07:43:22,669 CET, odnosno
-0,331 sekundu prije tiskanog vremena. Svih postojećih **20 sahama** slaže se
-s izvještajem unutar **1 lučne sekunde**; ostalih 17 nije dodano. Za usporedbu
+0,331 sekundu prije tiskanog vremena. Regresijski API za prethodnih
+**20 PL9 sahama** slaže se s izvještajem unutar **1 lučne sekunde**.
+Novo prošireno sučelje koristi Balabhadrine formule; ta se tvrdnja o
+podudarnosti ne prenosi na novi katalog. Za usporedbu
 ove osobe ručno unesite širinu 45,45 i dužinu
-16,3666666667, uz Europe/Zagreb. Aplikacija koristi isključivo PL9 referentni profil;
-izbor drugog modela uklonjen je. To nije potpuno podudaranje svih PL9 izračuna:
+16,3666666667, uz Europe/Zagreb. Astronomski i povratni profil ostaje PL9,
+a novi Sahama modul ima jednu određenu Balabhadrinu metodu. To nije
+potpuno podudaranje svih PL9 izračuna:
 preostale razlike, točnost vremenskih usporedbi i nedostajuće postavke navedene
 su u [referentnoj usporedbi](docs/PARASHARA_REFERENCE.md).
 
@@ -101,7 +111,7 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**216 XCTest testova prolazi u Debug i Release konfiguraciji**; raniji
+**265 XCTest testova prolazi u Debug i Release konfiguraciji**; raniji
 rezultati s 203 i 190 testova pripadaju prethodnim referentnim inačicama. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
@@ -113,10 +123,12 @@ nakon builda. Priprema putanje ne mijenja izračune; tihi Moshier fallback
 i dalje se odbija.
 
 Dodatno su provjereni izvorni aplikacijski računski most i spremanje osoba na
-Linuxu uz privremenu Combine zamjenu. Aktualni most potvrđuje svih sedam
-natalnih SB omjera/rupa/poredaka, 12 mjesečnih vladara i 20 sahama unutar 1″.
+Linuxu uz privremenu Combine zamjenu. Novi prolaz provjerava 376 brojčanih
+redaka po karti, natalnu, godišnju i 12 mjesečnih karata, 4512 mjesečnih
+aktivacija i odvojene tranzitne ciljeve. Ranije potvrđeni SB, vladari i
+regresijske PL9 formule ostaju sačuvani.
 Na širini većoj od 65° po apsolutnoj vrijednosti aplikacija izričito koristi
-Swiss geometriju i navodi da podudarnost PL9 kutova nije potvrđena. To nije
+Swiss geometriju; podudarnost PL9 kutova na tim širinama nije ustanovljena. To nije
 zamjena za SwiftUI/iOS test.
 
 Izvorni Python paket: **225 prolazi, dva PDF testa padaju** zbog prethodno
@@ -135,7 +147,7 @@ samo u zasebnim regresijskim API-jima jezgre.
 Efemeridne datoteke pokrivaju 1800–2399; godišnji izbor završava 2398 jer treba
 i sljedeći povratak. Za zahtjev čiji stvarni povratak izlazi iz dostupnih
 podataka prikazuje se pogreška. Izlazak/zalazak na polarnim lokacijama može biti
-nedostupan; takva Gulika/Mandi vrijednost nije izmišljena.
+nedostupan; takva Gulika vrijednost nije izmišljena.
 
 ## Licenca i status distribucije
 

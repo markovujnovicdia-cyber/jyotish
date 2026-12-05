@@ -38,7 +38,7 @@ final class PythonParityTests: XCTestCase {
         let gulika: ReferenceGulika
     }
     private struct ReferenceGulika: Decodable {
-        let longitude: Double?, mandiLongitude: Double?, mandiGhatikas: Double?, periodStart: Double?
+        let longitude: Double?, periodStart: Double?
         let isDayBirth: Bool?, segmentNumber: Int?, weekdayForLord: Int?
         let error: String?
     }
@@ -112,8 +112,6 @@ final class PythonParityTests: XCTestCase {
         if expected.error != nil { XCTAssertNil(actual, label); return }
         let a = try XCTUnwrap(actual, label)
         assertAngle(a.longitude, try XCTUnwrap(expected.longitude), label + "/Gulika")
-        assertAngle(try XCTUnwrap(a.mandiLongitude), try XCTUnwrap(expected.mandiLongitude), label + "/Mandi")
-        XCTAssertEqual(a.mandiGhatikas, expected.mandiGhatikas, label)
         XCTAssertEqual(a.isDayBirth, expected.isDayBirth, label)
         XCTAssertEqual(a.segmentNumber, expected.segmentNumber, label)
         XCTAssertEqual(a.weekdayForLord, expected.weekdayForLord, label)

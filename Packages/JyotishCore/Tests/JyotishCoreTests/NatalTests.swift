@@ -72,8 +72,6 @@ final class NatalTests: XCTestCase {
         XCTAssertTrue(day.isDayBirth)
         XCTAssertEqual(day.segmentNumber, 7)
         XCTAssertEqual(day.longitude, 15)
-        XCTAssertEqual(day.mandiGhatikas, 26)
-        XCTAssertEqual(try XCTUnwrap(day.mandiLongitude), 16.4, accuracy: 1e-12)
         // Monday 02:00 belongs to Sunday's night, whose first lord is Jupiter.
         let night = try SpecialPoints.gulika(birthDate: hour(2), weekday: 0,
             sunrise: hour(6), sunset: hour(18), previousSunset: hour(-6), nextSunrise: hour(30),
@@ -82,7 +80,5 @@ final class NatalTests: XCTestCase {
         XCTAssertEqual(night.weekdayForLord, 6)
         XCTAssertEqual(night.segmentNumber, 3)
         XCTAssertEqual(night.longitude, -3)
-        XCTAssertEqual(night.mandiGhatikas, 10)
-        XCTAssertEqual(try XCTUnwrap(night.mandiLongitude), -2, accuracy: 1e-12)
     }
 }

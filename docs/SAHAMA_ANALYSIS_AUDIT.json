@@ -1,0 +1,270 @@
+{
+  "classicalCount": 75,
+  "derivedCount": 301,
+  "documentedFormulaReadings": [
+    "Gamagama",
+    "Ushtra"
+  ],
+  "elapsedSeconds": 13.265915274620056,
+  "evaluatedUniqueRuleIDs": [
+    "Nilakantha.BurntLord",
+    "Nilakantha.HalfYearAdverseThenGood",
+    "Nilakantha.HalfYearGoodThenAdverse",
+    "Nilakantha.NatalGate",
+    "Nilakantha.NatalHouseAnnualAffliction",
+    "Romaka.BeneficCancellation",
+    "Romaka.EighthAndMaleficIthasala",
+    "Romaka.RuinousLord",
+    "Romaka.SahamaStrength",
+    "Samarasimha.LordStrength",
+    "Samarasimha.YearLordOccupation",
+    "Specific.Akhetaka.OwnerAndBenefic",
+    "Specific.Anyadara.OwnerAndBenefic",
+    "Specific.Anyakarma.OwnerAndBenefic",
+    "Specific.Artha.OwnerAndBenefic",
+    "Specific.Asha.AfflictedLord",
+    "Specific.Asha.SupportOutsideBadHouses",
+    "Specific.Ashva.OwnerAndBenefic",
+    "Specific.Bala.OwnerAndBenefic",
+    "Specific.Bandaka.OwnerAndBenefic",
+    "Specific.Bandhana.MaleficContact",
+    "Specific.Bandhana.OwnerContact",
+    "Specific.Bharya.OwnerAndBenefic",
+    "Specific.Bhratri.OwnerOrBenefic",
+    "Specific.Bhritya.OwnerOrBenefic",
+    "Specific.Chatushpada.OwnerAndBenefic",
+    "Specific.Daridra.MaleficLimitsSymbolism",
+    "Specific.Gaja.OwnerAndBenefic",
+    "Specific.Gaurava.OwnerAndBenefic",
+    "Specific.Guru.OwnerOrBenefic",
+    "Specific.Guruta.OwnerAndBenefic",
+    "Specific.Jadya.BeneficConjunction",
+    "Specific.Jadya.OwnerAndMalefic",
+    "Specific.Jala.OwnerAndBenefic",
+    "Specific.Jalapatha.OwnerAndBenefic",
+    "Specific.Karma.LordBeneficWithoutMalefic",
+    "Specific.Karma.OwnerAndBenefic",
+    "Specific.Karma.RetrogradeLord",
+    "Specific.Karyasiddhi.OwnerAndBenefic",
+    "Specific.Kshama.OwnerAndBenefic",
+    "Specific.Mahatmya.OwnerAndBenefic",
+    "Specific.Manmatha.OwnerAndBenefic",
+    "Specific.Mitra.OwnerOrBenefic",
+    "Specific.Paniyapatana.MaleficContact",
+    "Specific.Paradesa.OwnerAndBenefic",
+    "Specific.Pitrivya.OwnerAndBenefic",
+    "Specific.Prasuti.OwnerAndBenefic",
+    "Specific.Preeti.OwnerAndBenefic",
+    "Specific.Punya.BadHouse",
+    "Specific.Punya.LateCancellation",
+    "Specific.Punya.StrongAndSupported",
+    "Specific.Rajya.SahamaAndLordSupport",
+    "Specific.Ripu.MaleficLimitsSymbolism",
+    "Specific.Roga.BeneficLordAndContacts",
+    "Specific.Roga.MaleficLordAndContacts",
+    "Specific.Samarthata.OwnerOrBenefic",
+    "Specific.Sanmati.OwnerAndBenefic",
+    "Specific.Santapa.ConflictingQuality",
+    "Specific.Santapa.OwnerAndBenefic",
+    "Specific.Shastra.OwnerAndBenefic",
+    "Specific.Shraddha.OwnerAndBenefic",
+    "Specific.Upaya.OwnerAndBenefic",
+    "Specific.Ushtra.OwnerAndBenefic",
+    "Specific.Vanij.OwnerAndBenefic",
+    "Specific.Vidya.OwnerAndBenefic",
+    "Specific.Vyapara.OwnerAndBenefic",
+    "Specific.Vyasana.MaleficContact",
+    "Specific.Yashas.BeneficLord",
+    "Specific.Yashas.EighthAndAfflicted",
+    "Yadava.SupportAndVisibility"
+  ],
+  "formulaDifferencesFromOldPL9": [
+    {
+      "balabhadra": 117.44561992718278,
+      "currentName": "Punya",
+      "directedDifference": 0,
+      "oldName": "Punya",
+      "oldPL9": 117.44561992718278
+    },
+    {
+      "balabhadra": 57.06726279232987,
+      "currentName": "Vidya",
+      "directedDifference": 0,
+      "oldName": "Vidya",
+      "oldPL9": 57.06726279232987
+    },
+    {
+      "balabhadra": 287.26820902806287,
+      "currentName": "Yashas",
+      "directedDifference": 0,
+      "oldName": "Yasha",
+      "oldPL9": 287.26820902806287
+    },
+    {
+      "balabhadra": 144.24399578047354,
+      "currentName": "Mitra",
+      "directedDifference": -95.39012480315944,
+      "oldName": "Mitra",
+      "oldPL9": 239.63412058363298
+    },
+    {
+      "balabhadra": 142.94256791030432,
+      "currentName": "Vivaha",
+      "directedDifference": 0,
+      "oldName": "Vivaha",
+      "oldPL9": 142.94256791030432
+    },
+    {
+      "balabhadra": 191.87808422490343,
+      "currentName": "Preeti",
+      "directedDifference": 0,
+      "oldName": "Preeti",
+      "oldPL9": 191.87808422490343
+    },
+    {
+      "balabhadra": 288.2505420312214,
+      "currentName": "Suta",
+      "directedDifference": 0,
+      "oldName": "Putra",
+      "oldPL9": 288.2505420312214
+    },
+    {
+      "balabhadra": 139.07800169609223,
+      "currentName": "Karma",
+      "directedDifference": 0,
+      "oldName": "Karma",
+      "oldPL9": 139.07800169609223
+    },
+    {
+      "balabhadra": 139.07800169609223,
+      "currentName": "Vyapara",
+      "directedDifference": 0,
+      "oldName": "Vyapara",
+      "oldPL9": 139.07800169609223
+    },
+    {
+      "balabhadra": 200.17018339869807,
+      "currentName": "Artha",
+      "directedDifference": 0,
+      "oldName": "Artha",
+      "oldPL9": 200.17018339869807
+    },
+    {
+      "balabhadra": 289.077583892114,
+      "currentName": "Labha",
+      "directedDifference": 0,
+      "oldName": "Labha",
+      "oldPL9": 289.077583892114
+    },
+    {
+      "balabhadra": 28.04959579548847,
+      "currentName": "Roga",
+      "directedDifference": -91.6797850050221,
+      "oldName": "Roga",
+      "oldPL9": 119.72938080051057
+    },
+    {
+      "balabhadra": 164.09737536845412,
+      "currentName": "Matri",
+      "directedDifference": 0,
+      "oldName": "Matri",
+      "oldPL9": 164.09737536845412
+    },
+    {
+      "balabhadra": 344.918559367937,
+      "currentName": "Pitri",
+      "directedDifference": 0,
+      "oldName": "Pitri",
+      "oldPL9": 344.918559367937
+    },
+    {
+      "balabhadra": 53.94563824473903,
+      "currentName": "Bandhu",
+      "directedDifference": 0,
+      "oldName": "Bandhu",
+      "oldPL9": 53.94563824473903
+    },
+    {
+      "balabhadra": 60.77760259046718,
+      "currentName": "Bhratri",
+      "directedDifference": 0,
+      "oldName": "Bhratri",
+      "oldPL9": 60.77760259046718
+    },
+    {
+      "balabhadra": 344.918559367937,
+      "currentName": "Rajya",
+      "directedDifference": 0,
+      "oldName": "Rajya",
+      "oldPL9": 344.918559367937
+    },
+    {
+      "balabhadra": 56.6736450397178,
+      "currentName": "Shastra",
+      "directedDifference": 0,
+      "oldName": "Sastra",
+      "oldPL9": 56.6736450397178
+    },
+    {
+      "balabhadra": 351.9047501297399,
+      "currentName": "Shraddha",
+      "directedDifference": 0,
+      "oldName": "Sraddha",
+      "oldPL9": 351.9047501297399
+    },
+    {
+      "balabhadra": 152.42582845084263,
+      "currentName": "Paradesa",
+      "directedDifference": 0,
+      "oldName": "Paradesa",
+      "oldPL9": 152.42582845084263
+    }
+  ],
+  "liveTransitEvents35DaysIncludingNodes": 16,
+  "maxTransitResidualDegrees": 4.714422630058834e-09,
+  "monthlyActivationRecords": 4512,
+  "monthlyAnnualPointRowsChecked": 4512,
+  "natalAnnualMonthlyCharts": 14,
+  "numericRowsChecked": 5640,
+  "totalNumericRowsPerChart": 376,
+  "verifiedClassicalFormulas": 73,
+  "date": "2026-12-05",
+  "policy": {
+    "runtimeFormulaMethod": "Balabhadra, one canonical reading, no user selector",
+    "astronomy": "unchanged Lahiri/mean-node/PL9 time and geometry",
+    "mandi": "removed from active Swift computation and UI",
+    "gulika": "retained seasonal calculation",
+    "strictSubset": "documented source readings are excluded by strictManifestation; conditional criterion evaluation remains reproducible",
+    "appleBuild": "not executed: macOS/Xcode unavailable",
+    "hostedNativeTests": "source typechecked, not executed in Apple host"
+  },
+  "source": {
+    "author": "Balabhadra",
+    "edition": "Martin Gansten, The Jewel of Annual Astrology, Brill 2020",
+    "chapters": [
+      "2.3",
+      "2.5",
+      "3",
+      "4.1–4.7",
+      "7–8 (period/month context)"
+    ],
+    "pdfSha256": "3ca9e7ca00ca4651a0c281a4a18cd2db4abdbfaae7f2533ce38d9bae43c3d4a6"
+  },
+  "tests": {
+    "coreDebug": {
+      "tests": 265,
+      "failures": 0
+    },
+    "coreRelease": {
+      "tests": 265,
+      "failures": 0
+    },
+    "newCoreTests": 49,
+    "existingCoreTests": 216,
+    "primaryPL9PresenceMatches": 24,
+    "primaryPL9PairMatches": 54,
+    "monthlyPL9Recalculations": 36,
+    "staticXcodeProject": "pass,64 objects,3 targets",
+    "swiftUISyntax": "pass"
+  }
+}

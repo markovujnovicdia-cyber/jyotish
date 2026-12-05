@@ -7,9 +7,6 @@ public struct GulikaResult: Codable, Sendable {
     /// Monday = 0 … Sunday = 6, matching Python datetime.weekday().
     public let weekdayForLord: Int
     public let periodStart: Date
-    public let mandiLongitude: Double?
-    /// Fixed ghatika method retained separately from the seasonal Gulika method.
-    public let mandiGhatikas: Double?
 }
 
 public struct NatalSpecialPoints: Codable, Sendable {
@@ -131,8 +128,7 @@ public enum SpecialPoints {
         }
     }
 
-    /// Testable pure seasonal Gulika segmentation, with Mandi returned as a
-    /// distinct fixed-ghatika alternative exactly as in the original wrapper.
+    /// Testable pure seasonal Gulika segmentation.
     public static func gulika(birthDate: Date, weekday: Int, sunrise: Date, sunset: Date,
                                previousSunset: Date, nextSunrise: Date,
                                ascendantAt: (Date) throws -> Double) throws -> GulikaResult {
@@ -163,13 +159,8 @@ public enum SpecialPoints {
         let segmentIndex = NatalMath.modulo(6 - sequenceStart, 7)
         let segmentStart = periodStart.addingTimeInterval(
             periodEnd.timeIntervalSince(periodStart) / 8 * Double(segmentIndex))
-        let dayGhatikas = [22.0, 18, 14, 10, 6, 2, 26]
-        let nightGhatikas = [6.0, 2, 26, 22, 18, 14, 10]
-        let ghatikas = (isDay ? dayGhatikas : nightGhatikas)[weekdayForLord]
-        let mandiDate = periodStart.addingTimeInterval(ghatikas * 24 * 60)
         return GulikaResult(longitude: try ascendantAt(segmentStart), isDayBirth: isDay,
                             segmentNumber: segmentIndex + 1, weekdayForLord: weekdayForLord,
-                            periodStart: periodStart, mandiLongitude: try ascendantAt(mandiDate),
-                            mandiGhatikas: ghatikas)
+                            periodStart: periodStart)
     }
 }

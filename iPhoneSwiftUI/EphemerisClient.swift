@@ -121,11 +121,14 @@ struct CalculationOutput: Sendable {
     let annualStrength: [PlanetaryStrengthRow]
     let monthlyStrength: [Int: [PlanetaryStrengthRow]]
     let usesSwissGeometry: Bool
+    var natalSahamas: SahamaAnalysisReport? = nil
+    var annualSahamas: SahamaAnalysisReport? = nil
+    var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
 }
 
 enum NativeCalculations {
-    // The app exposes one tested profile. Legacy core options remain only for
-    // numerical regression/reference tests and cannot be chosen by a request.
+    // The existing ephemeris and PL9 return calculations stay fixed. The
+    // expanded Sahama pipeline uses one Balabhadra method, without selectors.
     static let pl9TimeConvention = EphemerisTimeConvention.parasharaLight2000
     static func calculate(_ request: CalculationRequest) throws -> CalculationOutput {
         try Task.checkCancellation()
@@ -157,8 +160,17 @@ enum NativeCalculations {
         var shadbalaError: String?
         var annualStrength: [PlanetaryStrengthRow] = []
         var monthlyStrength: [Int: [PlanetaryStrengthRow]] = [:]
+        var natalSahamas: SahamaAnalysisReport?
+        var annualSahamas: SahamaAnalysisReport?
+        var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
+        let needsSahamas = [.natal, .annual, .masa].contains(request.kind)
+        let natalSahamaContext = needsSahamas ? try sahamaContext(chart: natal, person: person) : nil
         switch request.kind {
         case .natal:
+            if let context = natalSahamaContext {
+                natalSahamas = try SahamaAnalysisEngine.analyze(context: context, natalContext: context,
+                                                               frame: .natal, calculateTiming: false)
+            }
             special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeConvention: timeConvention)
             do {
                 natalShadbala = try Shadbala.calculate(chart: natal, latitude: person.latitude,
@@ -187,16 +199,57 @@ enum NativeCalculations {
             if let annual {
                 annualTajika = try TajikaChartReport(chart: annual.chart)
                 annualStrength = try PlanetaryStrength.calculate(chart: annual.chart, isDaytime: annual.isDay)
+                let context = try sahamaContext(chart: annual.chart, person: person,
+                    yearLord: annual.varsheshwara.winner?.planet, munthaLord: annual.munthaLord,
+                    isDay: annual.isDay)
+                annualSahamas = try SahamaAnalysisEngine.analyze(context: context,
+                    natalContext: natalSahamaContext, frame: .annual, periodEnd: annual.nextReturnDate,
+                    periods: annual.muddaDasha)
             }
-            if request.kind == .masa, let annual, let sun = natal.positions["Sunce"] {
-                months = try Annual.masa(natalSunLongitude: sun.longitude, annualJulianDay: annual.chart.julianDay, latitude: person.latitude, longitude: person.longitude,
+            if let annual, let sun = natal.positions["Sunce"] {
+                let allMonths = try Annual.masa(natalSunLongitude: sun.longitude, annualJulianDay: annual.chart.julianDay, latitude: person.latitude, longitude: person.longitude,
                                          nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention,
                                          annualContext: annual)
-                for month in months {
+                var activations: [String: [SahamaMonthlyActivation]] = [:]
+                for month in allMonths {
+                    try Task.checkCancellation()
+                    let context = try sahamaContext(chart: month.chart, person: person,
+                        yearLord: annual.varsheshwara.winner?.planet, munthaLord: month.munthaLord)
+                    let monthlyValues = SahamaCalculator.calculate(context: context, includeDerived: true)
+                    let annualValues = Dictionary(uniqueKeysWithValues: (annualSahamas?.rows ?? []).map { ($0.id, $0) })
+                    for value in monthlyValues {
+                        guard let monthlyLongitude = value.longitude,
+                              let annualRow = annualValues[value.id], let annualLongitude = annualRow.calculation.longitude,
+                              let annualLord = annualRow.lord else { continue }
+                        let monthlyLord = Astro.signLords[Int(monthlyLongitude / 30)]
+                        guard let yearLordPoint = month.chart.positions[annualLord],
+                              let monthLordPoint = month.chart.positions[monthlyLord] else { continue }
+                        activations[value.id, default: []].append(SahamaMonthlyActivation(
+                            monthNumber: month.monthNumber, date: month.returnDate,
+                            monthlyLongitude: monthlyLongitude, annualLongitude: annualLongitude,
+                            annualLord: annualLord, monthlyLord: monthlyLord,
+                            annualLordHouse: Astro.house(sign: yearLordPoint.signIndex, ascendantSign: month.chart.ascendantSign),
+                            monthlyLordHouse: Astro.house(sign: monthLordPoint.signIndex, ascendantSign: month.chart.ascendantSign),
+                            annualLordLongitude: yearLordPoint.longitude, monthlyLordLongitude: monthLordPoint.longitude,
+                            annualPointAspects: try SahamaAspectEngine.analyze(positions: month.chart.positions,
+                                targetLongitude: annualLongitude, targetLord: annualLord)))
+                    }
+                }
+                annualSahamas?.monthlyActivations = activations
+                if request.kind == .masa { months = allMonths }
+                for (index, month) in months.enumerated() {
                     try Task.checkCancellation()
                     monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart)
                     monthlyStrength[month.monthNumber] = try PlanetaryStrength.calculate(
                         chart: month.chart, isDaytime: Varsheshwara.parasharaLightDaytime(chart: month.chart))
+                    let context = try sahamaContext(chart: month.chart, person: person,
+                        yearLord: annual.varsheshwara.winner?.planet, munthaLord: month.munthaLord)
+                    var report = try SahamaAnalysisEngine.analyze(context: context,
+                        natalContext: natalSahamaContext, frame: .monthly,
+                        periodEnd: index + 1 < months.count ? months[index + 1].returnDate : annual.nextReturnDate,
+                        annualReport: annualSahamas, calculateTiming: false)
+                    report.monthlyActivations = activations
+                    monthlySahamas[month.monthNumber] = report
                 }
             }
         case .transit:
@@ -216,7 +269,21 @@ enum NativeCalculations {
                                  annualTajika: annualTajika, monthlyTajika: monthlyTajika,
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,
-                                 usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind))
+                                 usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind),
+                                 natalSahamas: natalSahamas, annualSahamas: annualSahamas, monthlySahamas: monthlySahamas)
+    }
+
+    private static func sahamaContext(chart: Chart, person: Person, yearLord: String? = nil,
+                                      munthaLord: String? = nil, isDay: Bool? = nil) throws -> SahamaChartContext {
+        let cusps = try abs(person.latitude) > 65
+            ? Ephemeris.sripatiCuspsWithSwissGeometry(julianDay: chart.julianDay, latitude: person.latitude,
+                                                     longitude: person.longitude, timeConvention: pl9TimeConvention)
+            : Ephemeris.sripatiCusps(julianDay: chart.julianDay, latitude: person.latitude,
+                                     longitude: person.longitude, timeConvention: pl9TimeConvention)
+        return try SahamaChartContext(chart: chart,
+            isDay: isDay ?? Varsheshwara.parasharaLightDaytime(chart: chart),
+            latitude: person.latitude, longitude: person.longitude, houseCusps: cusps,
+            yearLord: yearLord, munthaLord: munthaLord)
     }
 }
 

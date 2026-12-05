@@ -5,6 +5,16 @@
 	};
 	objectVersion = 56;
 	objects = {
+		C7630CF9BA9644E6A7E29120 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "SahamaViews.swift";
+			sourceTree = "<group>";
+		};
+		C7630CF9BA9644E6A7E29121 = {
+			isa = "PBXBuildFile";
+			fileRef = C7630CF9BA9644E6A7E29120;
+		};
 		6FBA00191AAED6E9E03AECD3 = {
 			isa = "PBXFileReference";
 			lastKnownFileType = "sourcecode.swift";
@@ -138,6 +148,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				C7630CF9BA9644E6A7E29121,
 				677F1A3A640BC12ABA44CA58,
 				7B2DB6A692BDA2489241D3F6,
 				5BA28F62CF7475425F7F3A7C,
@@ -505,6 +516,7 @@
 				587A40D53A8AF550885F948C,
 				E1C897A699EFD3A77D169AF8,
 				4418EDA2C6D430064FA6F960,
+				C7630CF9BA9644E6A7E29120,
 				6CAEE48562FAF1D945B117C8,
 				F2CC60288139C99A7B8390B2,
 				3EE45CF8324D3C77C96FC0C3,

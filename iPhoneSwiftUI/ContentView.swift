@@ -42,6 +42,8 @@ struct ContentView: View {
     @State private var showPeople = false
     @State private var showLicenses = false
     @State private var editing: Person?
+    @AppStorage("sahama-upgrade-acknowledged-v1") private var sahamaUpgradeAcknowledged = false
+    @State private var showSahamaUpgrade = false
 
     init() {
         let testing = ProcessInfo.processInfo.arguments.contains("-ui-testing-reset")
@@ -163,6 +165,15 @@ struct ContentView: View {
                 .desktopSheetSize()
         }
         .sheet(isPresented: $showLicenses) { LicenseView().desktopSheetSize() }
+        .onAppear {
+            if !store.people.isEmpty && !sahamaUpgradeAcknowledged { showSahamaUpgrade = true }
+            if store.people.isEmpty { sahamaUpgradeAcknowledged = true }
+        }
+        .alert("Sahame su nadograđene", isPresented: $showSahamaUpgrade) {
+            Button("U redu") { sahamaUpgradeAcknowledged = true }
+        } message: {
+            Text("Sahame se sada računaju Balabhadrinom metodom. Podaci rođenja su sačuvani.")
+        }
         .task(id: request) {
             if let request { await calculations.calculate(request) }
         }
@@ -286,7 +297,8 @@ struct ContentView: View {
         switch screen {
         case .natal:
             NatalView(chart: output.natal, special: output.specialPoints,
-                      shadbala: output.natalShadbala, shadbalaError: output.shadbalaError)
+                      shadbala: output.natalShadbala, shadbalaError: output.shadbalaError,
+                      sahamas: output.natalSahamas, zoneID: person.timeZone)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("natal-results")
         case .dasha:
@@ -294,11 +306,11 @@ struct ContentView: View {
         case .annual:
             if let annual = output.annual {
                 AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika,
-                           strength: output.annualStrength)
+                           strength: output.annualStrength, sahamas: output.annualSahamas)
             }
         case .masa:
             MasaView(months: output.months, zoneID: person.timeZone, tajikaReports: output.monthlyTajika,
-                     strengthReports: output.monthlyStrength)
+                     strengthReports: output.monthlyStrength, sahamaReports: output.monthlySahamas)
         case .transit:
             if let transit = output.transit {
                 TransitComparisonView(natal: output.natal, transit: transit, date: referenceDate, zoneID: person.timeZone)
@@ -337,6 +349,8 @@ private struct NatalView: View {
     let special: NatalSpecialPoints?
     let shadbala: [ShadbalaRow]?
     let shadbalaError: String?
+    let sahamas: SahamaAnalysisReport?
+    let zoneID: String
     @State private var varga: Varga = .d1
     var body: some View {
         DataCard {
@@ -356,6 +370,7 @@ private struct NatalView: View {
                 GulikaRows(gulika: special.gulika, error: special.gulikaError)
             }
         }
+        if let sahamas { SahamaReportView(report: sahamas, zoneID: zoneID, title: "Natalne sahame") }
     }
 }
 
@@ -667,10 +682,8 @@ private struct GulikaRows: View {
     var body: some View {
         if let gulika {
             LabeledContent("Gulika", value: AstroMath.position(gulika.longitude))
-            if let mandi = gulika.mandiLongitude { LabeledContent("Mandi", value: AstroMath.position(mandi)) }
-            if let ghatikas = gulika.mandiGhatikas { LabeledContent("Mandi · ghatike", value: String(format: "%.2f", ghatikas)) }
         } else if let error {
-            Text("Gulika / Mandi: \(error)").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            Text("Gulika: \(error)").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }
 }
@@ -817,6 +830,7 @@ private struct AnnualView: View {
     let zoneID: String
     let tajika: TajikaChartReport?
     let strength: [PlanetaryStrengthRow]
+    let sahamas: SahamaAnalysisReport?
     @State private var fixedMuddaOffset = false
     private var muddaZoneID: String {
         ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedMuddaOffset)
@@ -833,7 +847,6 @@ private struct AnnualView: View {
             VStack(alignment: .leading, spacing: 16) {
                 summaryCard
                 specialCard
-                sahamsCard
             }
         } right: {
             VStack(alignment: .leading, spacing: 16) {
@@ -841,6 +854,7 @@ private struct AnnualView: View {
                 muddaCard
             }
         }
+        if let sahamas { SahamaReportView(report: sahamas, zoneID: zoneID, title: "Godišnje sahame") }
     }
 
     private var summaryCard: some View {
@@ -899,15 +913,6 @@ private struct AnnualView: View {
         }
     }
 
-    private var sahamsCard: some View {
-        DataCard {
-            Text("Sahami · 20 točaka").font(.headline)
-            ForEach(Sahams.order, id: \.self) { name in
-                if let value = annual.sahams[name] { LabeledContent(name, value: AstroMath.position(value)) }
-            }
-        }
-    }
-
     private var muddaCard: some View {
         DataCard {
             Text("Mudda daše").font(.headline)
@@ -938,6 +943,7 @@ private struct MasaView: View {
     let zoneID: String
     let tajikaReports: [Int: TajikaChartReport]
     let strengthReports: [Int: [PlanetaryStrengthRow]]
+    let sahamaReports: [Int: SahamaAnalysisReport]
     @State private var selectedMonth = 1
     @State private var fixedOffset = false
     private var reportZoneID: String {
@@ -976,6 +982,10 @@ private struct MasaView: View {
             ChartDataView(chart: month.chart)
             if let strength = strengthReports[month.monthNumber] {
                 PlanetStrengthCard(rows: strength, identifier: "monthly-planet-strength")
+            }
+            if let sahamas = sahamaReports[month.monthNumber] {
+                SahamaReportView(report: sahamas, zoneID: reportZoneID, title: "Mjesečne sahame")
+                    .id(month.monthNumber)
             }
             if let report = tajikaReports[month.monthNumber] {
                 MonitorColumns {
