@@ -47,6 +47,8 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 
 - Lahiri ayanamsha, siderealni zodijak, Mean Rahu/Ketu i Whole Sign kuće.
 - Natalna karta i stvarni sjevernoindijski dijagram; D1/D7/D9/D10/D12 za planete i lagnu.
+- Sažeti popis aktivnih natalnih yoga za D1, s nazivom i vrlo kratkim hrvatskim
+  značenjem. Jedan redak po obitelji; izračun zadržava sve pojedinačne formacije.
 - Nakshatre/pade, Arudha Lagna, Upapada, Darapada, Bhrigu Bindu i Gulika.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
@@ -63,6 +65,8 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
   birača varijanti. Svaki naziv ima jednu hrvatsku riječ u istom stupcu.
   Dostupni su natalna/godišnja/mjesečna analiza, brojčana snaga vladara,
   aspekti, uvjeti procjene, Kisima, Yadavina metoda i dopunski tranziti.
+  Mac popis stane u širinu prozora bez vodoravnog listanja; potpuni podaci
+  otvaraju se odabirom sahame.
   [Izvještaj nadogradnje](docs/SAHAMA_ANALYSIS_ENGINE.md) navodi formule,
   izvore, tekstualne odluke i opseg provjere.
 - Svih 12 Masa Praveša te zajednički natalni/tranzitni dijagram s kućama od lagne i Mjeseca.
@@ -70,11 +74,13 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Offline odabir mjesta rođenja iz 36.895 zapisa, s automatskim koordinatama i IANA zonom.
 - Lokalno spremanje, uređivanje i brisanje osoba; računanje u pozadini.
 
-Nativni prikazi sadrže podatke i izračune, bez astroloških interpretacija.
+Nativni prikazi sadrže podatke i izračune; natalne yoge imaju traženo kratko značenje.
 `OriginalPython/` ostaje nepromijenjen referentni izvor, uključujući njegove
 stare analize i izvještaje. Ostali Python moduli (primjerice sinastrija,
-Argala, Bhava Chalit, natalni yoga engine i PDF izvoz) nisu preneseni
+Argala, Bhava Chalit i PDF izvoz) nisu preneseni
 u ovu nativnu inačicu; njihov izvor nije uklonjen ni zamijenjen.
+Natalni yoga engine prenesen je prema postojećim formacijskim pravilima projekta.
+Opseg i provjere opisani su u [natalnim yogama](docs/NATAL_YOGAS.md).
 
 ## Testovi i provjerene razlike
 

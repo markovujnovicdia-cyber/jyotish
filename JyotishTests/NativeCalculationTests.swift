@@ -182,6 +182,11 @@ final class BirthInputTests: XCTestCase {
             person: person, kind: .natal, year: 2026, referenceDate: birth
         ))
         XCTAssertNil(natalOutput.shadbalaError)
+        XCTAssertEqual(natalOutput.natalYogas, try NatalYoga.calculate(chart: natalOutput.natal))
+        let yogaSummary = NatalYoga.summary(natalOutput.natalYogas)
+        XCTAssertFalse(yogaSummary.isEmpty)
+        XCTAssertEqual(Set(yogaSummary.map(\.familyID)).count, yogaSummary.count)
+        XCTAssertTrue(yogaSummary.allSatisfy { (2...6).contains($0.meaning.split(separator: " ").count) })
         let sb = try XCTUnwrap(natalOutput.natalShadbala)
         XCTAssertEqual(sb.map(\.planet), PlanetaryStrength.planets)
         XCTAssertEqual(Set(sb.map(\.rank)), Set(1...7))

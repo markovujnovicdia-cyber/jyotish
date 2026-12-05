@@ -124,6 +124,7 @@ struct CalculationOutput: Sendable {
     var natalSahamas: SahamaAnalysisReport? = nil
     var annualSahamas: SahamaAnalysisReport? = nil
     var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
+    var natalYogas: [NatalYogaResult] = []
 }
 
 enum NativeCalculations {
@@ -163,10 +164,12 @@ enum NativeCalculations {
         var natalSahamas: SahamaAnalysisReport?
         var annualSahamas: SahamaAnalysisReport?
         var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
+        var natalYogas: [NatalYogaResult] = []
         let needsSahamas = [.natal, .annual, .masa].contains(request.kind)
         let natalSahamaContext = needsSahamas ? try sahamaContext(chart: natal, person: person) : nil
         switch request.kind {
         case .natal:
+            natalYogas = try NatalYoga.calculate(chart: natal)
             if let context = natalSahamaContext {
                 natalSahamas = try SahamaAnalysisEngine.analyze(context: context, natalContext: context,
                                                                frame: .natal, calculateTiming: false)
@@ -270,7 +273,8 @@ enum NativeCalculations {
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,
                                  usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind),
-                                 natalSahamas: natalSahamas, annualSahamas: annualSahamas, monthlySahamas: monthlySahamas)
+                                 natalSahamas: natalSahamas, annualSahamas: annualSahamas, monthlySahamas: monthlySahamas,
+                                 natalYogas: natalYogas)
     }
 
     private static func sahamaContext(chart: Chart, person: Person, yearLord: String? = nil,

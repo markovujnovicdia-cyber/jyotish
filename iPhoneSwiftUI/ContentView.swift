@@ -299,7 +299,7 @@ struct ContentView: View {
         case .natal:
             NatalView(chart: output.natal, special: output.specialPoints,
                       shadbala: output.natalShadbala, shadbalaError: output.shadbalaError,
-                      sahamas: output.natalSahamas, zoneID: person.timeZone)
+                      sahamas: output.natalSahamas, yogas: output.natalYogas, zoneID: person.timeZone)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("natal-results")
         case .dasha:
@@ -351,6 +351,7 @@ private struct NatalView: View {
     let shadbala: [ShadbalaRow]?
     let shadbalaError: String?
     let sahamas: SahamaAnalysisReport?
+    let yogas: [NatalYogaResult]
     let zoneID: String
     @State private var varga: Varga = .d1
     var body: some View {
@@ -360,6 +361,7 @@ private struct NatalView: View {
             }.pickerStyle(.menu)
         }
         ChartDataView(chart: chart, varga: varga)
+        NatalYogaCard(yogas: NatalYoga.summary(yogas))
         ShadbalaCard(rows: shadbala, error: shadbalaError)
         if let special {
             DataCard {
@@ -372,6 +374,32 @@ private struct NatalView: View {
             }
         }
         if let sahamas { SahamaReportView(report: sahamas, zoneID: zoneID, title: "Natalne sahame") }
+    }
+}
+
+private struct NatalYogaCard: View {
+    let yogas: [NatalYogaResult]
+
+    var body: some View {
+        DataCard {
+            Text("Natalne yoge · D1").font(.headline)
+            ForEach(yogas) { yoga in
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(yoga.name).fontWeight(.semibold).fixedSize()
+                        Spacer(minLength: 8)
+                        Text(yoga.meaning).fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(yoga.name).fontWeight(.semibold)
+                        Text(yoga.meaning)
+                    }
+                }
+                .font(.body)
+                .accessibilityElement(children: .combine)
+                if yoga.id != yogas.last?.id { Divider() }
+            }
+        }
     }
 }
 

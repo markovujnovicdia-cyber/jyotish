@@ -59,7 +59,7 @@ struct SahamaReportView: View {
             filters
             Text("\(rows.count) / \(report.rows.count)").font(.subheadline).monospacedDigit()
             if wide && !typeSize.isAccessibilitySize {
-                horizontalTable
+                desktopRows
             } else {
                 compactRows
             }
@@ -131,67 +131,61 @@ struct SahamaReportView: View {
         }
     }
 
-    private var horizontalTable: some View {
-        ScrollView(.horizontal) {
-            VStack(alignment: .leading, spacing: 0) {
-                tableHeader
-                Divider()
-                ForEach(rows) { row in
-                    Button { selected = row } label: { tableRow(row) }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("sahama-\(row.id)")
-                    Divider()
+    /// Essential data stays within the available width. The complete result
+    /// is opened by selecting the row instead of panning across columns.
+    private var desktopRows: some View {
+        LazyVStack(alignment: .leading, spacing: 10) {
+            ForEach(rows) { row in
+                Button { selected = row } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(alignment: .firstTextBaseline, spacing: 16) {
+                            Text(row.calculation.definition.displayName)
+                                .font(.headline)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Text(position(row.calculation.longitude))
+                                .monospacedDigit()
+                                .multilineTextAlignment(.trailing)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .trailing)
+                            Image(systemName: "chevron.right")
+                                .accessibilityHidden(true)
+                        }
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: 16) {
+                                desktopSummaryValues(row)
+                            }
+                            .fixedSize(horizontal: true, vertical: false)
+                            VStack(alignment: .leading, spacing: 4) {
+                                desktopSummaryValues(row)
+                            }
+                        }
+                        .foregroundStyle(AppPalette.secondaryText)
+                    }
+                    .font(.body)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                    .padding(.vertical, 4)
                 }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("sahama-\(row.id)")
+                Divider()
             }
+            if rows.isEmpty { Text("Nema rezultata.") }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var tableHeader: some View {
-        HStack(alignment: .top, spacing: 14) {
-            Group {
-                cell("Sahama", width: 270)
-                cell("Longituda", width: 190)
-                cell("Kuća", width: 48)
-                cell("Nakshatra", width: 120)
-                cell("Pada", width: 45)
-                cell("Vladar", width: 90)
-                cell("Kuća vladara", width: 90)
-            }
-            Group {
-                cell("Natalni potencijal", width: 160)
-                cell("Snaga", width: 140)
-                cell("Manifestacija", width: 190)
-                cell("Kvaliteta", width: 140)
-                cell("Aktivacija", width: 150)
-            }
-        }.font(.subheadline.bold()).padding(.vertical, 10)
-    }
-
-    private func tableRow(_ row: SahamaAnalysisResult) -> some View {
-        HStack(alignment: .top, spacing: 14) {
-            Group {
-                cell(row.calculation.definition.displayName, width: 270)
-                cell(position(row.calculation.longitude), width: 190)
-                cell(integer(row.house), width: 48)
-                cell(row.nakshatra ?? "—", width: 120)
-                cell(integer(row.pada), width: 45)
-                cell(row.lord ?? "—", width: 90)
-                cell(integer(row.lordHouse), width: 90)
-            }
-            Group {
-                cell(row.natalStrength?.conclusion.label ?? "—", width: 160)
-                cell(row.strength?.conclusion.label ?? "—", width: 140)
-                cell(row.manifestation?.classification.label ?? "—", width: 190)
-                cell(row.manifestation?.quality.label ?? "—", width: 140)
-                cell(row.mainActivationDate.map { BirthMoment.display($0, zoneID: zoneID) } ?? "—", width: 150)
-            }
+    @ViewBuilder private func desktopSummaryValues(_ row: SahamaAnalysisResult) -> some View {
+        Text("Kuća \(integer(row.house)) · \(row.lord ?? "—")")
+        if let strength = row.strength?.panchavargiya {
+            Text("Snaga \(strength, specifier: "%.2f")").monospacedDigit()
         }
-        .foregroundStyle(.primary).font(.body).monospacedDigit().padding(.vertical, 12)
+        Text(row.manifestation?.classification.label ?? "—")
+            .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func cell(_ text: String, width: CGFloat) -> some View {
-        Text(text).fixedSize(horizontal: false, vertical: true).frame(width: width, alignment: .leading)
-    }
     private func position(_ value: Double?) -> String { value.map(AstroMath.positionDMS) ?? "—" }
     private func integer(_ value: Int?) -> String { value.map(String.init) ?? "—" }
 }
