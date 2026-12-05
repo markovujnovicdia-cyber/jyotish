@@ -48,8 +48,16 @@ public struct TransitComparisonView: View {
             .pickerStyle(.segmented)
             .accessibilityIdentifier("transit-reference")
             HStack(spacing: 16) {
-                Label("N · natalno", systemImage: "circle.fill").foregroundStyle(AppPalette.accent)
-                Label("T · tranzitno", systemImage: "diamond.fill").foregroundStyle(AppPalette.comparison)
+                Label {
+                    Text("N · natalno").foregroundStyle(AppPalette.natalPlanet)
+                } icon: {
+                    Image(systemName: "circle.fill").foregroundStyle(AppPalette.natalPlanet)
+                }
+                Label {
+                    Text("T · tranzitno").foregroundStyle(AppPalette.transitPlanet)
+                } icon: {
+                    Image(systemName: "diamond.fill").foregroundStyle(AppPalette.transitPlanet)
+                }
             }
             .font(.subheadline.weight(.semibold))
             TransitOverlayChart(natal: natal, rows: rows, referenceSign: referenceSign(), reference: reference)
@@ -104,10 +112,19 @@ private struct TransitPositionRow: View {
                         .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 }
             }
-            LabeledContent("N · natalno", value: position(natalPosition))
-                .font(.body).foregroundStyle(AppPalette.accent)
-            LabeledContent("T · tranzitno", value: String(format: "%@ · %.4f°", row.sign, row.degreeInSign))
-                .font(.body).foregroundStyle(AppPalette.comparison)
+            LabeledContent {
+                Text(position(natalPosition)).foregroundStyle(AppPalette.natalPlanet)
+            } label: {
+                Text("N · natalno").foregroundStyle(AppPalette.natalPlanet)
+            }
+            .font(.body)
+            LabeledContent {
+                Text(String(format: "%@ · %.4f°", row.sign, row.degreeInSign))
+                    .foregroundStyle(AppPalette.transitPlanet)
+            } label: {
+                Text("T · tranzitno").foregroundStyle(AppPalette.transitPlanet)
+            }
+            .font(.body)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { houseLabels }
                 VStack(alignment: .leading, spacing: 4) { houseLabels }
@@ -179,11 +196,11 @@ private struct TransitHouseCell: View {
             Text("\(sign)")
                 .font(.system(size: max(14, side * 0.036), weight: .semibold))
             if !natalLabels.isEmpty {
-                Text("N \(natalLabels)").foregroundStyle(AppPalette.accent)
+                Text("N \(natalLabels)").foregroundStyle(AppPalette.natalPlanet)
                     .font(.system(size: max(14, side * 0.041), weight: .bold))
             }
             if !transitLabels.isEmpty {
-                Text("T \(transitLabels)").foregroundStyle(AppPalette.comparison)
+                Text("T \(transitLabels)").foregroundStyle(AppPalette.transitPlanet)
                     .font(.system(size: max(14, side * 0.041), weight: .bold))
             }
         }

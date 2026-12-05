@@ -20,10 +20,15 @@ enum AppPalette {
     static let onAccent = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark ? .black : .white
     })
-    static let comparison = Color(uiColor: UIColor { traits in
+    static let natalPlanet = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 1.00, green: 0.83, blue: 0.47, alpha: 1)
+            : UIColor(red: 10.0 / 255, green: 58.0 / 255, blue: 128.0 / 255, alpha: 1)
+    })
+    static let transitPlanet = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.85, green: 0.72, blue: 1.00, alpha: 1)
-            : UIColor(red: 0.35, green: 0.10, blue: 0.49, alpha: 1)
+            : UIColor(red: 166.0 / 255, green: 43.0 / 255, blue: 5.0 / 255, alpha: 1)
     })
     static let secondaryText = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
