@@ -3,6 +3,16 @@
 Datum: 5. 12. 2026. Aplikacije za iPhone i Mac Catalyst koriste istu lokalnu
 računsku jezgru. Nadogradnja radi bez interneta ili AI servisa.
 
+Naknadna prilagodba prikaza: literatura i citati više se ne prikazuju uz
+sahame; izvorni metapodaci ostaju u jezgri. Mjesečevi tranziti prikazuju
+se samo uz tranzit drugog planeta do 24 protekla sata prije ili poslije.
+Pretraga uključuje dan izvan obiju granica razdoblja, a prikaz zadržava
+izvorni raspon. Mac detalji sada su široki najviše 640 točaka i ograničeni
+stvarnim prostorom prozora; duge vrijednosti prelamaju se uz zadržanu
+veličinu teksta. Nakon tih izmjena prolaze **274 testa u Debugu**, uključujući
+devet novih provjera vremenskog filtra. Appleov vizualni prikaz ovdje nije
+izvršen. Brojevi Debug/Release u nastavku opisuju prvotno izdanje jezgre.
+
 ## Jedan određeni izračun
 
 Aplikacija koristi **jednu Balabhadrinu metodu**. Nema izbora autora,

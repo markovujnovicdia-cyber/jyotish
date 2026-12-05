@@ -67,7 +67,7 @@ struct SahamaReportView: View {
         .accessibilityIdentifier("sahama-report")
         .sheet(item: $selected) { row in
             SahamaDetailView(row: row, report: report, zoneID: zoneID)
-                .desktopSheetSize()
+                .modifier(SahamaSheetFrame())
         }
     }
 
@@ -204,6 +204,33 @@ struct SahamaReportView: View {
     private func integer(_ value: Int?) -> String { value.map(String.init) ?? "—" }
 }
 
+private struct SahamaSheetFrame: ViewModifier {
+    @Environment(\.workspaceSize) private var workspaceSize
+    @ViewBuilder func body(content: Content) -> some View {
+        #if targetEnvironment(macCatalyst)
+        content
+            .frame(width: max(1, min(640, workspaceSize.width - 32)),
+                   height: max(1, min(720, workspaceSize.height - 64)))
+            .labeledContentStyle(SahamaDetailLabelStyle())
+        #else
+        content
+        #endif
+    }
+}
+
+private struct SahamaDetailLabelStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            configuration.label.foregroundStyle(AppPalette.secondaryText)
+            configuration.content
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 private struct SahamaCard<Content: View>: View {
     let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
@@ -253,9 +280,8 @@ private struct SahamaDetailView: View {
                     Group {
                         transitsSection
                         if report.frame != .natal { monthlySection }
-                        sourcesSection
                     }
-                }.padding().frame(maxWidth: 1180).frame(maxWidth: .infinity)
+                }.padding().frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(Color(uiColor: .systemGroupedBackground))
             .navigationTitle(row.calculation.definition.displayName)
@@ -271,7 +297,6 @@ private struct SahamaDetailView: View {
                 LabeledContent("Dnevna", value: formula.dayFormula)
                 LabeledContent("Noćna", value: formula.nightFormula)
                 LabeledContent("Korekcija", value: String(format: "%.0f°", row.calculation.appliedCorrection))
-                LabeledContent("Metoda", value: report.method.label)
             }
             LabeledContent("Longituda", value: row.calculation.longitude.map(AstroMath.positionDMS) ?? "—")
             LabeledContent("Kuća", value: row.house.map(String.init) ?? "—")
@@ -368,7 +393,6 @@ private struct SahamaDetailView: View {
                     Text(yoga.participants.joined(separator: " – "))
                     if !yoga.helpers.isEmpty { Text(yoga.helpers.joined(separator: ", ")).font(.subheadline) }
                     if !yoga.roles.isEmpty { Text(yoga.roles.joined(separator: " · ")).font(.subheadline) }
-                    ForEach(yoga.sourceReferences) { Text($0.citation).font(.subheadline).foregroundStyle(AppPalette.secondaryText) }
                 }
                 Divider()
             }
@@ -386,7 +410,6 @@ private struct SahamaDetailView: View {
                         ForEach(result.facts.keys.sorted(), id: \.self) { key in
                             LabeledContent(key, value: result.facts[key] ?? "—").font(.subheadline)
                         }
-                        Text(result.rule.source.citation).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                     }
                     Divider()
                 }
@@ -415,7 +438,6 @@ private struct SahamaDetailView: View {
                             Text(contribution.criterion).fontWeight(.semibold)
                             LabeledContent("Ispunjenost", value: contribution.supporting ? "1" : "0")
                             LabeledContent("Težina", value: String(format: "%.3f", contribution.weight))
-                            Text(contribution.ruleIDs.joined(separator: ", ")).font(.subheadline)
                         }
                     }
                 }
@@ -435,7 +457,6 @@ private struct SahamaDetailView: View {
                     if let arc = result.directedArc { LabeledContent("Usmjereni luk", value: String(format: "%.6f°", arc)) }
                     if let arc = result.obliqueArc { LabeledContent("Kosa ascenzija", value: String(format: "%.6f°", arc)) }
                     if let sign = result.targetSign { LabeledContent("Znak", value: Astro.signs[sign]) }
-                    Text(result.source.citation).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 }
             }
             if results.isEmpty { Text("—") }
@@ -504,22 +525,6 @@ private struct SahamaDetailView: View {
             if report.frame == .natal { Text("Natalna karta") }
         }
     }
-    private var sourcesSection: some View {
-        SahamaCard {
-            Text("Literatura").font(.headline)
-            ForEach(sources) { source in
-                Text(source.citation).textSelection(.enabled)
-            }
-        }
-    }
-    private var sources: [SahamaSourceReference] {
-        var all = row.calculation.sourceReferences + row.aspects.flatMap(\.sources)
-        all += row.manifestation?.rules.map(\.rule.source) ?? []
-        all += row.yogas.flatMap(\.sourceReferences)
-        all += row.timing.map(\.source)
-        var seen = Set<String>()
-        return all.filter { seen.insert($0.id).inserted }
-    }
     private func loadTransits() async {
         transitsLoading = true
         transitEvents = []
@@ -537,7 +542,7 @@ private struct SahamaDetailView: View {
         let selectedTargets = targets
         let nodes = includeNodes
         let work = Task.detached(priority: .userInitiated) {
-            try SahamaTransitEngine.events(targets: selectedTargets, interval: DateInterval(start: start, end: end),
+            try SahamaTransitEngine.displayEvents(targets: selectedTargets, interval: DateInterval(start: start, end: end),
                 includeNodes: nodes, timeConvention: NativeCalculations.pl9TimeConvention,
                 nodeConvention: .meanTropicalTrueAyanamsa)
         }

@@ -71,6 +71,58 @@ public enum SahamaTransitEngine {
         work: "Swiss Ephemeris", author: "Astrodienst / geometrijski izračun",
         chapter: "Dopunski tranziti", note: "Egzaktni aspekti fiksne točke; bez utjecaja na klasičnu procjenu.")
     private static let branches = [0, 60, 90, 120, 180, 240, 270, 300]
+    private static let moonWindow: TimeInterval = 24 * 3600
+
+    /// Look beyond both display boundaries so a corroborating planet just
+    /// outside the selected month/year still qualifies the lunar transit.
+    public static func displayEvents(targets: [SahamaTransitTarget], interval: DateInterval,
+                                      includeNodes: Bool = false,
+                                      timeConvention: EphemerisTimeConvention = .currentSwiss,
+                                      nodeConvention: LunarNodeConvention = .swissSidereal) throws -> [SahamaTransitEvent] {
+        try displayEvents(interval: interval) { searchInterval in
+            try events(targets: targets, interval: searchInterval, includeNodes: includeNodes,
+                       timeConvention: timeConvention, nodeConvention: nodeConvention)
+        }
+    }
+
+    static func displayEvents(interval: DateInterval,
+                              search: (DateInterval) throws -> [SahamaTransitEvent]) throws -> [SahamaTransitEvent] {
+        guard interval.start.timeIntervalSince1970.isFinite, interval.end.timeIntervalSince1970.isFinite,
+              interval.duration > 0, interval.duration <= 400 * 86400 else { throw SahamaTransitError.invalidInput }
+        var all = try search(interval)
+        let dataStart = Ephemeris.date(julianDay: Ephemeris.supportedJulianDays.lowerBound)
+        let dataEnd = Ephemeris.date(julianDay: Ephemeris.supportedJulianDays.upperBound).addingTimeInterval(-1)
+        let before = max(dataStart, interval.start.addingTimeInterval(-moonWindow))
+        if before < interval.start {
+            all = try search(DateInterval(start: before, end: interval.start)) + all
+        }
+        let after = min(dataEnd, interval.end.addingTimeInterval(moonWindow))
+        if after > interval.end {
+            all += try search(DateInterval(start: interval.end, end: after))
+        }
+        return displayEvents(all, within: interval)
+    }
+
+    /// Presentation rule for one Sahama's selected transit targets. Lunar
+    /// events need another transiting body within 24 elapsed hours either
+    /// side. Other lunar events cannot corroborate one another. Keep the
+    /// original event order and leave all astronomical results unchanged.
+    public static func displayEvents(_ events: [SahamaTransitEvent],
+                                      within interval: DateInterval? = nil) -> [SahamaTransitEvent] {
+        let otherDates = events.filter { $0.planet != "Mjesec" }.map(\.date).sorted()
+        return events.filter { event in
+            if let interval, event.date < interval.start || event.date >= interval.end { return false }
+            guard event.planet == "Mjesec" else { return true }
+            let earliest = event.date.addingTimeInterval(-moonWindow)
+            var low = 0, high = otherDates.count
+            while low < high {
+                let middle = low + (high - low) / 2
+                if otherDates[middle] < earliest { low = middle + 1 }
+                else { high = middle }
+            }
+            return low < otherDates.count && otherDates[low].timeIntervalSince(event.date) <= moonWindow
+        }
+    }
 
     /// A user-selected Sahama can provide six independent fixed targets.
     /// Every returned UTC instant can be formatted in the chart's civil zone.

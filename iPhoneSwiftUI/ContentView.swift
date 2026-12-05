@@ -135,6 +135,7 @@ struct ContentView: View {
                     .frame(maxWidth: 1180)
                     .frame(maxWidth: .infinity)
                     .environment(\.monitorLayout, window.size.width >= 820)
+                    .environment(\.workspaceSize, window.size)
                 }
                 .accessibilityIdentifier("calculation-results-scroll")
                 .background(Color(uiColor: .systemGroupedBackground))
@@ -1210,7 +1211,15 @@ private struct MonitorLayoutKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+private struct WorkspaceSizeKey: EnvironmentKey {
+    static let defaultValue = CGSize(width: 900, height: 700)
+}
+
 extension EnvironmentValues {
+    var workspaceSize: CGSize {
+        get { self[WorkspaceSizeKey.self] }
+        set { self[WorkspaceSizeKey.self] = newValue }
+    }
     var monitorLayout: Bool {
         get { self[MonitorLayoutKey.self] }
         set { self[MonitorLayoutKey.self] = newValue }

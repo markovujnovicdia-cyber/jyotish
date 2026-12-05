@@ -423,7 +423,7 @@ public enum SahamaManifestationEngine {
         let limiting = active.filter { $0.effect == .limits }
         var conflicts: [String] = []
         if !supporting.isEmpty && !limiting.isEmpty { conflicts.append("Istodobna podrška i ograničenje manifestacije.") }
-        if id == "Santapa" { conflicts.append("Saṃtāpa: izvor navodi nepovoljnost u obje opisane alternative (bilješka 77).") }
+        if id == "Santapa" { conflicts.append("Saṃtāpa: obje opisane alternative imaju nepovoljnu kvalitetu.") }
         let jadyaQualityConflict = id == "Jadya" && beneficConj && own && malefic
         if jadyaQualityConflict { conflicts.append("Jāḍya: istodobno su ispunjena posebna pravila suprotne kvalitete.") }
         let classification: SahamaManifestationClass

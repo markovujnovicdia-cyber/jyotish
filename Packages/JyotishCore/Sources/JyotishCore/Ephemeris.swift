@@ -112,11 +112,13 @@ public enum Ephemeris {
     }
     public static func julianDay(date: Date) -> Double { date.timeIntervalSince1970 / 86400 + 2440587.5 }
     public static func date(julianDay: Double) -> Date { Date(timeIntervalSince1970: (julianDay - 2440587.5) * 86400) }
+    /// Gregorian 1800-01-01 through 2400-01-01 (exclusive).
+    public static let supportedJulianDays = 2378496.5..<2597641.5
 
     private static func configure(julianDay: Double,
                                    timeConvention: EphemerisTimeConvention = .currentSwiss) throws {
         // Gregorian 1800-01-01 through 2400-01-01 (exclusive).
-        guard julianDay.isFinite, julianDay >= 2378496.5, julianDay < 2597641.5 else { throw EphemerisError.unsupportedDate }
+        guard julianDay.isFinite, supportedJulianDays.contains(julianDay) else { throw EphemerisError.unsupportedDate }
         guard let source = Bundle.module.url(forResource: "Ephemeris", withExtension: nil) else {
             throw EphemerisError.missingResources
         }
