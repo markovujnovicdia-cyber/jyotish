@@ -17,7 +17,6 @@ struct SahamaReportView: View {
     @State private var sort: SahamaSort = .name
     @State private var sign = -1
     @State private var lord = ""
-    @State private var category = SahamaCategory.classical.rawValue
     @State private var manifestation = ""
     @State private var selected: SahamaAnalysisResult?
 
@@ -25,7 +24,6 @@ struct SahamaReportView: View {
         report.rows.filter { row in
             (sign < 0 || row.calculation.longitude.map { Int($0 / 30) } == sign)
                 && (lord.isEmpty || row.lord == lord)
-                && (category.isEmpty || row.calculation.definition.category.rawValue == category)
                 && (manifestation.isEmpty || row.manifestation?.classification.label == manifestation)
         }.sorted { a, b in
             let fallback = a.calculation.definition.displayName.localizedStandardCompare(b.calculation.definition.displayName) == .orderedAscending
@@ -76,11 +74,6 @@ struct SahamaReportView: View {
             HStack {
                 Picker("Poredak", selection: $sort) {
                     ForEach(SahamaSort.allCases) { Text($0.rawValue).tag($0) }
-                }
-                Picker("Kategorija", selection: $category) {
-                    Text("Sve kategorije").tag("")
-                    Text(SahamaCategory.classical.label).tag(SahamaCategory.classical.rawValue)
-                    Text(SahamaCategory.derived.label).tag(SahamaCategory.derived.rawValue)
                 }
             }
             HStack {
@@ -248,7 +241,6 @@ private struct SahamaDetailView: View {
                         }
                         strengthSection(title: currentAnalysisTitle, strength: row.strength)
                         lordSection
-                        aspectsSection
                         yogasSection
                     }
                     Group {
@@ -324,34 +316,6 @@ private struct SahamaDetailView: View {
                 }
             } else { Text("—") }
         }
-    }
-    private var aspectsSection: some View { SahamaCard { Text("Tajika aspekti").font(.headline); aspectRows } }
-    private var aspectRows: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            ForEach(row.aspects) { aspect in
-                VStack(alignment: .leading, spacing: 6) {
-                    Group {
-                        Text(aspect.planet).fontWeight(.semibold)
-                        LabeledContent("Aspekt znaka", value: aspect.signAspectKind?.label ?? "Bez aspekta znaka")
-                        LabeledContent("Geometrija", value: "\(aspect.kind.label) · \(String(format: "%.0f°", aspect.angle))")
-                        LabeledContent("Odstupanje", value: String(format: "%.6f°", aspect.offset))
-                        LabeledContent("Snaga", value: String(format: "%.4f / 60", aspect.strength))
-                        LabeledContent("Orbis planeta", value: String(format: "%.0f°", aspect.ownOrb))
-                        LabeledContent("Unutar orbisa", value: aspect.withinSignOrb ? "Da" : "Ne")
-                    }
-                    Group {
-                        LabeledContent("Smjer aspekta", value: hand(aspect.hand))
-                        LabeledContent("Priroda planeta", value: nature(aspect.planetNature))
-                        LabeledContent("Priroda aspekta", value: aspectNature(aspect.aspectNature))
-                        LabeledContent("Odnos s vladarom", value: relationship(aspect.relationshipToLord))
-                        if let fraction = aspect.effectFraction {
-                            LabeledContent("Djelovanje", value: String(format: "%.2f×", fraction))
-                        }
-                    }
-                }
-                Divider()
-            }
-        }.font(.subheadline)
     }
     private var yogasSection: some View {
         SahamaCard {
@@ -453,10 +417,6 @@ private struct SahamaDetailView: View {
                     LabeledContent("Mjesečna sahama", value: AstroMath.positionDMS(month.monthlyLongitude))
                     LabeledContent("Godišnji vladar", value: "\(month.annualLord) · kuća \(month.annualLordHouse)")
                     LabeledContent("Mjesečni vladar", value: "\(month.monthlyLord) · kuća \(month.monthlyLordHouse)")
-                    ForEach(month.annualPointAspects.filter(\.effectiveSignContact)) { aspect in
-                        Text("\(aspect.planet) · \(aspect.signAspectKind?.label ?? aspect.kind.label) · \(String(format: "%.4f / 60", aspect.strength))")
-                            .font(.subheadline)
-                    }
                 }
                 Divider()
             }
@@ -501,32 +461,5 @@ private struct SahamaDetailView: View {
             transitError = error.localizedDescription
         }
         if !Task.isCancelled { transitsLoading = false }
-    }
-    private func hand(_ value: SahamaAspectHand) -> String {
-        switch value {
-        case .dexterBalabhadra: return "Dexter"
-        case .sinisterBalabhadra: return "Sinister"
-        case .undirected: return "—"
-        }
-    }
-    private func nature(_ value: SahamaPlanetNature) -> String {
-        switch value { case .benefic: return "Benefik"; case .malefic: return "Malefik"; case .unknown: return "—" }
-    }
-    private func aspectNature(_ value: SahamaAspectNature) -> String {
-        switch value {
-        case .friendly: return "Prijateljski"
-        case .hostile: return "Neprijateljski"
-        case .conditional: return "Uvjetno"
-        case .none: return "Bez aspekta"
-        }
-    }
-    private func relationship(_ value: SahamaLordRelationship) -> String {
-        switch value {
-        case .same: return "Vlastiti vladar"
-        case .friendly: return "Prijateljski"
-        case .neutral: return "Neutralan"
-        case .hostile: return "Neprijateljski"
-        case .unknown: return "—"
-        }
     }
 }

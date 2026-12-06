@@ -1,6 +1,6 @@
 # Sahama Analysis Engine — izvještaj nadogradnje
 
-Datum: 5. 12. 2026. Aplikacije za iPhone i Mac Catalyst koriste istu lokalnu
+Prvo izdanje: 5. 12. 2026.; katalog sužen 6. 12. 2026. Aplikacije za iPhone i Mac Catalyst koriste istu lokalnu
 računsku jezgru. Nadogradnja radi bez interneta ili AI servisa.
 
 Naknadna prilagodba prikaza: literatura i citati više se ne prikazuju uz
@@ -23,15 +23,15 @@ PL9 vremenski profil, postojeći izračuni povrataka i spremljeni podaci rođenj
 ostaju sačuvani. Postojećim korisnicima prikazuje se jednokratna obavijest o
 nadogradnji sahama, bez birača modela.
 
-**Svih 75 traženih klasičnih sahama ima izračunatu longitudu.** Dodatno se
-računa 300 obiteljskih izvedenih sahama (75 za oca, majku, braću i suprugu)
-i zadržana Labha: ukupno **376 zasebnih identiteta po karti**. Labha i
-Prapti nisu spojene iako imaju istu formulu. Broj 300 označuje primjene
-općeg pravila izvođenja, ne 300 zasebnih naziva izričito nabrojenih u knjizi.
+**Svih 75 traženih klasičnih sahama ima izračunatu longitudu.** To je cijeli
+aktualni katalog. Izvedene obiteljske sahame i dodatni identitet Labha potpuno
+su uklonjeni iz kataloga, formula i javnog API-ja za izvođenje. Nema skrivenog
+birača za njihovo ponovno uključivanje. Klasična Prapti ostaje, a povijesni
+regresijski `Sahams.calculate` s 20 PL9 vrijednosti ostaje nepromijenjen.
 
-Naziv i jedna hrvatska riječ nalaze se u istom stupcu, primjerice
-**Punya – Sreća**, **Vivaha – Brak**, **Preeti – Ljubav**. Značenje nema
-zaseban stupac. Jednako pravilo vrijedi za izvedene nazive.
+Naziv i opis u dvije hrvatske riječi nalaze se u istom stupcu, primjerice
+**Punya – Životna sreća**, **Vivaha – Bračno zajedništvo**, **Preeti – Ljubavna privrženost**. Značenje nema
+zaseban stupac.
 
 Mandi je uklonjen iz aktivnih Swift izračuna, rezultata i prikaza. Gulika
 ostaje izračunata sezonskom metodom. Izvorni Python arhiv i povijesni
@@ -41,8 +41,8 @@ referentni PDF/JSON podaci nisu prepravljani.
 
 - 75 klasičnih formula implementirano je brojčano; 73 imaju potvrđeno
   odabrano čitanje, a dvije slijede izričito zabilježenu tekstualnu odluku.
-- 300 izvedenih primjena pravila Tājikamuktāvali 33–34; Labha zadržana
-  kao postojeći dodatni identitet.
+- Aktualni popis i izračun sadrže samo 75 klasičnih identiteta; izvedene
+  primjene pravila Tājikamuktāvali 33–34 i dodatna Labha uklonjene su.
 - 56 klasičnih identiteta dodano je uz prethodnih 19 podudarnih klasičnih
   identiteta; prethodni dvadeseti naziv bio je Labha.
 - 70 različitih identifikatora pravila snage i procjene pojavljuje se u
@@ -127,11 +127,28 @@ zasebno povezivanje s postojećim periodima. Egzaktni tranziti dopunski su
 geometrijski pregled, s ponavljanjima zbog retrogradnosti; ne mijenjaju
 klasičnu snagu. Podržano je šest vrsta ciljeva i opcionalni čvorovi.
 
-iPhone koristi kompaktne retke, Mac vodoravnu tablicu i prilagodljiv prozor.
+iPhone i Mac koriste retke prilagođene širini i prilagodljiv prozor detalja.
 Sortiranje pokriva naziv, vladara, kuću, longitudu, snagu, manifestaciju i datum;
-filtri pokrivaju znak, vladara, kategoriju i procjenu. Detalji imaju formule,
-činjenice, aspekte, aktivne yoge, trag pravila, vrijeme, periode, tranzite,
-mjesece i izvore. Nema generativnih astroloških interpretacija.
+filtri pokrivaju znak, vladara i procjenu. Popis 75 klasičnih sahama nalazi
+se na dnu natalne, godišnje i mjesečne stranice. Detalji prikazuju formule,
+činjenice, aktivne yoge, vrijeme, periode, tranzite i mjesece. Popisi
+planetarnih aspekata uklonjeni su samo iz prikaza, uključujući mjesečne
+aktivacije; podaci, proračuni i utjecaj na pravila ostaju sačuvani. Literatura
+i popisi podržavajućih/ograničavajućih pravila ostaju izvan sučelja.
+Nema generativnih astroloških interpretacija.
+
+## Dovršavanje zaključaka (6. prosinca 2026.)
+
+Snaga sada provjerava svih pet dostojanstava iz odabrane Balabhadrine
+metode: znak, egzaltaciju, huddu, dekan i navamshu, uz aspekt lagne.
+Izvorni izostanak petog dostojanstva više ne ostavlja praznu procjenu.
+Romakina izričita negativna grana iz 4.6, str. 395 daje ograničenje kada
+njegovi uvjeti snage nisu ispunjeni, uz zajednički kriterij za izbjegavanje
+dvostrukog brojanja. Santapa daje nepovoljnu kvalitetu u obje izvorne
+alternative prema str. 413 i bilješci 77. Procjena uz dostupnu natalnu
+kartu ne koristi oznaku nedostajućih podataka kao zamjenu za izostanak
+aktivnog pravila. Nepoznati pomoćni ulazi i dalje ostaju odvojeni u tragu;
+nisu proizvoljno proglašeni ispunjenima ili neispunjenima.
 
 ## Granice klasičnih tvrdnji
 
@@ -144,7 +161,7 @@ Postojeći PL9 popisi yoga i aspekata nisu zamijenjeni tim novim tvrdnjama.
 Poglavlje 4.4 ima kritički sporne postupke miješanih ascenzija, pa nije dodana
 izmišljena korekcija longitude. Izvorno nepotpuna formula Munthae i sporne
 zasebne planetarne/kućne sahame iz 4.5 nisu pretvorene u lažne numeričke retke;
-implementirano je dokumentirano obiteljsko izvođenje. Helijakalna vidljivost
+izvedene sahame više nisu dio aplikacijskog kataloga. Helijakalna vidljivost
 ne izvodi se samo iz odsutnosti spaljenosti. Bez potvrđenih ulaza ta se
 pravila ne pretvaraju u pozitivnu ili negativnu tvrdnju. Na polarnim širinama
 nepostojeća kosa ascenzija nije zamijenjena nulom.
@@ -155,16 +172,24 @@ helijakalne opservacije ili koordinate koja se na polarnom krugu ne definira.
 
 ## Testovi i build
 
-- **265 XCTest testova, 0 pogrešaka, Debug i Release.** Od toga 49 novih
-  testova; izvornih 216 nastavlja prolaziti uz uklanjanje zahtjeva za Mandi.
+- **296 XCTest testova, 0 pogrešaka, aktualni Debug.** Povijesni prolaz
+  265 testova obuhvaćao je Debug i Release. Novi testovi pokrivaju svih
+  36 dekana, ranije neodređenu snagu, obje grane Santape i 900 rezultata
+  kroz natalne/godišnje/mjesečne kontekste, uz očuvane aspekte.
 - Računski primjeri iz knjige: Punya dan/noć, posebni vladari, izvorni
   primjeri Nakate i Yamaye, Tūkini numerički koeficijenti.
 - Provjereni su prelazak 0°, dodatni znak, ovisnosti, noćne iznimke, pravi
   predznak brzine, stacionarne točke, tri ponovljena prijelaza, granice
   orbisa, širine/polarna geometrija, sukobi i nedostajući natalni podaci.
-- Aplikacijski most: 75 klasičnih i 301 dodatni redak po karti; natalna,
-  godišnja, 12 mjesečnih i jedna polarna natalna karta: **5640 brojčanih
-  redaka**, **4512 godišnjih točaka u mjesečnim kartama** i **4512 aktivacija**.
+- Povijesna provjera aplikacijskog mosta prvog izdanja obuhvatila je
+  75 klasičnih i 301 dodatni redak po karti: **5640 brojčanih redaka**,
+  **4512 godišnjih točaka u mjesečnim kartama** i **4512 aktivacija**.
+  Aktualna provjera stvarnog mosta izvršena je ponovno nakon uklanjanja
+  dodataka: **5700 rezultata** za natalnu kartu te godišnje, svih 12
+  mjesečnih i godišnje točke u mjesečnim kartama za 2025.–2027.
+  Svaki popis ima 75 klasičnih sahama, izračunatu završnu procjenu,
+  brojčanu snagu, opis od dvije riječi i sedam aspekata u računu.
+  Svaka od tri godine zadržava 900 mjesečnih aktivacija i njihove aspekte.
 - Sve mjesečne sahame imaju šest odvojenih domena tranzitnih ciljeva.
   Stvarni Swiss primjer s čvorovima, 35 dana: 16 korijena; najveće
   odstupanje manje od 5e−9°.
@@ -185,85 +210,85 @@ Nove provjere računske integracije uključene su i u
 
 Guru, Mahatmya, Asha, Samarthata, Gaurava, Jivita, Jala, Manmatha, Kali, Kshama, Bandaka, Mrityu, Anyadara, Anyakarma, Vanij, Karyasiddhi, Prasuti, Santapa, Bala, Deha, Jadya, Paniyapatana, Ripu, Shaurya, Upaya, Daridra, Guruta, Jalapatha, Bandhana, Duhitri, Ashva, Bharya, Bandhamoksha, Duhkha, Pitrivya, Klesha, Gamagama, Gaja, Sanmati, Ghata, Ushtra, Chatushpada, Vyasana, Krishi, Drishti, Akhetaka, Bhritya, Anga, Prapti, Nidhi, Jnati, Rina, Buddhi, Garbha, Dhairya, Satya.
 
-## Svih 75 naziva s jednom hrvatskom riječju
+## Svih 75 naziva s opisom u dvije hrvatske riječi
 
 | Naziv |
 |---|
-| Punya – Sreća |
-| Guru – Učitelj |
-| Vidya – Znanje |
-| Yashas – Ugled |
-| Mitra – Prijateljstvo |
-| Mahatmya – Veličina |
-| Asha – Nada |
-| Samarthata – Snaga |
-| Bhratri – Braća |
-| Gaurava – Poštovanje |
-| Rajya – Vlast |
-| Pitri – Otac |
-| Matri – Majka |
-| Suta – Djeca |
-| Jivita – Život |
-| Jala – Sjaj |
-| Karma – Rad |
-| Roga – Bolest |
-| Manmatha – Želja |
-| Kali – Sukob |
-| Kshama – Strpljenje |
-| Shastra – Nauk |
-| Bandhu – Rodbina |
-| Bandaka – Ovisnost |
-| Mrityu – Smrt |
-| Paradesa – Inozemstvo |
-| Artha – Bogatstvo |
-| Anyadara – Preljub |
-| Anyakarma – Ropstvo |
-| Vanij – Trgovina |
-| Karyasiddhi – Uspjeh |
-| Vivaha – Brak |
-| Prasuti – Rođenje |
-| Santapa – Tjeskoba |
-| Shraddha – Vjera |
-| Preeti – Ljubav |
-| Bala – Vojska |
-| Deha – Tijelo |
-| Jadya – Smetenost |
-| Vyapara – Poslovanje |
-| Paniyapatana – Utapanje |
-| Ripu – Neprijatelji |
-| Shaurya – Junaštvo |
-| Upaya – Sredstva |
-| Daridra – Siromaštvo |
-| Guruta – Namjesništvo |
-| Jalapatha – Plovidba |
-| Bandhana – Zatočeništvo |
-| Duhitri – Kćeri |
-| Ashva – Konji |
-| Bharya – Supruga |
-| Bandhamoksha – Oslobođenje |
-| Duhkha – Patnja |
-| Pitrivya – Stric |
-| Klesha – Tegobe |
-| Gamagama – Putovanje |
-| Gaja – Slonovi |
-| Sanmati – Razboritost |
-| Ghata – Ubijanje |
-| Ushtra – Deve |
-| Chatushpada – Četveronošci |
-| Vyasana – Porok |
-| Krishi – Poljodjelstvo |
-| Drishti – Vid |
-| Akhetaka – Lov |
-| Bhritya – Sluge |
-| Anga – Tijelo |
-| Prapti – Dobitak |
-| Nidhi – Blago |
-| Jnati – Srodnici |
-| Rina – Dugovi |
-| Buddhi – Razum |
-| Garbha – Trudnoća |
-| Dhairya – Mudrost |
-| Satya – Istina |
+| Punya – Životna sreća |
+| Guru – Duhovni učitelj |
+| Vidya – Stjecanje znanja |
+| Yashas – Javni ugled |
+| Mitra – Prijateljske veze |
+| Mahatmya – Duhovna veličina |
+| Asha – Životne nade |
+| Samarthata – Tjelesna snaga |
+| Bhratri – Bratski odnosi |
+| Gaurava – Društveno poštovanje |
+| Rajya – Državna vlast |
+| Pitri – Očinska uloga |
+| Matri – Majčinska uloga |
+| Suta – Vlastita djeca |
+| Jivita – Trajanje života |
+| Jala – Tjelesni sjaj |
+| Karma – Životno djelovanje |
+| Roga – Tjelesna bolest |
+| Manmatha – Ljubavna želja |
+| Kali – Međuljudski sukobi |
+| Kshama – Strpljivo podnošenje |
+| Shastra – Sveto učenje |
+| Bandhu – Rodbinske veze |
+| Bandaka – Podložnost drugima |
+| Mrityu – Završetak života |
+| Paradesa – Strane zemlje |
+| Artha – Materijalno bogatstvo |
+| Anyadara – Tuđe supruge |
+| Anyakarma – Ropska služba |
+| Vanij – Trgovački poslovi |
+| Karyasiddhi – Uspjeh pothvata |
+| Vivaha – Bračno zajedništvo |
+| Prasuti – Rođenje djeteta |
+| Santapa – Duševna tjeskoba |
+| Shraddha – Vjerska predanost |
+| Preeti – Ljubavna privrženost |
+| Bala – Vojna snaga |
+| Deha – Tjelesno stanje |
+| Jadya – Umna smetenost |
+| Vyapara – Poslovna djelatnost |
+| Paniyapatana – Vodene opasnosti |
+| Ripu – Neprijateljski odnosi |
+| Shaurya – Osobna hrabrost |
+| Upaya – Raspoloživa sredstva |
+| Daridra – Materijalna oskudica |
+| Guruta – Pokrajinska vlast |
+| Jalapatha – Vodena putovanja |
+| Bandhana – Gubitak slobode |
+| Duhitri – Vlastite kćeri |
+| Ashva – Posjedovanje konja |
+| Bharya – Vlastita supruga |
+| Bandhamoksha – Vraćanje slobode |
+| Duhkha – Osobna patnja |
+| Pitrivya – Očev brat |
+| Klesha – Životne tegobe |
+| Gamagama – Putna kretanja |
+| Gaja – Posjedovanje slonova |
+| Sanmati – Ispravno rasuđivanje |
+| Ghata – Nasilno usmrćivanje |
+| Ushtra – Posjedovanje deva |
+| Chatushpada – Četveronožne životinje |
+| Vyasana – Štetne navike |
+| Krishi – Obrada zemlje |
+| Drishti – Vidna sposobnost |
+| Akhetaka – Lovački pothvati |
+| Bhritya – Kućna posluga |
+| Anga – Udovi tijela |
+| Prapti – Stjecanje dobara |
+| Nidhi – Skriveno blago |
+| Jnati – Obiteljski srodnici |
+| Rina – Financijski dugovi |
+| Buddhi – Razumsko shvaćanje |
+| Garbha – Začeće djeteta |
+| Dhairya – Unutarnja mudrost |
+| Satya – Govorna istinitost |
 
 ## Izmijenjene i dodane datoteke
 

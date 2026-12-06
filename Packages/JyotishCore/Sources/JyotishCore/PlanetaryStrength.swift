@@ -111,7 +111,7 @@ public enum PlanetaryStrength {
                                          maximum: 30, positions: positions)
         let haddaLord = huddaLord(sign: sign, degree: degree)
         let hadda = relationshipPoints(planet: planet, lord: haddaLord, maximum: 15, positions: positions)
-        let faceLord = faceSequence[(sign * 3 + min(Int(degree / 10), 2)) % faceSequence.count]
+        let faceLord = decanLord(sign: sign, degree: degree)
         let drekkana = relationshipPoints(planet: planet, lord: faceLord, maximum: 10, positions: positions)
         let navamsaSign = try Varga.d9.signIndex(longitude: position.longitude)
         let navamsa = relationshipPoints(planet: planet, lord: Astro.signLords[navamsaSign],
@@ -126,6 +126,12 @@ public enum PlanetaryStrength {
     /// assigns the exact end of a Hudda to the preceding term.
     static func huddaLord(sign: Int, degree: Double) -> String {
         bounds[sign].first(where: { degree <= $0.0 })!.1
+    }
+
+    /// Validated callers supply a sign and a degree in 0..<30. These are
+    /// Tajika faces: Hayanaratna 2.5, pp. 191–193, not Parashari D3 lords.
+    static func decanLord(sign: Int, degree: Double) -> String {
+        faceSequence[(sign * 3 + min(Int(degree / 10), 2)) % faceSequence.count]
     }
 
     private static func relationshipPoints(planet: String, lord: String, maximum: Double,

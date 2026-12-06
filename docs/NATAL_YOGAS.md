@@ -47,6 +47,7 @@ pregled na Macu/iPhoneu zahtijevaju Xcode na macOS-u.
 
 Završna Debug provjera: 289 testova prolazi bez grešaka, uključujući svih
 574 referentnih karata. Izvršavanje stvarnog nativnog adaptera za Markovu
-kartu daje 31 formaciju objedinjenu u 13 redaka; istodobno ostaje 376
+kartu daje 31 formaciju objedinjenu u 13 redaka; tada je katalog imao 376
+sahama. Nakon uklanjanja izvedenih sahama 6. 12. 2026. ostaje 75 klasičnih
 sahama, sedam SB redaka i Gulika. Provjera sintakse sučelja i statičke
 strukture Xcode projekta također prolazi.

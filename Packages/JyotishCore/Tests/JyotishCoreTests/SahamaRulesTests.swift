@@ -29,6 +29,51 @@ final class SahamaRulesTests: XCTestCase {
         XCTAssertNil(with.heliacallyRisen)
     }
 
+    func testOwnTajikaDecanAloneCompletesTheFifthDignity() throws {
+        // Mars at 15 Gemini is in its own Tajika face, but not its own sign,
+        // exaltation, Hudda (Jupiter) or Navamsha (Aquarius/Saturn). From
+        // Gemini it aspects Leo rising. H2.5 pp191–193 supplies this face.
+        let result = try SahamaStrengthEngine.evaluate(longitude: 5,
+            context: context(["Mars": 75], ascendant: 120))
+        XCTAssertEqual(result.dignities, ["Vlastiti dekan"])
+        XCTAssertTrue(result.aspectsAscendant)
+        XCTAssertEqual(result.conclusion, .strong)
+        let noAspect = try SahamaStrengthEngine.evaluate(longitude: 5,
+            context: context(["Mars": 75], ascendant: 90))
+        XCTAssertEqual(noAspect.dignities, result.dignities)
+        XCTAssertFalse(noAspect.aspectsAscendant)
+        XCTAssertEqual(noAspect.conclusion, .weak)
+    }
+
+    func testAscendantAspectWithNoneOfAllFiveDignitiesIsWeak() throws {
+        // Mars at 3 Gemini has Mercury's Hudda, Jupiter's face and Venus's
+        // Navamsha. All five are checked; H2.5 p187 says a planet without
+        // dignity is not strong. Its ascendant aspect cannot supply dignity.
+        let result = try SahamaStrengthEngine.evaluate(longitude: 5,
+            context: context(["Mars": 63], ascendant: 120))
+        XCTAssertTrue(result.dignities.isEmpty)
+        XCTAssertTrue(result.aspectsAscendant)
+        XCTAssertEqual(result.conclusion, .weak)
+    }
+
+    func testSharedDecanTableKeepsAllThirtySixTajikaFaces() {
+        let table = [
+            ["Mars", "Sunce", "Venera"], ["Merkur", "Mjesec", "Saturn"],
+            ["Jupiter", "Mars", "Sunce"], ["Venera", "Merkur", "Mjesec"],
+            ["Saturn", "Jupiter", "Mars"], ["Sunce", "Venera", "Merkur"],
+            ["Mjesec", "Saturn", "Jupiter"], ["Mars", "Sunce", "Venera"],
+            ["Merkur", "Mjesec", "Saturn"], ["Jupiter", "Mars", "Sunce"],
+            ["Venera", "Merkur", "Mjesec"], ["Saturn", "Jupiter", "Mars"]
+        ]
+        for sign in 0..<12 {
+            for decan in 0..<3 {
+                for degree in [Double(decan * 10), Double(decan * 10) + 9.999999] {
+                    XCTAssertEqual(PlanetaryStrength.decanLord(sign: sign, degree: degree), table[sign][decan])
+                }
+            }
+        }
+    }
+
     func testMissingNatalIsIncompleteNotWeakDespiteAnnualSupport() throws {
         let result = try SahamaManifestationEngine.evaluate(sahamID: "Punya", longitude: 5,
             context: context(["Mars": 6], ascendant: 90))

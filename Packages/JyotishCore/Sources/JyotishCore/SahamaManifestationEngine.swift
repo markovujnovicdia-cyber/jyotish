@@ -48,7 +48,7 @@ public struct SahamaRuleResult: Codable, Equatable, Sendable, Identifiable {
     public var id: String { rule.id }
 }
 public enum SahamaManifestationClass: String, Codable, Sendable {
-    case stronglySupported, supported, mixed, weaklySupported, limited, insufficientData
+    case stronglySupported, supported, mixed, weaklySupported, limited, unaccented, insufficientData
     public var label: String {
         switch self {
         case .stronglySupported: return "Izrazito podržana"
@@ -56,19 +56,20 @@ public enum SahamaManifestationClass: String, Codable, Sendable {
         case .mixed: return "Mješovita"
         case .weaklySupported: return "Slabo podržana"
         case .limited: return "Ograničena tradicionalnim pravilima"
+        case .unaccented: return "Bez izražene podrške"
         case .insufficientData: return "Neodređena"
         }
     }
 }
 public enum SahamaResultQuality: String, Codable, Sendable {
-    case favorable, unfavorable, mixed, contextual, undetermined
+    case favorable, unfavorable, mixed, contextual, neutral
     public var label: String {
         switch self {
         case .favorable: return "Povoljna"
         case .unfavorable: return "Nepovoljna"
         case .mixed: return "Mješovita"
         case .contextual: return "Ovisna o kontekstu"
-        case .undetermined: return "Neodređena"
+        case .neutral: return "Bez prevage"
         }
     }
 }
@@ -203,7 +204,7 @@ public enum SahamaManifestationEngine {
         let baseFacts = ["vladar": strength.lord, "kuća": String(strength.house),
                          "kuća vladara": String(strength.lordHouse)]
         add("Samarasimha.LordStrength", "Dostojanstvo vladara i aspekt lagne",
-            strength.conclusion == .undetermined ? nil : strength.conclusion == .strong,
+            strength.conclusion == .strong,
             .supports, SahamaStrengthEngine.authority,
             ["dostojanstva": strength.dignities.joined(separator: ", "), "aspekt lagne": yes(strength.aspectsAscendant)],
             criterion: "lordStrength")
@@ -212,6 +213,14 @@ public enum SahamaManifestationEngine {
             source("Romaka", "Snaga sahame", "395"),
             ["vladar kontaktira sahamu": yes(own), "benefički kontakt": yes(benefic), "snaga vladara": strength.conclusion.label],
             criterion: own && benefic ? "pointSupport" : "lordStrength")
+        // The same primary sentence explicitly defines weakness as the
+        // opposite (H4.6 p395). The negative branch was previously omitted.
+        // Share the strength criterion so it cannot add a second numeric vote.
+        add("Romaka.SahamaWeakness", "Izostanak kontakta vladara i benefika te snažnog vladara",
+            !((own && benefic) || strength.conclusion == .strong), .limits,
+            source("Romaka", "Slabost sahame: suprotno uvjetima snage", "395"),
+            ["vladar kontaktira sahamu": yes(own), "benefički kontakt": yes(benefic),
+             "snaga vladara": strength.conclusion.label], criterion: "lordStrength")
         let visibility = strength.heliacallyRisen
         let yadava: Bool? = !(own || friend || benefic) ? false : visibility
         add("Yadava.SupportAndVisibility", "Podrška sahami i heliakalno izišli vladar", yadava, .supports,
@@ -264,7 +273,7 @@ public enum SahamaManifestationEngine {
                 [2, 4, 8, 10].contains((birth.chart.positions[$0.planet]!.signIndex - nl.signIndex + 12) % 12)
             }
             natalBlocked = n.conclusion == .weak && !ownBirth && !beneficBirth && !friendBirth
-            natalKnown = n.conclusion != .undetermined || ownBirth || beneficBirth || friendBirth
+            natalKnown = true
             add("Nilakantha.NatalGate", "Natalni potencijal prema provjerenim kriterijima", natalKnown ? natalBlocked : nil, .limits,
                 source("Nīlakaṇṭha", "Saṃjñātantra 3.30; Balabhadrin komentar", "397"),
                 ["natalna snaga vladara": n.conclusion.label, "kontakt vladara": yes(ownBirth),
@@ -411,8 +420,8 @@ public enum SahamaManifestationEngine {
                 own && benefic, .supports,
                 source("Balabhadra, kompilacija", "Posebno pravilo za Saṃtāpa; kritička bilješka 77", "413"), baseFacts,
                 priority: 10, criterion: "pointSupport")
-            add("Specific.Santapa.ConflictingQuality", "Santapa: izvor ne daje jednostavnu povoljnu alternativu",
-                true, .information,
+            add("Specific.Santapa.AdverseQuality", "Santapa: obje opisane alternative imaju nepovoljnu kvalitetu",
+                true, .unfavorable,
                 source("Balabhadra, kompilacija", "Kritička bilješka 77", "413"), [:], priority: 10, criterion: "specificQuality")
         }
 
@@ -423,7 +432,6 @@ public enum SahamaManifestationEngine {
         let limiting = active.filter { $0.effect == .limits }
         var conflicts: [String] = []
         if !supporting.isEmpty && !limiting.isEmpty { conflicts.append("Istodobna podrška i ograničenje manifestacije.") }
-        if id == "Santapa" { conflicts.append("Saṃtāpa: obje opisane alternative imaju nepovoljnu kvalitetu.") }
         let jadyaQualityConflict = id == "Jadya" && beneficConj && own && malefic
         if jadyaQualityConflict { conflicts.append("Jāḍya: istodobno su ispunjena posebna pravila suprotne kvalitete.") }
         let classification: SahamaManifestationClass
@@ -433,19 +441,36 @@ public enum SahamaManifestationEngine {
         else if !limiting.isEmpty { classification = .weaklySupported }
         else if active.contains(where: { $0.id == "Samarasimha.YearLordOccupation" }) { classification = .stronglySupported }
         else if !supporting.isEmpty { classification = .supported }
-        else { classification = .insufficientData }
+        // A complete natal chart with no active support or limitation is an
+        // evaluated absence of emphasis, not missing natal data. Unknown
+        // ancillary predicates remain unknown in the rule trace.
+        else { classification = .unaccented }
         let nature = symbolism(sahamID: id)
         let directGood = active.contains { $0.effect == .favorable }
         let directBad = active.contains { $0.effect == .unfavorable }
         let quality: SahamaResultQuality
-        if id == "Santapa" { quality = .undetermined }
+        // Both Saṃtāpa alternatives are adverse in the primary passage and
+        // its critical note 77 (p413), so no invented favorable branch is used.
+        if id == "Santapa" { quality = .unfavorable }
         else if (directGood && directBad) || firstHalf != nil || jadyaQualityConflict { quality = .mixed }
         else if directGood { quality = .favorable }
         else if directBad { quality = .unfavorable }
+        else if !supporting.isEmpty && !limiting.isEmpty {
+            quality = nature == .desirable || nature == .undesirable ? .mixed : .contextual
+        }
         else if !supporting.isEmpty {
             quality = nature == .undesirable ? .unfavorable : (nature == .desirable ? .favorable : .contextual)
-        } else if !limiting.isEmpty && nature == .undesirable { quality = .favorable }
-        else { quality = .undetermined }
+        } else if !limiting.isEmpty {
+            switch nature {
+            case .undesirable: quality = .favorable
+            // Weak support for a desirable matter does not itself assert a
+            // separate adverse event (or undo an explicit cancellation).
+            case .desirable: quality = .neutral
+            case .neutral, .contextual: quality = .contextual
+            }
+        // This is a computed lack of active quality indicators; it does not
+        // claim that missing heliacal observations were evaluated as false.
+        } else { quality = .neutral }
         var contributions: [SahamaIndexContribution] = []
         // The equal-indicator index is expressly technical. Duplicate rules
         // using the same evidence share one contribution; opposite outcomes
@@ -486,8 +511,7 @@ public enum SahamaManifestationEngine {
             isComplete: natalKnown && !rows.contains { $0.status == .insufficientData },
             technicalIndex: index, indexContributions: contributions, conflicts: conflicts,
             firstHalfQuality: firstHalf, secondHalfQuality: secondHalf,
-            unverifiedRules: ["Nerazjašnjeno triplicitetno dostojanstvo nije dokaz slabosti.",
-                "Heliakalna vidljivost i granica spaljenosti zahtijevaju verificirane podatke.",
+            unverifiedRules: ["Heliakalna vidljivost i granica spaljenosti zahtijevaju verificirane podatke.",
                 "Matematička aplikacija prema fiksnoj točki nije sama po sebi planetarna Ithasala."])
     }
 }

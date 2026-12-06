@@ -60,9 +60,9 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
   Praveši, bez odabira kuće; osam podržanih obitelji uključuje Ruddu i
   Duphali-Kuttu, a osam ostaje izričito nepotvrđeno. Yoge i aspekti koriste
   isti PL9 model odnosa. Zadržana su Mudda razdoblja.
-- Sahama Analysis Engine: svih **75 klasičnih sahama**, **300 obiteljskih
-  izvedenih sahama** i zadržana Labha. Jedna Balabhadrina metoda, bez
-  birača varijanti. Svaki naziv ima jednu hrvatsku riječ u istom stupcu.
+- Sahama Analysis Engine: samo **75 klasičnih sahama**. Izvedene sahame i
+  dodatni identitet Labha uklonjeni su iz kataloga i izračuna. Jedna Balabhadrina metoda, bez
+  birača varijanti. Svaki naziv ima opis u dvije hrvatske riječi u istom stupcu.
   Dostupni su natalna/godišnja/mjesečna analiza, brojčana snaga vladara,
   aspekti, uvjeti procjene, Kisima, Yadavina metoda i dopunski tranziti.
   Mac popis stane u širinu prozora bez vodoravnog listanja; potpuni podaci
@@ -117,7 +117,8 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**265 XCTest testova prolazi u Debug i Release konfiguraciji**; raniji
+**296 XCTest testova prolazi u aktualnoj Debug konfiguraciji**. Povijesni
+prolaz 265 testova pokrivao je Debug i Release; raniji
 rezultati s 203 i 190 testova pripadaju prethodnim referentnim inačicama. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika
 provjera. Položaji se s istim Swiss datotekama uspoređuju unutar 1e-7 stupnja.
@@ -129,9 +130,14 @@ nakon builda. Priprema putanje ne mijenja izračune; tihi Moshier fallback
 i dalje se odbija.
 
 Dodatno su provjereni izvorni aplikacijski računski most i spremanje osoba na
-Linuxu uz privremenu Combine zamjenu. Novi prolaz provjerava 376 brojčanih
-redaka po karti, natalnu, godišnju i 12 mjesečnih karata, 4512 mjesečnih
-aktivacija i odvojene tranzitne ciljeve. Ranije potvrđeni SB, vladari i
+Linuxu uz privremenu Combine zamjenu. Raniji prolaz prije uklanjanja izvedenih
+sahama provjeravao je 376 redaka po karti i 4512 mjesečnih aktivacija.
+Aktualni katalog ima 75 klasičnih redaka po karti i 900 mjesečnih aktivacija.
+Aktualna provjera stvarnog mosta obuhvaća 5700 rezultata kroz natalnu kartu
+te godišnje, svih 12 mjesečnih i godišnje točke u mjesečnim kartama za
+2025., 2026. i 2027. Svi imaju izračunatu završnu procjenu i brojčanu snagu,
+opise od dvije riječi te sačuvane aspekte u proračunu.
+Ranije potvrđeni SB, vladari i
 regresijske PL9 formule ostaju sačuvani.
 Na širini većoj od 65° po apsolutnoj vrijednosti aplikacija izričito koristi
 Swiss geometriju; podudarnost PL9 kutova na tim širinama nije ustanovljena. To nije

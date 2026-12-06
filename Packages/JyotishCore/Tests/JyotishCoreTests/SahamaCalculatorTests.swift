@@ -16,20 +16,20 @@ final class SahamaCalculatorTests: XCTestCase {
             houseCusps:(0..<12).map { Astro.normalize(asc+Double($0*30)) })
     }
 
-    func testSeventyFiveAttestedIdentitiesAndSingleWordCroatianNames() {
+    func testSeventyFiveAttestedIdentitiesAndTwoWordCroatianNames() {
         XCTAssertEqual(SahamaCatalog.classical.count,75)
         XCTAssertEqual(Set(SahamaCatalog.classical.map(\.id)).count,75)
         for definition in SahamaCatalog.definitions {
-            XCTAssertEqual(definition.croatianMeaning.split(whereSeparator: { $0.isWhitespace }).count,1,definition.id)
+            XCTAssertEqual(definition.croatianMeaning.split(whereSeparator: { $0.isWhitespace }).count,2,definition.id)
             XCTAssertEqual(definition.displayName,"\(definition.sanskritName) – \(definition.croatianMeaning)")
             XCTAssertFalse(definition.sourceReferences.isEmpty,definition.id)
         }
         XCTAssertEqual(SahamaCatalog.definition(id:"Putra")?.id,"Suta")
         XCTAssertEqual(SahamaCatalog.definition(id:"Sastra")?.id,"Shastra")
         XCTAssertEqual(SahamaCatalog.definition(id:"Sraddha")?.id,"Shraddha")
-        XCTAssertEqual(SahamaCatalog.definition(id:"Bala")?.croatianMeaning,"Vojska")
-        XCTAssertEqual(SahamaCatalog.definition(id:"Jala")?.croatianMeaning,"Sjaj")
-        XCTAssertEqual(SahamaCatalog.definition(id:"Shastra")?.croatianMeaning,"Nauk")
+        XCTAssertEqual(SahamaCatalog.definition(id:"Bala")?.croatianMeaning,"Vojna snaga")
+        XCTAssertEqual(SahamaCatalog.definition(id:"Jala")?.croatianMeaning,"Tjelesni sjaj")
+        XCTAssertEqual(SahamaCatalog.definition(id:"Shastra")?.croatianMeaning,"Sveto učenje")
         // Distinct traditional meanings sharing a formula remain distinct.
         XCTAssertNotEqual(SahamaCatalog.definition(id:"Kali")?.id,SahamaCatalog.definition(id:"Kshama")?.id)
     }
@@ -120,20 +120,22 @@ final class SahamaCalculatorTests: XCTestCase {
         XCTAssertNotNil(noCusps.error)
     }
 
-    func testRelativeFamilyHouseRebasesAscendantAndHouseOperands() throws {
-        let c=context(asc:10)
-        let derived=SahamaCalculator.calculateDerived(baseID:"Punya",relativeHouse:9,context:c)
-        let rebased=context(asc:250)
-        XCTAssertEqual(derived.longitude,SahamaCalculator.calculate(id:"Punya",context:rebased).longitude)
-        XCTAssertEqual(derived.definition.baseSahamaID,"Punya")
-        XCTAssertEqual(derived.definition.relativeHouse,9)
-        let rows=SahamaCalculator.calculate(context:c,includeDerived:true)
-        XCTAssertEqual(rows.count,376)
-        XCTAssertEqual(rows.filter { $0.definition.category == .derived }.count,301)
-        XCTAssertTrue(rows.allSatisfy { $0.longitude != nil })
-        XCTAssertEqual(rows.first { $0.id == "derived.house9.Ushtra" }?.verification,.documentedVariant)
-        XCTAssertNotEqual(SahamaCalculator.calculateDerived(baseID:"Artha",relativeHouse:9,context:c).longitude,
-            SahamaCalculator.calculate(id:"Artha",context:c).longitude)
+    func testCatalogueAndFormulasContainOnlyTheSeventyFiveClassicalSahamas() {
+        let expected = Set(SahamaCatalog.classical.map(\.id))
+        XCTAssertEqual(expected.count, 75)
+        XCTAssertEqual(Set(SahamaCatalog.definitions.map(\.id)), expected)
+        XCTAssertEqual(Set(SahamaCatalog.all.map(\.id)), expected)
+        XCTAssertEqual(Set(SahamaCalculator.canonicalFormulas.keys), expected)
+        XCTAssertTrue(SahamaCatalog.definitions.allSatisfy { $0.category == .classical })
+        for removed in ["Labha", "derived.house9.Punya", "derived.house4.Matri",
+                        "derived.house3.Bhratri", "derived.house7.Bharya"] {
+            XCTAssertNil(SahamaCatalog.definition(id: removed), removed)
+            XCTAssertTrue(SahamaCalculator.formulas(for: removed).isEmpty, removed)
+            let calculation = SahamaCalculator.calculate(id: removed, context: context())
+            XCTAssertNil(calculation.longitude, removed)
+            XCTAssertNotNil(calculation.error, removed)
+        }
+        XCTAssertEqual(SahamaCalculator.calculate(context: context()).count, 75)
     }
 
     func testCompatibilityBoundaryPreservesEveryExistingValueWithoutFillingUnknowns() throws {
@@ -143,7 +145,7 @@ final class SahamaCalculatorTests: XCTestCase {
         let names=["Punya":"Punya","Vidya":"Vidya","Yashas":"Yasha","Mitra":"Mitra","Vivaha":"Vivaha",
                    "Preeti":"Preeti","Suta":"Putra","Karma":"Karma","Vyapara":"Vyapara","Artha":"Artha",
                    "Roga":"Roga","Matri":"Matri","Pitri":"Pitri","Bandhu":"Bandhu","Bhratri":"Bhratri",
-                   "Rajya":"Rajya","Shastra":"Sastra","Shraddha":"Sraddha","Paradesa":"Paradesa","Labha":"Labha"]
+                   "Rajya":"Rajya","Shastra":"Sastra","Shraddha":"Sraddha","Paradesa":"Paradesa","Prapti":"Labha"]
         for (canonical,legacy) in names {
             let result=SahamaCalculator.calculate(id:canonical,context:c,method:.compatibility)
             XCTAssertEqual(result.longitude,old[legacy],canonical)

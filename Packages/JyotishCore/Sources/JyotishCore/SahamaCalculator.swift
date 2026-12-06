@@ -26,7 +26,6 @@ public indirect enum SahamaExpression: Codable, Hashable, Sendable {
     case point(SahamaPoint)
     case arc(minuend: SahamaPoint, subtrahend: SahamaPoint, reference: SahamaPoint, correction: SahamaCorrection)
     case ifHouseLord(house: Int, planet: String, then: SahamaExpression, otherwise: SahamaExpression)
-    case rebase(baseID: String, relativeHouse: Int)
     public var notation: String {
         switch self {
         case .point(let point): return point.label
@@ -34,7 +33,6 @@ public indirect enum SahamaExpression: Codable, Hashable, Sendable {
             return "\(a.label) − \(b.label) + \(c.label)" + (correction == .directedArc ? " [+30° izvan luka]" : "")
         case .ifHouseLord(let house, let planet, let yes, let no):
             return "Vladar kuće \(house) = \(planet): \(yes.notation); inače \(no.notation)"
-        case .rebase(let base, let house): return "\(base); Lagna = kuća \(house)"
         }
     }
     public var dependencies: [String] {
@@ -44,7 +42,6 @@ public indirect enum SahamaExpression: Codable, Hashable, Sendable {
         case .arc(let a, let b, let c, _):
             return [a,b,c].compactMap { if case .saham(let id) = $0 { return id }; return nil }
         case .ifHouseLord(_, _, let yes, let no): return Array(Set(yes.dependencies + no.dependencies)).sorted()
-        case .rebase(let base, _): return [base]
         }
     }
 }
@@ -219,15 +216,6 @@ public enum SahamaCalculator {
         add("Rina",arc(p("Saturn"),p("Venera")),source:hillaja)
         add("Garbha",arc(.houseLord(5),asc,.house(5)),source:hillaja)
         add("Satya",arc(p("Mjesec"),p("Merkur")),source:hillaja)
-        add("Labha",arc(.house(11),.houseLord(11)),source:hillaja,
-            note:"Zadržan postojeći identitet aplikacije; Prapti ima jednaku formulu.")
-        for definition in SahamaCatalog.derived where definition.baseSahamaID != nil {
-            let expression = SahamaExpression.rebase(baseID:definition.baseSahamaID!,relativeHouse:definition.relativeHouse!)
-            let base=values[definition.baseSahamaID!]!
-            values[definition.id]=SahamaFormula(id:"balabhadra."+definition.id,sahamaID:definition.id,method:.balabhadra,
-                dayExpression:expression,nightExpression:expression,verification:base.verification,
-                sourceReferences:[SahamaCatalog.familySource]+base.sourceReferences,note:base.note)
-        }
         return values
     }()
 
@@ -239,27 +227,14 @@ public enum SahamaCalculator {
         return [formula]
     }
 
-    public static func calculate(context: SahamaChartContext, method: SahamaMethod = .balabhadra,
-                                 includeDerived: Bool = false) -> [SahamaCalculation] {
+    public static func calculate(context: SahamaChartContext, method: SahamaMethod = .balabhadra) -> [SahamaCalculation] {
         let solver = Solver(context:context,method:method)
-        return (includeDerived ? SahamaCatalog.definitions : SahamaCatalog.classical).map { solver.solve($0.id) }
+        return SahamaCatalog.classical.map { solver.solve($0.id) }
     }
     public static func calculate(id: String, context: SahamaChartContext,
                                  method: SahamaMethod = .balabhadra) -> SahamaCalculation {
         Solver(context:context,method:method).solve(id)
     }
-    public static func calculateDerived(baseID: String, relativeHouse: Int,
-                                        context: SahamaChartContext) -> SahamaCalculation {
-        let id = "derived.house\(relativeHouse).\(SahamaCatalog.definition(id:baseID)?.id ?? baseID)"
-        if SahamaCatalog.definition(id:id) != nil { return calculate(id:id,context:context) }
-        let original = SahamaCatalog.definition(id:baseID)
-        let definition = SahamaDefinition(id:id,sanskritName:"\(baseID)-Bhava\(relativeHouse)",aliases:[],
-            croatianMeaning:original?.croatianMeaning ?? "Sahama",category:.derived,
-            symbolism:original?.symbolism ?? .contextual,sourceReferences:[SahamaCatalog.familySource],
-            baseSahamaID:original?.id,relativeHouse:relativeHouse)
-        return Solver(context:context,method:.balabhadra).solveDerived(definition)
-    }
-
     private enum Failure: Error {
         case unavailable(String)
         var message: String { switch self { case .unavailable(let value): return value } }
@@ -273,7 +248,7 @@ public enum SahamaCalculator {
         func solve(_ requested: String) -> SahamaCalculation {
             guard let definition=SahamaCatalog.definition(id:requested) else {
                 let unknown=SahamaDefinition(id:requested,sanskritName:requested,aliases:[],croatianMeaning:"Sahama",
-                    category:.derived,symbolism:.contextual,sourceReferences:[])
+                    category:.classical,symbolism:.contextual,sourceReferences:[])
                 return failed(unknown,"Nepoznata sahama.")
             }
             let id=definition.id
@@ -296,18 +271,6 @@ public enum SahamaCalculator {
             } catch {
                 return failed(definition,(error as? Failure)?.message ?? error.localizedDescription,formula:formula)
             }
-        }
-        func solveDerived(_ definition: SahamaDefinition) -> SahamaCalculation {
-            guard let base=definition.baseSahamaID,let house=definition.relativeHouse else { return failed(definition,"Nedostaje osnovna sahama.") }
-            do {
-                let (longitude,correction)=try rebase(baseID:base,relativeHouse:house)
-                let verification=canonicalFormulas[base]?.verification ?? .unverified
-                let e=SahamaExpression.rebase(baseID:base,relativeHouse:house)
-                let formula=SahamaFormula(id:"balabhadra."+definition.id,sahamaID:definition.id,method:.balabhadra,
-                    dayExpression:e,nightExpression:e,verification:verification,sourceReferences:[SahamaCatalog.familySource],note:nil)
-                return SahamaCalculation(definition:definition,formula:formula,longitude:longitude,verification:verification,
-                    appliedCorrection:correction,dependencies:[base],error:nil,sourceReferences:formula.sourceReferences)
-            } catch { return failed(definition,(error as? Failure)?.message ?? error.localizedDescription) }
         }
         func failed(_ definition: SahamaDefinition,_ error: String,formula: SahamaFormula?=nil) -> SahamaCalculation {
             let result=SahamaCalculation(definition:definition,formula:formula,longitude:nil,verification:.unverified,
@@ -373,20 +336,7 @@ public enum SahamaCalculator {
                 guard context.chart.ascendantLongitude.isFinite else { throw Failure.unavailable("Nevaljana lagna.") }
                 let name=Astro.signLords[(context.chart.ascendantSign+house-1)%12]
                 return try evaluate(name == planet ? yes:no)
-            case .rebase(let base,let house):return try rebase(baseID:base,relativeHouse:house)
             }
-        }
-        func rebase(baseID: String,relativeHouse: Int) throws -> (Double,Double) {
-            guard (1...12).contains(relativeHouse) else { throw Failure.unavailable("Relativna kuća mora biti između 1 i 12.") }
-            let asc=try point(.house(relativeHouse))
-            guard let cusps=context.houseCusps,cusps.count==12 else { throw Failure.unavailable("Nedostaju kuće za izvedenu sahamu.") }
-            let rebasedCusps=(0..<12).map { cusps[($0+relativeHouse-1)%12] }
-            let chart=Chart(julianDay:context.chart.julianDay,ascendantLongitude:asc,positions:context.chart.positions)
-            let rebased=SahamaChartContext(chart:chart,isDay:context.isDay,latitude:context.latitude,longitude:context.longitude,
-                houseCusps:rebasedCusps,yearLord:context.yearLord,munthaLord:context.munthaLord,heliacalVisibility:context.heliacalVisibility)
-            let result=Solver(context:rebased,method:.balabhadra).solve(baseID)
-            guard let longitude=result.longitude else { throw Failure.unavailable(result.error ?? "Nedostupan izvedeni izračun.") }
-            return (longitude,result.appliedCorrection)
         }
     }
 }

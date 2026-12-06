@@ -1012,10 +1012,6 @@ private struct MasaView: View {
             if let strength = strengthReports[month.monthNumber] {
                 PlanetStrengthCard(rows: strength, identifier: "monthly-planet-strength")
             }
-            if let sahamas = sahamaReports[month.monthNumber] {
-                SahamaReportView(report: sahamas, zoneID: reportZoneID, title: "Mjesečne sahame")
-                    .id(month.monthNumber)
-            }
             if let report = tajikaReports[month.monthNumber] {
                 MonitorColumns {
                     ActiveTajikaYogasCard(groups: report.activeYogas, identifier: "monthly-active-yogas")
@@ -1029,6 +1025,10 @@ private struct MasaView: View {
                 LabeledContent("Arudha Lagna", value: Astro.signs[month.arudhaSign])
                 LabeledContent("Bhrigu Bindu", value: AstroMath.position(month.bhriguBinduLongitude))
                 GulikaRows(gulika: month.gulika, error: month.gulikaError)
+            }
+            if let sahamas = sahamaReports[month.monthNumber] {
+                SahamaReportView(report: sahamas, zoneID: reportZoneID, title: "Mjesečne sahame")
+                    .id(month.monthNumber)
             }
         }
     }

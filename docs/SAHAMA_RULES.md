@@ -24,8 +24,9 @@ snage iz odjeljka 4.6. Odabir sahama ne mijenja efemeride ni ayanamshu.
 
 | Skupina identifikatora | Izvor i operativni uvjet |
 |---|---|
-| `Samarasimha.LordStrength` | Str. 395, Samarasiṃha, Tājikaśāstra: vlastiti znak/egzaltacija/hudda/navamsha i aspekt lagne daju potvrdu snage. Izostanak aspekta lagne izričito ograničava snagu, čak i uz više dostojanstava. |
+| `Samarasimha.LordStrength` | Str. 395, Samarasiṃha, Tājikaśāstra: vlastiti znak/egzaltacija/hudda/dekan/navamsha i aspekt lagne daju potvrdu snage. Balabhadrin slijed dekana iz 2.5, str. 191–193, dopunjuje svih pet dostojanstava. Str. 187 izričito isključuje snagu bez dostojanstva; izostanak aspekta lagne ograničava snagu i uz više dostojanstava. |
 | `Romaka.SahamaStrength` | Str. 395: kontakt vlastitog vladara i benefika **ili** snažan vladar. |
+| `Romaka.SahamaWeakness` | Ista rečenica izričito određuje slabost kao suprotno navedenim uvjetima snage. Negativna grana sada daje ograničenje i dijeli isti kriterij snage, bez dodatnog brojčanog glasa. |
 | `Romaka.RuinousLord` | Str. 395, bilješka 45: nepovoljna kuća vladara znači **6, 8 ili 12**. |
 | `Romaka.BeneficCancellation` | Isti odlomak: benefički kontakt sahame poništava opisanu nepovoljnost položaja vladara. Poništeno pravilo ostaje u tragu. |
 | `Romaka.EighthAndMaleficIthasala` | Str. 395: konjunkcija vladara osme kuće **i** malefička Ithasala. Jedan uvjet sam za sebe nije zabrana manifestacije. |
@@ -71,7 +72,7 @@ primjenjuje sva posebna pravila na cijeli katalog.
   konjunkciju od kontakta vladara i malefika. **Ripu** uz malefičku
   konjunkciju ograničava simboliku neprijateljstva. Za **Santapa**
   kritička bilješka 77 potvrđuje neobično nepovoljne obje alternative;
-  to nije prepravljeno u izmišljeni povoljan zaključak.
+  zato kvaliteta Santape daje nepovoljan zaključak u obje konfiguracije.
 - **Str. 415:** Upaya, Daridra, Guruta, Jalapatha, Bandhana, Bharya,
   Gaja, Ashva, Ushtra, Chatushpada, Bhritya, Sanmati i Vyasana.
   **Bandhana**, Saṃjñātantra 3.51: vlastiti vladar ograničava simboliku
@@ -92,7 +93,15 @@ ograničenje ili složena Romakina zabrana imaju prednost; nedostupni
 natalni podaci ostaju nepotpuni; istodobni pozitivni i ograničavajući
 uvjeti ostaju mješoviti. Izričita poništenja i posebna pravila nose
 popis nadjačanih identifikatora. Popis ispunjenih pravila ne briše
-izvorni trag uvjeta. Neodređeni zaključci ostaju neodređeni, bez izmišljene povoljnosti.
+izvorni trag uvjeta. Uz potpunu natalnu kartu svih pet dostojanstava i
+obje Romakine grane daju završnu klasifikaciju. Slučaj bez aktivnog
+pokazatelja odvojen je od stvarnog nedostatka natalnih podataka; ne
+proglašava se automatski povoljnim. Kvaliteta razlikuje izravna pravila,
+suprotne pokazatelje, simboliku i podršku/ograničenje. Bez prevage označava
+izostanak aktivnog pokazatelja kvalitete, bez tvrdnje o neutralnom događaju.
+Pojedinačni nepoznati ulazi ostaju u računskom tragu, bez pretvaranja u
+neispunjen uvjet. Dnevni/noćni tripliciteti za izbor vladara godine ne
+zamjenjuju Balabhadrine dekane u ovom postupku.
 
 Indeks 0–100 dodatni je **tehnički pokazatelj ispunjenosti odabranih
 kriterija**, a ne klasična formula ili statistička vjerojatnost.

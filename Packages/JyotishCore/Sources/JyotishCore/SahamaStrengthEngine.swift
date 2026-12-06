@@ -1,9 +1,9 @@
 import Foundation
 
 public enum SahamaStrengthClass: String, Codable, Sendable {
-    case strong, weak, undetermined
+    case strong, weak
     public var label: String {
-        switch self { case .strong: return "Snažna"; case .weak: return "Slaba"; case .undetermined: return "—" }
+        switch self { case .strong: return "Snažna"; case .weak: return "Slaba" }
     }
 }
 
@@ -49,14 +49,17 @@ public enum SahamaStrengthEngine {
         if PlanetaryStrength.huddaLord(sign: point.signIndex, degree: point.degree) == lord {
             dignities.append("Vlastita hudda")
         }
+        if PlanetaryStrength.decanLord(sign: point.signIndex, degree: point.degree) == lord {
+            dignities.append("Vlastiti dekan")
+        }
         let navamsha = try Varga.d9.signIndex(longitude: point.longitude)
         if Astro.signLords[navamsha] == lord { dignities.append("Vlastita navamsha") }
         let aspectsAscendant = Tajika.aspect(signA: point.signIndex, signB: context.chart.ascendantSign) != nil
-        // The text explicitly makes absence of the ascendant aspect decisive.
-        // Absence of the four checked dignities is NOT proof of weakness:
-        // triplicity/decan terminology differs between the cited authors.
-        let conclusion: SahamaStrengthClass = !aspectsAscendant ? .weak
-            : (!dignities.isEmpty ? .strong : .undetermined)
+        // H4.6 p395 requires dignity and an ascendant aspect; H2.5 p187
+        // explicitly excludes strength without dignity. Complete all five
+        // using Balabhadra's decan table (pp191–193), rather than inserting
+        // the different day/night triplicity scheme for electing year lords.
+        let conclusion: SahamaStrengthClass = aspectsAscendant && !dignities.isEmpty ? .strong : .weak
         let rows = try PlanetaryStrength.calculate(chart: context.chart, isDaytime: context.isDay)
         let row = rows.first { $0.planet == lord }
         return SahamaStrengthAssessment(
@@ -70,7 +73,7 @@ public enum SahamaStrengthEngine {
             solarSeparation: abs(Astro.signedDifference(point.longitude - sun.longitude)),
             heliacallyRisen: context.heliacalVisibility[lord], isCombust: nil,
             sources: [authority,
-                SahamaSourceReference(id: "H2.5.Dignity", chapter: "2.5", pages: "185–197",
-                    note: "Panchavargiya i Harsha su zasebni postojeći brojčani pokazatelji; pragovi se ne prenose u pravilo 4.6.")])
+                SahamaSourceReference(id: "H2.5.Dignity", chapter: "2.5", pages: "187–197",
+                    note: "Bez dostojanstva planet nije snažan (187). Balabhadrin slijed dekana (191–193) dopunjuje pet dostojanstava; dnevni/noćni tripliciteti služe izboru vladara godine (195–197). Panchavargiya i Harsha ostaju zasebni brojčani pokazatelji bez novih pragova.")])
     }
 }

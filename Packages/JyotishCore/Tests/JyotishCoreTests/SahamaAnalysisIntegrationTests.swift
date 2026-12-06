@@ -18,7 +18,7 @@ final class SahamaAnalysisIntegrationTests: XCTestCase {
         let c = context()
         let report = try SahamaAnalysisEngine.analyze(context: c, natalContext: c,
                                                      calculateTiming: false)
-        XCTAssertEqual(report.rows.count, 376)
+        XCTAssertEqual(report.rows.count, 75)
         XCTAssertEqual(report.rows.filter { $0.calculation.definition.category == .classical }.count, 75)
         for row in report.rows {
             let longitude = try XCTUnwrap(row.calculation.longitude, row.id)
@@ -30,7 +30,7 @@ final class SahamaAnalysisIntegrationTests: XCTestCase {
             XCTAssertNotNil(row.strength?.panchavargiya, row.id)
             XCTAssertNotNil(row.natalStrength?.panchavargiya, row.id)
             XCTAssertEqual(row.aspects.count, 7, row.id)
-            XCTAssertEqual(row.calculation.definition.croatianMeaning.split(separator: " ").count, 1, row.id)
+            XCTAssertEqual(row.calculation.definition.croatianMeaning.split(separator: " ").count, 2, row.id)
             XCTAssertNotNil(row.manifestation, row.id)
             if !row.calculation.permitsStrictAssessment { XCTAssertNil(row.strictManifestation, row.id) }
         }
@@ -39,10 +39,10 @@ final class SahamaAnalysisIntegrationTests: XCTestCase {
     func testAnnualCoordinatesRemainFixedInsideMonthlyChartAndTransitsKeepAllSixDomains() throws {
         let natal = context(ascendant: 10)
         let annual = try SahamaAnalysisEngine.analyze(context: context(), natalContext: natal,
-            includeDerived: false, calculateTiming: false)
+            calculateTiming: false)
         let monthly = try SahamaAnalysisEngine.analyze(context: context(ascendant: 80, rotation: 17),
             natalContext: natal, frame: .monthly, annualReport: annual,
-            includeDerived: false, calculateTiming: false)
+            calculateTiming: false)
         XCTAssertEqual(monthly.fixedAnnualRows.count, 75)
         for row in monthly.rows {
             let fixed = try XCTUnwrap(monthly.fixedAnnualRows.first { $0.id == row.id })
@@ -55,7 +55,7 @@ final class SahamaAnalysisIntegrationTests: XCTestCase {
     }
 
     func testMissingNatalDataRemainsMissingAndDoesNotInventWeakNatalPotential() throws {
-        let report = try SahamaAnalysisEngine.analyze(context: context(), includeDerived: false,
+        let report = try SahamaAnalysisEngine.analyze(context: context(),
                                                      calculateTiming: false)
         for row in report.rows {
             XCTAssertNil(row.natalLongitude)

@@ -218,7 +218,7 @@ enum NativeCalculations {
                     try Task.checkCancellation()
                     let context = try sahamaContext(chart: month.chart, person: person,
                         yearLord: annual.varsheshwara.winner?.planet, munthaLord: month.munthaLord)
-                    let monthlyValues = SahamaCalculator.calculate(context: context, includeDerived: true)
+                    let monthlyValues = SahamaCalculator.calculate(context: context)
                     let annualValues = Dictionary(uniqueKeysWithValues: (annualSahamas?.rows ?? []).map { ($0.id, $0) })
                     for value in monthlyValues {
                         guard let monthlyLongitude = value.longitude,

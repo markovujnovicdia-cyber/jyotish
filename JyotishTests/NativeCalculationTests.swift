@@ -245,17 +245,18 @@ final class SahamaNativeIntegrationTests: XCTestCase {
                latitude: 45.45, longitude: 16 + 22.0 / 60, timeZone: "Europe/Zagreb")
     }
 
-    func testNativeSahamasHaveAllRequestedLongitudesAndSingleWordNameCells() throws {
+    func testNativeSahamasHaveAllRequestedLongitudesAndTwoWordNameCells() throws {
         let output = try NativeCalculations.calculate(CalculationRequest(person: person, kind: .natal,
             year: 2026, referenceDate: person.birthDate))
         let report = try XCTUnwrap(output.natalSahamas)
-        XCTAssertEqual(report.rows.count, 376)
+        XCTAssertEqual(report.rows.count, 75)
         XCTAssertEqual(report.rows.filter { $0.calculation.definition.category == .classical }.count, 75)
         for row in report.rows {
             XCTAssertNotNil(row.calculation.longitude, row.id)
             XCTAssertNotNil(row.strength?.panchavargiya, row.id)
             XCTAssertNotNil(row.manifestation, row.id)
-            XCTAssertEqual(row.calculation.definition.croatianMeaning.split(separator: " ").count, 1, row.id)
+            XCTAssertNotEqual(row.manifestation?.classification, .insufficientData, row.id)
+            XCTAssertEqual(row.calculation.definition.croatianMeaning.split(separator: " ").count, 2, row.id)
             XCTAssertTrue(row.calculation.definition.displayName.contains(" – "))
         }
         XCTAssertNotNil(output.specialPoints?.gulika)
@@ -268,13 +269,16 @@ final class SahamaNativeIntegrationTests: XCTestCase {
         XCTAssertEqual(output.monthlySahamas.count, 12)
         for row in annual.rows {
             XCTAssertNotNil(row.mainActivationDate, row.id)
+            XCTAssertNotEqual(row.manifestation?.classification, .insufficientData, row.id)
             XCTAssertEqual(annual.monthlyActivations[row.id]?.count, 12, row.id)
         }
         for (number, report) in output.monthlySahamas {
-            XCTAssertEqual(report.rows.count, 376, "Masa \(number)")
-            XCTAssertEqual(report.fixedAnnualRows.count, 376)
+            XCTAssertEqual(report.rows.count, 75, "Masa \(number)")
+            XCTAssertEqual(report.fixedAnnualRows.count, 75)
             for row in report.rows {
                 XCTAssertNotNil(row.calculation.longitude, row.id)
+                XCTAssertNotEqual(row.manifestation?.classification, .insufficientData, row.id)
+                XCTAssertEqual(row.aspects.count, 7, row.id)
                 XCTAssertEqual(Set(row.transitTargets.map(\.kind)), Set(SahamaTransitTargetKind.allCases), row.id)
             }
         }
