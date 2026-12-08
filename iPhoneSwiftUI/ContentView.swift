@@ -389,7 +389,7 @@ private struct NatalView: View {
                 ForEach(Varga.allCases) { option in Text(option.label).tag(option) }
             }.pickerStyle(.menu)
         }
-        ChartDataView(chart: chart, varga: varga)
+        ChartDataView(chart: chart, varga: varga, includesLagnaInList: varga == .d1)
         NatalYogaCard(yogas: NatalYoga.summary(yogas))
         ShadbalaCard(rows: shadbala, error: shadbalaError)
         if let special {

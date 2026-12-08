@@ -50,7 +50,7 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Sažeti popis aktivnih natalnih yoga za D1, s nazivom i vrlo kratkim hrvatskim
   značenjem. Jedan redak po obitelji; izračun zadržava sve pojedinačne formacije.
 - Nakshatre/pade, Arudha Lagna, Upapada, Darapada, Bhrigu Bindu i Gulika.
-- Popisi položaja u Varshaphali i Masi uključuju lagnu i njezinu nakshatru.
+- Popisi položaja natalne D1 karte, Varshaphale i Mase uključuju lagnu i njezinu nakshatru.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
   svih pet komponenti Panchavargiya Bale.

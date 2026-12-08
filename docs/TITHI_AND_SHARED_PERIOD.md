@@ -42,9 +42,9 @@ SB postupka. [Izvori i tablica](TITHI_LORDS.md) navode izbor i granice provjere.
 Ako se panchanga izlazak ne može pouzdano odrediti, izračun ne dodjeljuje
 izmišljeni planet; ostali Tithi podaci ostaju dostupni.
 
-Popisi planeta Varshaphale i Mase sada imaju redak lagne s položajem,
-kućom 1 te njezinom nakshatrom, padom i vladarom nakshatre. Natalni
-planetarni popis i sami izračunati položaji nisu promijenjeni.
+Popisi planeta natalne D1 karte, Varshaphale i Mase imaju redak lagne s
+položajem, kućom 1 te njezinom nakshatrom, padom i vladarom nakshatre.
+Ostale varge i sami izračunati položaji nisu promijenjeni.
 
 Smjer pretrage prati tehničku rekonstrukciju
 [Ganaka](https://github.com/rhuan28/ganaka/tree/08589fa0c0b2b75bb4c99303016f1c651f610035),
