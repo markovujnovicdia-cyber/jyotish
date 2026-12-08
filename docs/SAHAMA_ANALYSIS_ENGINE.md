@@ -1,19 +1,22 @@
 # Sahama Analysis Engine — izvještaj nadogradnje
 
-Prvo izdanje: 5. 12. 2026.; katalog sužen 6. 12. 2026. Aplikacije za iPhone i Mac Catalyst koriste istu lokalnu
+Prvo izdanje: 5. 12. 2026.; katalog sužen 6. 12. 2026.; zaseban popis uveden 8. 12. 2026. Aplikacije za iPhone i Mac Catalyst koriste istu lokalnu
 računsku jezgru. Nadogradnja radi bez interneta ili AI servisa.
 
-Naknadna prilagodba prikaza: literatura i citati više se ne prikazuju uz
-sahame; izvorni metapodaci ostaju u jezgri. Mjesečevi tranziti prikazuju
-se samo kada je Mjesec vladar odabrane sahame. To zamjenjuje prethodni
-uvjet podudaranja unutar 24 sata; pretraga ostaje u odabranom razdoblju.
-Podržavajuća i ograničavajuća pravila, pripadajući brojači i doprinosi
-indeksu te apliciranje/separiranje više se ne prikazuju. Svi ti podaci
-i njihov doprinos proračunu ostaju u jezgri. Mac detalji široki su najviše 640 točaka i ograničeni
-stvarnim prostorom prozora; duge vrijednosti prelamaju se uz zadržanu
-veličinu teksta. Nakon tih izmjena prolazi **271 test u Debugu**, uključujući
-šest provjera prikaza prema vladaru sahame. Appleov vizualni prikaz ovdje nije
-izvršen. Brojevi Debug/Release u nastavku opisuju prvotno izdanje jezgre.
+Aktualno sučelje ima zasebnu stavku **Sahame** u glavnom izborniku. Sadrži
+samo popis s izborom natalnih, godišnjih i mjesečnih sahama, postojećim
+filtrima i poretkom te izborom Mase. Retci više ne otvaraju detalje.
+Izračuni 75 klasičnih sahama, brojčana snaga, aspekti, procjene, vremenski
+postupci i tranzitni motori ostaju u jezgri. Izvorni metapodaci i ranije
+skriveni tragovi pravila nisu uklonjeni iz proračuna.
+
+Povijesna prilagodba detalja najprije je uklonila literaturu, citate,
+popise pravila, apliciranje/separiranje i planetarne aspekte iz prikaza.
+Tranzitni prikaz Mjeseca bio je ograničen na sahame kojima on vlada.
+Pripadajući povijesni prolaz imao je **271 test u Debugu**, uključujući
+šest provjera prema vladaru sahame. Od 8. prosinca sam detaljni prikaz više
+ne postoji. Appleov vizualni prikaz ovdje nije izvršen; niže navedeni stari
+brojevi provjera ostaju vezani uz označena prethodna izdanja.
 
 ## Jedan određeni izračun
 
@@ -127,15 +130,17 @@ zasebno povezivanje s postojećim periodima. Egzaktni tranziti dopunski su
 geometrijski pregled, s ponavljanjima zbog retrogradnosti; ne mijenjaju
 klasičnu snagu. Podržano je šest vrsta ciljeva i opcionalni čvorovi.
 
-iPhone i Mac koriste retke prilagođene širini i prilagodljiv prozor detalja.
+iPhone i Mac koriste retke prilagođene širini.
 Sortiranje pokriva naziv, vladara, kuću, longitudu, snagu, manifestaciju i datum;
 filtri pokrivaju znak, vladara i procjenu. Popis 75 klasičnih sahama nalazi
-se na dnu natalne, godišnje i mjesečne stranice. Detalji prikazuju formule,
-činjenice, aktivne yoge, vrijeme, periode, tranzite i mjesece. Popisi
-planetarnih aspekata uklonjeni su samo iz prikaza, uključujući mjesečne
-aktivacije; podaci, proračuni i utjecaj na pravila ostaju sačuvani. Literatura
-i popisi podržavajućih/ograničavajućih pravila ostaju izvan sučelja.
-Nema generativnih astroloških interpretacija.
+se samo na zasebnoj stranici **Sahame**, a izbor vrste određuje natalni,
+godišnji ili odabrani mjesečni izvještaj. Sahame više nisu dodane na dno
+stranica karata i nema otvaranja detalja. Izbor Mase dijeli isti datum
+pregleda s Varshaphalom, tranzitima, dašama i Tithi prikazom. Podaci,
+proračuni i utjecaj aspekata na pravila ostaju sačuvani. Literatura i
+popisi podržavajućih/ograničavajućih pravila ostaju izvan sučelja.
+Nema generativnih astroloških interpretacija. Novo zajedničko razdoblje
+opisano je u [Tithi i zajedničkom razdoblju](TITHI_AND_SHARED_PERIOD.md).
 
 ## Dovršavanje zaključaka (6. prosinca 2026.)
 
@@ -172,7 +177,7 @@ helijakalne opservacije ili koordinate koja se na polarnom krugu ne definira.
 
 ## Testovi i build
 
-- **296 XCTest testova, 0 pogrešaka, aktualni Debug.** Povijesni prolaz
+- **296 XCTest testova, 0 pogrešaka, Debug prije dodatka Tithi i zajedničkog razdoblja.** Povijesni prolaz
   265 testova obuhvaćao je Debug i Release. Novi testovi pokrivaju svih
   36 dekana, ranije neodređenu snagu, obje grane Santape i 900 rezultata
   kroz natalne/godišnje/mjesečne kontekste, uz očuvane aspekte.

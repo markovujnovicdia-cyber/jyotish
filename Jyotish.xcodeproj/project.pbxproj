@@ -5,6 +5,16 @@
 	};
 	objectVersion = 56;
 	objects = {
+		A8BD8FE18E9419C4EB8B90D1 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "TithiViews.swift";
+			sourceTree = "<group>";
+		};
+		A8BD8FE18E9419C4EB8B90D2 = {
+			isa = "PBXBuildFile";
+			fileRef = A8BD8FE18E9419C4EB8B90D1;
+		};
 		C7630CF9BA9644E6A7E29120 = {
 			isa = "PBXFileReference";
 			lastKnownFileType = "sourcecode.swift";
@@ -148,6 +158,7 @@
 			isa = "PBXSourcesBuildPhase";
 			buildActionMask = 2147483647;
 			files = (
+				A8BD8FE18E9419C4EB8B90D2,
 				C7630CF9BA9644E6A7E29121,
 				677F1A3A640BC12ABA44CA58,
 				7B2DB6A692BDA2489241D3F6,
@@ -512,6 +523,7 @@
 		17C314E7AB04405FAAFF849F = {
 			isa = "PBXGroup";
 			children = (
+				A8BD8FE18E9419C4EB8B90D1,
 				6FBA00191AAED6E9E03AECD3,
 				587A40D53A8AF550885F948C,
 				E1C897A699EFD3A77D169AF8,

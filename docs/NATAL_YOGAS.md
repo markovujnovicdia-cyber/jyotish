@@ -37,15 +37,19 @@ Fixture bilježi SHA-256 izvornih Python datoteka radi ponovljivosti.
 
 Mac sahame umjesto široke tablice koriste retke prilagođene širini prozora.
 Naziv i položaj su u prvom retku, a kuća, vladar, brojčana snaga i
-klasifikacija ispod. Potpuni rezultat ostaje u detalju otvorenom odabirom
-retka. Nema vodoravnog listanja ni smanjivanja fonta; cijeli popis i dalje
-se može listati okomito. Uži prikaz iPhonea ostaje prilagođen njegovu ekranu.
+klasifikacija ispod. Od 8. prosinca 2026. sahame su zasebna stavka glavnog
+izbornika, s natalnim/godišnjim/mjesečnim popisom, postojećim filtrima i
+poretkom te vezanim izborom Mase. Nema otvaranja detalja niti popisa na
+dnu stranica karata. Nema vodoravnog listanja ni smanjivanja fonta; cijeli
+popis i dalje se može listati okomito. Uži prikaz iPhonea ostaje prilagođen
+njegovu ekranu. Izbor mjeseca koristi zajednički datum pregleda, opisan u
+[Tithi i zajedničkom razdoblju](TITHI_AND_SHARED_PERIOD.md).
 
 Linux može provjeriti jezgru, stvarni nativni adapter, sintaksu SwiftUI
 datoteka i strukturu Xcode projekta. Apple SDK kompilacija i vizualni
 pregled na Macu/iPhoneu zahtijevaju Xcode na macOS-u.
 
-Završna Debug provjera: 289 testova prolazi bez grešaka, uključujući svih
+Povijesna Debug provjera prvog natalnog dodatka: 289 testova prošlo je bez grešaka, uključujući svih
 574 referentnih karata. Izvršavanje stvarnog nativnog adaptera za Markovu
 kartu daje 31 formaciju objedinjenu u 13 redaka; tada je katalog imao 376
 sahama. Nakon uklanjanja izvedenih sahama 6. 12. 2026. ostaje 75 klasičnih

@@ -63,12 +63,21 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Sahama Analysis Engine: samo **75 klasičnih sahama**. Izvedene sahame i
   dodatni identitet Labha uklonjeni su iz kataloga i izračuna. Jedna Balabhadrina metoda, bez
   birača varijanti. Svaki naziv ima opis u dvije hrvatske riječi u istom stupcu.
-  Dostupni su natalna/godišnja/mjesečna analiza, brojčana snaga vladara,
-  aspekti, uvjeti procjene, Kisima, Yadavina metoda i dopunski tranziti.
-  Mac popis stane u širinu prozora bez vodoravnog listanja; potpuni podaci
-  otvaraju se odabirom sahame.
+  Zasebna stavka **Sahame** prikazuje samo popis, s izborom natalnih,
+  godišnjih i mjesečnih sahama te postojećim filtrima i poretkom. Mjesečni
+  prikaz ima izbor Mase. Nema otvaranja detalja, a Mac popis stane u širinu
+  prozora bez vodoravnog listanja. Jezgra zadržava aspekte, uvjete procjene,
+  brojčanu snagu, Kisimu, Yadavinu metodu i dopunske tranzitne postupke.
   [Izvještaj nadogradnje](docs/SAHAMA_ANALYSIS_ENGINE.md) navodi formule,
   izvore, tekstualne odluke i opseg provjere.
+- Zasebna stavka **Tithi** s natalnim tithijem te godišnjim i mjesečnim
+  Tithi Praveša povratcima, pripadajućim kartama i kratkim značenjem uz naziv.
+  Godišnji ciklus zadržava 12 ili 13 stvarnih lunarnih mjeseci.
+- Jedan **Datum pregleda** povezuje daše, tranzite, Varshaphalu, Masu,
+  sahame i Tithi. Promjena datuma, solarne godine, Mase ili mjesečnog
+  Tithi povratka ažurira isti trenutak pregleda u ostalim prikazima.
+  [Tithi i zajedničko razdoblje](docs/TITHI_AND_SHARED_PERIOD.md) opisuju
+  pravilo povratka, izvore i razliku lunarnih i solarnih granica.
 - Svih 12 Masa Praveša te zajednički natalni/tranzitni dijagram s kućama od lagne i Mjeseca.
 - Ashtakavarga: svih sedam BAV tablica, SAV i graf po znakovima, bez stalnih zbrojeva u sučelju.
 - Offline odabir mjesta rođenja iz 36.895 zapisa, s automatskim koordinatama i IANA zonom.
@@ -116,8 +125,13 @@ bash scripts/test-core.sh -c release
 python3 scripts/validate_xcode_project.py
 ```
 
-U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra i
-**296 XCTest testova prolazi u aktualnoj Debug konfiguraciji**. Povijesni
+U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra.
+Aktualni puni Debug prolaz ima **311 testova bez pogrešaka**, uključujući
+Tithi povratke i granice zajedničkog razdoblja. Stvarni aplikacijski most
+dodatno je izvršen kroz promjenu datuma, Mase, solarne godine i Tithi
+mjeseca, uz provjeru istog trenutka u povezanim prikazima.
+Prije dodavanja Tithi prikaza i zajedničkog razdoblja prolazilo je
+**296 XCTest testova u Debug konfiguraciji**. Povijesni
 prolaz 265 testova pokrivao je Debug i Release; raniji
 rezultati s 203 i 190 testova pripadaju prethodnim referentnim inačicama. Referentni slučajevi
 pokrivaju četiri natalne, pet godišnjih i 60 mjesečnih karata te stotine Tajika

@@ -2,7 +2,7 @@ import SwiftUI
 import JyotishCore
 
 private enum Screen: String, CaseIterable, Identifiable {
-    case natal = "Karte", dasha = "Daše", annual = "Varshaphala", masa = "Masa Praveša", transit = "Tranziti", ashtakavarga = "Ashtakavarga"
+    case natal = "Karte", dasha = "Daše", annual = "Varshaphala", masa = "Masa Praveša", transit = "Tranziti", ashtakavarga = "Ashtakavarga", sahamas = "Sahame", tithi = "Tithi"
     var id: String { rawValue }
     var symbol: String {
         switch self {
@@ -12,9 +12,11 @@ private enum Screen: String, CaseIterable, Identifiable {
         case .masa: return "calendar"
         case .transit: return "globe.europe.africa"
         case .ashtakavarga: return "chart.bar.xaxis"
+        case .sahamas: return "list.bullet.rectangle"
+        case .tithi: return "moonphase.first.quarter"
         }
     }
-    var kind: CalculationKind {
+    var kind: CalculationKind? {
         switch self {
         case .natal: return .natal
         case .dasha: return .dasha
@@ -22,22 +24,22 @@ private enum Screen: String, CaseIterable, Identifiable {
         case .masa: return .masa
         case .transit: return .transit
         case .ashtakavarga: return .ashtakavarga
+        case .sahamas: return nil
+        case .tithi: return .tithi
         }
     }
+    var accessibilityKey: String { kind?.rawValue ?? "sahamas" }
 }
 
 @MainActor
 struct ContentView: View {
     @StateObject private var store: PersonStore
     @StateObject private var calculations = CalculationModel()
+    @StateObject private var reviewPeriod = ReviewPeriodModel()
     @State private var selectedID: UUID?
     @State private var screen: Screen = .natal
-    @State private var year = Calendar.current.component(.year, from: .now)
-    @State private var referenceDate = Date.now
-    @State private var annualSelectionGeneration = UUID()
-    @State private var annualSelectionPersonID: UUID?
-    @State private var hasManualAnnualYear = false
-    @State private var annualSelectionError: String?
+    @State private var sahamaScope: SahamaListScope = .natal
+    @State private var tithiScope: TithiListScope = .natal
     @State private var showAdd = false
     @State private var showPeople = false
     @State private var showLicenses = false
@@ -59,8 +61,24 @@ struct ContentView: View {
 
     private var person: Person? { store.people.first(where: { $0.id == selectedID }) ?? store.people.first }
     private var request: CalculationRequest? {
-        guard let person else { return nil }
-        return CalculationRequest(person: person, kind: screen.kind, year: year, referenceDate: referenceDate)
+        guard let person, reviewPeriod.isReady(for: person), let selection = reviewPeriod.selection else { return nil }
+        return CalculationRequest(person: person, kind: screen.kind ?? sahamaScope.calculationKind,
+                                  year: selection.year, referenceDate: selection.referenceDate)
+    }
+    private var referenceDate: Date { reviewPeriod.referenceDate }
+    private var year: Int { reviewPeriod.selection?.year ?? birthYear }
+    private var monthSelection: Binding<Int> {
+        Binding(get: { reviewPeriod.selection?.monthNumber ?? 1 }, set: { month in
+            guard let person else { return }
+            Task {
+                guard self.person == person else { return }
+                await reviewPeriod.selectMonth(month, for: person)
+            }
+        })
+    }
+    private var showsAnnualControls: Bool {
+        screen == .annual || screen == .masa || (screen == .sahamas && sahamaScope != .natal)
+            || (screen == .tithi && tithiScope != .natal)
     }
     private var birthYear: Int {
         guard let person else { return 1800 }
@@ -85,7 +103,7 @@ struct ContentView: View {
                     ForEach(Screen.allCases) { item in
                         Label(item.rawValue, systemImage: item.symbol)
                             .tag(item)
-                            .accessibilityIdentifier("screen-\(item.kind.rawValue)")
+                            .accessibilityIdentifier("screen-\(item.accessibilityKey)")
                     }
                 }
             }
@@ -114,14 +132,16 @@ struct ContentView: View {
                         if let message = store.storageError { ErrorCard(message: message) }
                         if let person {
                             controls(for: person)
-                            if calculations.isLoading {
-                                ProgressView("Računanje…")
-                                    .frame(maxWidth: .infinity).padding(32)
-                                    .accessibilityIdentifier("calculation-progress")
+                            if let error = reviewPeriod.error {
+                                ErrorCard(message: error)
+                            } else if reviewPeriod.isLoading || !reviewPeriod.isReady(for: person) || calculations.isLoading {
+                                calculationProgress
                             } else if let error = calculations.error {
                                 ErrorCard(message: error)
-                            } else if let output = calculations.output {
+                            } else if let output = calculations.output, calculations.outputRequest == request {
                                 results(output, person: person)
+                            } else {
+                                calculationProgress
                             }
                         } else {
                             ContentUnavailableView("Vaša prva karta", systemImage: "sparkles")
@@ -138,6 +158,7 @@ struct ContentView: View {
                     .environment(\.workspaceSize, window.size)
                 }
                 .accessibilityIdentifier("calculation-results-scroll")
+                .id(screen)
                 .background(Color(uiColor: .systemGroupedBackground))
             }
         }
@@ -179,15 +200,7 @@ struct ContentView: View {
             if let request { await calculations.calculate(request) }
         }
         .task(id: person) {
-            if annualSelectionPersonID != person?.id {
-                annualSelectionPersonID = person?.id
-                hasManualAnnualYear = false
-            }
-            if let person, !hasManualAnnualYear { await selectCurrentAnnualYear(for: person) }
-        }
-        .onChange(of: person, initial: true) { _, _ in
-            year = min(2398, max(birthYear, year))
-            if let person, referenceDate < person.birthDate { referenceDate = person.birthDate }
+            if let person { await reviewPeriod.selectDate(referenceDate, for: person) }
         }
     }
 
@@ -203,18 +216,24 @@ struct ContentView: View {
                             .foregroundStyle(screen == item ? AppPalette.onAccent : Color.primary)
                     }
                     .accessibilityAddTraits(screen == item ? .isSelected : [])
-                    .accessibilityIdentifier("screen-\(item.kind.rawValue)")
+                    .accessibilityIdentifier("screen-\(item.accessibilityKey)")
                 }
             }.padding(.horizontal).padding(.vertical, 10)
         }
         .accessibilityIdentifier("screen-picker")
     }
 
+    private var calculationProgress: some View {
+        ProgressView("Računanje…")
+            .frame(maxWidth: .infinity).padding(32)
+            .accessibilityIdentifier("calculation-progress")
+    }
+
     private var personHeader: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(screen.rawValue).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                if screen == .annual || screen == .masa {
+                if showsAnnualControls && screen != .tithi {
                     Text("Godišnji ciklus \(String(year))–\(String(year + 1))")
                         .font(.headline).foregroundStyle(AppPalette.secondaryText)
                 }
@@ -242,55 +261,60 @@ struct ContentView: View {
     }
 
     @ViewBuilder private func controls(for person: Person) -> some View {
-        if screen == .annual || screen == .masa {
+        DataCard {
+            DatePicker("Datum pregleda", selection: Binding(
+                get: { max(person.birthDate, referenceDate) },
+                set: { selectReferenceDate($0) }
+            ), in: person.birthDate...BirthMoment.supportedDates.upperBound,
+               displayedComponents: [.date, .hourAndMinute])
+                .environment(\.timeZone, TimeZone(identifier: person.timeZone) ?? BirthMoment.utc)
+                .accessibilityIdentifier("review-date")
+            Button("Sada", systemImage: "clock") { selectReferenceDate(.now) }
+        }
+        if screen == .sahamas {
             DataCard {
-                Stepper("Godina povratka: \(year.formatted(.number.grouping(.never)))", value: Binding(
-                    get: { year },
-                    set: { value in
-                        annualSelectionGeneration = UUID()
-                        hasManualAnnualYear = true
-                        year = value
+                Picker("Vrsta sahama", selection: $sahamaScope) {
+                    ForEach(SahamaListScope.allCases) { scope in
+                        Text(scope.rawValue).tag(scope)
                     }
-                ), in: min(2398, birthYear)...2398)
-                Button("Trenutačna Varshaphala", systemImage: "clock.arrow.circlepath") {
-                    hasManualAnnualYear = false
-                    Task { await selectCurrentAnnualYear(for: person) }
                 }
-                if let annualSelectionError { Text(annualSelectionError).font(.subheadline).foregroundStyle(AppPalette.error) }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("sahama-scope-picker")
             }
         }
-        if screen == .dasha || screen == .transit {
+        if screen == .tithi {
             DataCard {
-                DatePicker("Trenutak pregleda", selection: $referenceDate, in: BirthMoment.supportedDates, displayedComponents: [.date, .hourAndMinute])
-                    .environment(\.timeZone, TimeZone(identifier: person.timeZone) ?? BirthMoment.utc)
-                Text(person.timeZone).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                Picker("Tithi Praveša", selection: $tithiScope) {
+                    ForEach(TithiListScope.allCases) { scope in
+                        Text(scope.rawValue).tag(scope)
+                    }
+                }
+                .pickerStyle(.menu)
+                .accessibilityIdentifier("tithi-scope-picker")
+            }
+        }
+        if showsAnnualControls {
+            DataCard {
+                Stepper("\(screen == .tithi ? "Solarna godina" : "Godina povratka"): \(year.formatted(.number.grouping(.never)))", value: Binding(
+                    get: { year },
+                    set: { value in
+                        Task {
+                            guard self.person == person else { return }
+                            await reviewPeriod.selectYear(value, for: person)
+                        }
+                    }
+                ), in: min(2398, birthYear)...2398)
+                .disabled(reviewPeriod.isLoading)
+                .accessibilityIdentifier("review-year")
             }
         }
     }
 
-    private func selectCurrentAnnualYear(for selected: Person) async {
-        let token = UUID()
-        annualSelectionGeneration = token
-        annualSelectionError = nil
-        let now = Date.now
-        let selectedTimeConvention = NativeCalculations.pl9TimeConvention
-        let work = Task.detached(priority: .userInitiated) {
-            guard let zone = TimeZone(identifier: selected.timeZone) else { throw InputError.message("Nepoznata vremenska zona.") }
-            if now < selected.birthDate {
-                var calendar = BirthMoment.calendar
-                calendar.timeZone = zone
-                return calendar.component(.year, from: selected.birthDate)
-            }
-            return try Annual.activeYear(birthDate: selected.birthDate, latitude: selected.latitude, longitude: selected.longitude, referenceDate: now, birthTimeZone: zone, timeConvention: selectedTimeConvention)
-        }
-        do {
-            let activeYear = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
-            guard !Task.isCancelled, annualSelectionGeneration == token, person == selected else { return }
-            year = min(2398, max(birthYear, activeYear))
-        } catch is CancellationError {
-        } catch {
-            guard !Task.isCancelled, annualSelectionGeneration == token, person == selected else { return }
-            annualSelectionError = error.localizedDescription
+    private func selectReferenceDate(_ date: Date) {
+        guard let person else { return }
+        Task {
+            guard self.person == person else { return }
+            await reviewPeriod.selectDate(date, for: person)
         }
     }
 
@@ -299,7 +323,7 @@ struct ContentView: View {
         case .natal:
             NatalView(chart: output.natal, special: output.specialPoints,
                       shadbala: output.natalShadbala, shadbalaError: output.shadbalaError,
-                      sahamas: output.natalSahamas, yogas: output.natalYogas, zoneID: person.timeZone)
+                      yogas: output.natalYogas)
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("natal-results")
         case .dasha:
@@ -307,11 +331,12 @@ struct ContentView: View {
         case .annual:
             if let annual = output.annual {
                 AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika,
-                           strength: output.annualStrength, sahamas: output.annualSahamas)
+                           strength: output.annualStrength)
             }
         case .masa:
             MasaView(months: output.months, zoneID: person.timeZone, tajikaReports: output.monthlyTajika,
-                     strengthReports: output.monthlyStrength, sahamaReports: output.monthlySahamas)
+                     strengthReports: output.monthlyStrength, referenceDate: referenceDate,
+                     selectedMonth: monthSelection)
         case .transit:
             if let transit = output.transit {
                 TransitComparisonView(natal: output.natal, transit: transit, date: referenceDate, zoneID: person.timeZone)
@@ -320,6 +345,12 @@ struct ContentView: View {
             if let result = output.ashtakavarga {
                 AshtakavargaView(result: result, ascendantSign: output.natal.ascendantSign)
             }
+        case .sahamas:
+            SahamaPageView(output: output, zoneID: person.timeZone, scope: sahamaScope,
+                           selectedMonth: monthSelection)
+        case .tithi:
+            TithiPageView(output: output, zoneID: person.timeZone, scope: tithiScope,
+                          onSelectDate: selectReferenceDate)
         }
     }
 }
@@ -350,9 +381,7 @@ private struct NatalView: View {
     let special: NatalSpecialPoints?
     let shadbala: [ShadbalaRow]?
     let shadbalaError: String?
-    let sahamas: SahamaAnalysisReport?
     let yogas: [NatalYogaResult]
-    let zoneID: String
     @State private var varga: Varga = .d1
     var body: some View {
         DataCard {
@@ -373,7 +402,6 @@ private struct NatalView: View {
                 GulikaRows(gulika: special.gulika, error: special.gulikaError)
             }
         }
-        if let sahamas { SahamaReportView(report: sahamas, zoneID: zoneID, title: "Natalne sahame") }
     }
 }
 
@@ -547,10 +575,14 @@ private struct PlanetStrengthCard: View {
     }
 }
 
-private struct ChartDataView: View {
+struct ChartDataView: View {
     @Environment(\.monitorLayout) private var wide
     let chart: Chart
     var varga: Varga = .d1
+    init(chart: Chart, varga: Varga = .d1) {
+        self.chart = chart
+        self.varga = varga
+    }
     private var ascendantSign: Int? { try? varga.signIndex(longitude: chart.ascendantLongitude) }
     var body: some View {
         DataCard {
@@ -859,7 +891,6 @@ private struct AnnualView: View {
     let zoneID: String
     let tajika: TajikaChartReport?
     let strength: [PlanetaryStrengthRow]
-    let sahamas: SahamaAnalysisReport?
     @State private var fixedMuddaOffset = false
     private var muddaZoneID: String {
         ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedMuddaOffset)
@@ -883,7 +914,6 @@ private struct AnnualView: View {
                 muddaCard
             }
         }
-        if let sahamas { SahamaReportView(report: sahamas, zoneID: zoneID, title: "Godišnje sahame") }
     }
 
     private var summaryCard: some View {
@@ -972,17 +1002,17 @@ private struct MasaView: View {
     let zoneID: String
     let tajikaReports: [Int: TajikaChartReport]
     let strengthReports: [Int: [PlanetaryStrengthRow]]
-    let sahamaReports: [Int: SahamaAnalysisReport]
-    @State private var selectedMonth = 1
+    let referenceDate: Date
+    @Binding var selectedMonth: Int
     @State private var fixedOffset = false
     private var reportZoneID: String {
-        ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: months.first?.returnDate ?? .now, fixed: fixedOffset)
+        ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: months.first?.returnDate ?? referenceDate, fixed: fixedOffset)
     }
     private var month: MasaResult? { months.first { $0.monthNumber == selectedMonth } }
     var body: some View {
         DataCard {
             Text("12 solarnih mjesečnih ulazaka").font(.headline)
-            ReportTimeZonePicker(zoneID: zoneID, referenceDate: months.first?.returnDate ?? .now, fixed: $fixedOffset)
+            ReportTimeZonePicker(zoneID: zoneID, referenceDate: months.first?.returnDate ?? referenceDate, fixed: $fixedOffset)
             Picker("Masa", selection: $selectedMonth) {
                 ForEach(months) { Text("Masa \($0.monthNumber) · \(BirthMoment.display($0.returnDate, zoneID: reportZoneID))").tag($0.monthNumber) }
             }.pickerStyle(.menu)
@@ -1025,10 +1055,6 @@ private struct MasaView: View {
                 LabeledContent("Arudha Lagna", value: Astro.signs[month.arudhaSign])
                 LabeledContent("Bhrigu Bindu", value: AstroMath.position(month.bhriguBinduLongitude))
                 GulikaRows(gulika: month.gulika, error: month.gulikaError)
-            }
-            if let sahamas = sahamaReports[month.monthNumber] {
-                SahamaReportView(report: sahamas, zoneID: reportZoneID, title: "Mjesečne sahame")
-                    .id(month.monthNumber)
             }
         }
     }

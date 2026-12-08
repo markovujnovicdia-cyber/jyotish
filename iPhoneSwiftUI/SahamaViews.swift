@@ -1,16 +1,80 @@
 import SwiftUI
 import JyotishCore
 
+enum SahamaListScope: String, CaseIterable, Identifiable {
+    case natal = "Natalne", annual = "Godišnje", monthly = "Mjesečne"
+    var id: String { rawValue }
+    var calculationKind: CalculationKind {
+        switch self {
+        case .natal: return .natal
+        case .annual: return .annual
+        case .monthly: return .masa
+        }
+    }
+}
+
+struct SahamaPageView: View {
+    let output: CalculationOutput
+    let zoneID: String
+    let scope: SahamaListScope
+    @Binding var selectedMonth: Int
+
+    private var availableMonths: [Int] { output.monthlySahamas.keys.sorted() }
+    private var monthNumber: Int {
+        availableMonths.contains(selectedMonth) ? selectedMonth : (availableMonths.first ?? 1)
+    }
+    private var report: SahamaAnalysisReport? {
+        switch scope {
+        case .natal: return output.natalSahamas
+        case .annual: return output.annualSahamas
+        case .monthly: return output.monthlySahamas[monthNumber]
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if scope == .monthly && !availableMonths.isEmpty {
+                SahamaCard {
+                    Picker("Mjesec", selection: Binding(
+                        get: { monthNumber }, set: { selectedMonth = $0 }
+                    )) {
+                        ForEach(availableMonths, id: \.self) { number in
+                            Text(monthLabel(number)).tag(number)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("sahama-month")
+                }
+            }
+            if let report {
+                SahamaReportView(report: report, title: "\(scope.rawValue) sahame")
+            } else {
+                SahamaCard {
+                    Text("Podaci sahama nisu dostupni.")
+                        .foregroundStyle(AppPalette.error)
+                }
+            }
+        }
+        .accessibilityIdentifier("sahama-page")
+    }
+
+    private func monthLabel(_ number: Int) -> String {
+        guard let month = output.months.first(where: { $0.monthNumber == number }) else {
+            return "Mjesec \(number)"
+        }
+        return "Mjesec \(number) · \(BirthMoment.display(month.returnDate, zoneID: zoneID))"
+    }
+}
+
 private enum SahamaSort: String, CaseIterable, Identifiable {
     case name = "Naziv", lord = "Vladar", house = "Kuća", longitude = "Longituda"
     case strength = "Snaga", manifestation = "Manifestacija", activation = "Aktivacija"
     var id: String { rawValue }
 }
 
-/// The meaning is part of the name cell throughout, never a separate column.
+/// A read-only list. The two-word meaning stays beside the Sanskrit name.
 struct SahamaReportView: View {
     let report: SahamaAnalysisReport
-    let zoneID: String
     let title: String
     @Environment(\.monitorLayout) private var wide
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -18,13 +82,18 @@ struct SahamaReportView: View {
     @State private var sign = -1
     @State private var lord = ""
     @State private var manifestation = ""
-    @State private var selected: SahamaAnalysisResult?
 
+    private var classifications: [String] {
+        Array(Set(report.rows.compactMap { $0.manifestation?.classification.label })).sorted()
+    }
+    private var effectiveManifestation: String {
+        classifications.contains(manifestation) ? manifestation : ""
+    }
     private var rows: [SahamaAnalysisResult] {
         report.rows.filter { row in
             (sign < 0 || row.calculation.longitude.map { Int($0 / 30) } == sign)
                 && (lord.isEmpty || row.lord == lord)
-                && (manifestation.isEmpty || row.manifestation?.classification.label == manifestation)
+                && (effectiveManifestation.isEmpty || row.manifestation?.classification.label == effectiveManifestation)
         }.sorted { a, b in
             let fallback = a.calculation.definition.displayName.localizedStandardCompare(b.calculation.definition.displayName) == .orderedAscending
             switch sort {
@@ -63,9 +132,8 @@ struct SahamaReportView: View {
             }
         }
         .accessibilityIdentifier("sahama-report")
-        .sheet(item: $selected) { row in
-            SahamaDetailView(row: row, report: report, zoneID: zoneID)
-                .modifier(SahamaSheetFrame())
+        .onChange(of: classifications) { _, available in
+            if !available.contains(manifestation) { manifestation = "" }
         }
     }
 
@@ -86,9 +154,11 @@ struct SahamaReportView: View {
                     ForEach(PlanetaryStrength.planets, id: \.self) { Text($0).tag($0) }
                 }
             }
-            Picker("Manifestacija", selection: $manifestation) {
+            Picker("Manifestacija", selection: Binding(
+                get: { effectiveManifestation }, set: { manifestation = $0 }
+            )) {
                 Text("Sve klasifikacije").tag("")
-                ForEach(Array(Set(report.rows.compactMap { $0.manifestation?.classification.label })).sorted(), id: \.self) {
+                ForEach(classifications, id: \.self) {
                     Text($0).tag($0)
                 }
             }
@@ -99,24 +169,18 @@ struct SahamaReportView: View {
     private var compactRows: some View {
         LazyVStack(alignment: .leading, spacing: 12) {
             ForEach(rows) { row in
-                Button { selected = row } label: {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text(row.calculation.definition.displayName).font(.headline)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.right").font(.subheadline)
-                        }
-                        Text(position(row.calculation.longitude)).monospacedDigit()
-                        Text("Kuća \(integer(row.house)) · \(row.lord ?? "—") · \(row.nakshatra ?? "—") \(integer(row.pada))")
-                            .font(.subheadline)
-                        Text(row.manifestation?.classification.label ?? "—")
-                            .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                    }
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(row.calculation.definition.displayName).font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(position(row.calculation.longitude)).monospacedDigit()
+                    Text("Kuća \(integer(row.house)) · \(row.lord ?? "—") · \(row.nakshatra ?? "—") \(integer(row.pada))")
+                        .font(.subheadline)
+                    Text(row.manifestation?.classification.label ?? "—")
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 }
-                .buttonStyle(.plain)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("sahama-\(row.id)")
                 Divider()
             }
@@ -124,44 +188,37 @@ struct SahamaReportView: View {
         }
     }
 
-    /// Essential data stays within the available width. The complete result
-    /// is opened by selecting the row instead of panning across columns.
     private var desktopRows: some View {
         LazyVStack(alignment: .leading, spacing: 10) {
             ForEach(rows) { row in
-                Button { selected = row } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack(alignment: .firstTextBaseline, spacing: 16) {
-                            Text(row.calculation.definition.displayName)
-                                .font(.headline)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(position(row.calculation.longitude))
-                                .monospacedDigit()
-                                .multilineTextAlignment(.trailing)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .frame(maxWidth: .infinity, alignment: .trailing)
-                            Image(systemName: "chevron.right")
-                                .accessibilityHidden(true)
-                        }
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .firstTextBaseline, spacing: 16) {
-                                desktopSummaryValues(row)
-                            }
-                            .fixedSize(horizontal: true, vertical: false)
-                            VStack(alignment: .leading, spacing: 4) {
-                                desktopSummaryValues(row)
-                            }
-                        }
-                        .foregroundStyle(AppPalette.secondaryText)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 16) {
+                        Text(row.calculation.definition.displayName)
+                            .font(.headline)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(position(row.calculation.longitude))
+                            .monospacedDigit()
+                            .multilineTextAlignment(.trailing)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .trailing)
                     }
-                    .font(.body)
-                    .foregroundStyle(.primary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                    .padding(.vertical, 4)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 16) {
+                            desktopSummaryValues(row)
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        VStack(alignment: .leading, spacing: 4) {
+                            desktopSummaryValues(row)
+                        }
+                    }
+                    .foregroundStyle(AppPalette.secondaryText)
                 }
-                .buttonStyle(.plain)
+                .font(.body)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 4)
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("sahama-\(row.id)")
                 Divider()
             }
@@ -183,33 +240,6 @@ struct SahamaReportView: View {
     private func integer(_ value: Int?) -> String { value.map(String.init) ?? "—" }
 }
 
-private struct SahamaSheetFrame: ViewModifier {
-    @Environment(\.workspaceSize) private var workspaceSize
-    @ViewBuilder func body(content: Content) -> some View {
-        #if targetEnvironment(macCatalyst)
-        content
-            .frame(width: max(1, min(640, workspaceSize.width - 32)),
-                   height: max(1, min(720, workspaceSize.height - 64)))
-            .labeledContentStyle(SahamaDetailLabelStyle())
-        #else
-        content
-        #endif
-    }
-}
-
-private struct SahamaDetailLabelStyle: LabeledContentStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            configuration.label.foregroundStyle(AppPalette.secondaryText)
-            configuration.content
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 private struct SahamaCard<Content: View>: View {
     let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
@@ -217,249 +247,5 @@ private struct SahamaCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading).padding(16)
             .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
-    }
-}
-
-private struct SahamaDetailView: View {
-    let row: SahamaAnalysisResult
-    let report: SahamaAnalysisReport
-    let zoneID: String
-    @Environment(\.dismiss) private var dismiss
-    @State private var includeNodes = false
-    @State private var transitMonth = 1
-    @State private var transitEvents: [SahamaTransitEvent] = []
-    @State private var transitsLoading = false
-    @State private var transitError: String?
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    Group {
-                        formulaSection
-                        if report.frame != .natal {
-                            strengthSection(title: "Natalna analiza", strength: row.natalStrength)
-                        }
-                        strengthSection(title: currentAnalysisTitle, strength: row.strength)
-                        lordSection
-                        yogasSection
-                    }
-                    Group {
-                        conflictsSection
-                        classificationSection
-                        if !row.timing.isEmpty {
-                            timingSection(title: "Kisima", solar: false)
-                            timingSection(title: "Yadavina solarna metoda", solar: true)
-                        }
-                        if !row.periods.isEmpty { periodsSection }
-                    }
-                    Group {
-                        transitsSection
-                        if report.frame != .natal { monthlySection }
-                    }
-                }.padding().frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .background(Color(uiColor: .systemGroupedBackground))
-            .navigationTitle(row.calculation.definition.displayName)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Gotovo") { dismiss() } } }
-            .task(id: "\(includeNodes)-\(transitMonth)") { await loadTransits() }
-        }
-    }
-    private var formulaSection: some View {
-        SahamaCard {
-            Text("Matematička formula").font(.headline)
-            if let formula = row.calculation.formula {
-                LabeledContent("Dnevna", value: formula.dayFormula)
-                LabeledContent("Noćna", value: formula.nightFormula)
-                LabeledContent("Korekcija", value: String(format: "%.0f°", row.calculation.appliedCorrection))
-            }
-            LabeledContent("Longituda", value: row.calculation.longitude.map(AstroMath.positionDMS) ?? "—")
-            LabeledContent("Kuća", value: row.house.map(String.init) ?? "—")
-            LabeledContent("Nakshatra", value: row.nakshatra ?? "—")
-            LabeledContent("Pada", value: row.pada.map(String.init) ?? "—")
-        }
-    }
-    private var currentAnalysisTitle: String {
-        switch report.frame {
-        case .natal: return "Natalna analiza"
-        case .annual: return "Godišnja analiza"
-        case .monthly: return "Mjesečna analiza"
-        case .annualInMonthly: return "Godišnja sahama u mjesečnoj karti"
-        }
-    }
-    private func strengthSection(title: String, strength: SahamaStrengthAssessment?) -> some View {
-        SahamaCard {
-            Text(title).font(.headline)
-            if let strength {
-                LabeledContent("Stanje", value: strength.conclusion.label)
-                LabeledContent("Znak", value: Astro.signs[strength.sign])
-                LabeledContent("Kuća", value: String(strength.house))
-                LabeledContent("Vladar", value: strength.lord)
-                LabeledContent("Znak vladara", value: Astro.signs[strength.lordSign])
-                LabeledContent("Kuća vladara", value: String(strength.lordHouse))
-                LabeledContent("Dostojanstva", value: strength.dignities.joined(separator: ", "))
-                LabeledContent("Aspekt lagne", value: strength.aspectsAscendant ? "Da" : "Ne")
-            } else { Text("—") }
-        }
-    }
-    private var lordSection: some View {
-        SahamaCard {
-            Text("Snaga vladara").font(.headline)
-            if let strength = row.strength {
-                LabeledContent("Vladar", value: strength.lord)
-                LabeledContent("Panchavargiya", value: strength.panchavargiya.map { String(format: "%.4f", $0) } ?? "—")
-                LabeledContent("Harsha", value: strength.harsha.map(String.init) ?? "—")
-                LabeledContent("Retrogradan", value: strength.isRetrograde ? "Da" : "Ne")
-                LabeledContent("Udaljenost od Sunca", value: String(format: "%.4f°", strength.solarSeparation))
-                if let risen = strength.heliacallyRisen {
-                    LabeledContent("Vidljivost", value: risen ? "Da" : "Ne")
-                }
-            } else { Text("—") }
-        }
-    }
-    private var yogasSection: some View {
-        SahamaCard {
-            Text("Relevantne Tajika yoge").font(.headline)
-            let active = row.yogas.filter { $0.found == true }
-            ForEach(active) { yoga in
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(yoga.name).fontWeight(.semibold)
-                    Text(yoga.participants.joined(separator: " – "))
-                    if !yoga.helpers.isEmpty { Text(yoga.helpers.joined(separator: ", ")).font(.subheadline) }
-                    if !yoga.roles.isEmpty { Text(yoga.roles.joined(separator: " · ")).font(.subheadline) }
-                }
-                Divider()
-            }
-            if active.isEmpty { Text("Nema aktivnih yoga.") }
-        }
-    }
-    private var conflictsSection: some View {
-        SahamaCard {
-            Text("Konflikti i iznimke").font(.headline)
-            if let assessment = row.manifestation {
-                ForEach(assessment.conflicts, id: \.self) { Text($0) }
-                if assessment.conflicts.isEmpty { Text("Nema konflikata.") }
-            } else { Text("—") }
-        }
-    }
-    private var classificationSection: some View {
-        SahamaCard {
-            Text("Procjena kriterija").font(.headline)
-            if let assessment = row.manifestation {
-                LabeledContent("Manifestacija", value: assessment.classification.label)
-                LabeledContent("Kvaliteta", value: assessment.quality.label)
-                LabeledContent("Tehnički indeks kriterija", value: assessment.technicalIndex.map { String(format: "%.1f / 100", $0) } ?? "—")
-                if let first = assessment.firstHalfQuality { LabeledContent("Prva polovica", value: first.label) }
-                if let second = assessment.secondHalfQuality { LabeledContent("Druga polovica", value: second.label) }
-            } else { Text("—") }
-        }
-    }
-    private func timingSection(title: String, solar: Bool) -> some View {
-        SahamaCard {
-            Text(title).font(.headline)
-            let results = row.timing.filter { solar ? $0.method == .yadavaSignIngress : $0.method == .kisimaSolarDays }
-            ForEach(results) { result in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(result.method.label).fontWeight(.semibold)
-                    LabeledContent("Datum", value: result.date.map { BirthMoment.display($0, zoneID: zoneID, seconds: true) } ?? "—")
-                    if let arc = result.directedArc { LabeledContent("Usmjereni luk", value: String(format: "%.6f°", arc)) }
-                    if let arc = result.obliqueArc { LabeledContent("Kosa ascenzija", value: String(format: "%.6f°", arc)) }
-                    if let sign = result.targetSign { LabeledContent("Znak", value: Astro.signs[sign]) }
-                }
-            }
-            if results.isEmpty { Text("—") }
-        }
-    }
-    private var periodsSection: some View {
-        SahamaCard {
-            Text("Planetarna razdoblja").font(.headline)
-            ForEach(Array(row.periods.enumerated()), id: \.offset) { _, period in
-                LabeledContent(period.lord, value: "\(BirthMoment.display(period.start, zoneID: zoneID)) – \(BirthMoment.display(period.end, zoneID: zoneID))")
-            }
-            if row.periods.isEmpty { Text("Nema rezultata.") }
-        }
-    }
-    private var transitsSection: some View {
-        SahamaCard {
-            Text("Tranziti · dopunska metoda").font(.headline)
-            Toggle("Rahu i Ketu", isOn: $includeNodes)
-            if report.frame == .annual, let months = report.monthlyActivations[row.id], !months.isEmpty {
-                Picker("Masa", selection: $transitMonth) {
-                    ForEach(months) { month in
-                        Text("Masa \(month.monthNumber)").tag(month.monthNumber)
-                    }
-                }.pickerStyle(.menu)
-            }
-            if transitsLoading { ProgressView("Računanje tranzita…") }
-            if let transitError { Text(transitError).foregroundStyle(AppPalette.error) }
-            LazyVStack(alignment: .leading, spacing: 10) {
-                ForEach(transitEvents) { event in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(event.planet) · \(event.target.kind.label)").fontWeight(.semibold)
-                        Text("\(BirthMoment.display(event.date, zoneID: zoneID, seconds: true)) · \(event.angle)°")
-                        Text("\(AstroMath.positionDMS(event.longitude)) · \(event.nakshatra.name) · pada \(event.nakshatra.pada)")
-                        Text("\(event.direction.label) · \(String(format: "%.8f°", event.deviation))")
-                            .font(.subheadline).monospacedDigit()
-                    }
-                    Divider()
-                }
-            }
-            if !transitsLoading && transitEvents.isEmpty && transitError == nil { Text("Nema prijelaza.") }
-        }
-    }
-    private var monthlySection: some View {
-        SahamaCard {
-            Text("Masa Pravesha").font(.headline)
-            ForEach(report.monthlyActivations[row.id] ?? []) { month in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Masa \(month.monthNumber) · \(BirthMoment.display(month.date, zoneID: zoneID))").fontWeight(.semibold)
-                    LabeledContent("Godišnja sahama", value: AstroMath.positionDMS(month.annualLongitude))
-                    LabeledContent("Mjesečna sahama", value: AstroMath.positionDMS(month.monthlyLongitude))
-                    LabeledContent("Godišnji vladar", value: "\(month.annualLord) · kuća \(month.annualLordHouse)")
-                    LabeledContent("Mjesečni vladar", value: "\(month.monthlyLord) · kuća \(month.monthlyLordHouse)")
-                }
-                Divider()
-            }
-            if let fixed = report.annualInMonthly.first(where: { $0.id == row.id }) {
-                LabeledContent("Godišnja sahama u ovoj masi", value: fixed.calculation.longitude.map(AstroMath.positionDMS) ?? "—")
-                LabeledContent("Godišnji vladar u ovoj masi", value: "\(fixed.lord ?? "—") · kuća \(fixed.lordHouse.map(String.init) ?? "—")")
-                LabeledContent("Mjesečna sahama", value: row.calculation.longitude.map(AstroMath.positionDMS) ?? "—")
-                LabeledContent("Mjesečni vladar", value: "\(row.lord ?? "—") · kuća \(row.lordHouse.map(String.init) ?? "—")")
-            }
-            if report.frame == .natal { Text("Natalna karta") }
-        }
-    }
-    private func loadTransits() async {
-        transitsLoading = true
-        transitEvents = []
-        transitError = nil
-        let start = report.frame == .natal ? Date.now : report.periodStart
-        let end = report.periodEnd ?? start.addingTimeInterval(365.2425 * 86400)
-        guard end > start else { transitsLoading = false; return }
-        var targets = row.transitTargets
-        if report.frame == .annual,
-           let month = report.monthlyActivations[row.id]?.first(where: { $0.monthNumber == transitMonth }) {
-            targets.removeAll { $0.kind == .monthlySahama || $0.kind == .monthlyLord }
-            targets.append(SahamaTransitTarget(id: row.id + "/month-point/\(month.monthNumber)", kind: .monthlySahama, longitude: month.monthlyLongitude))
-            targets.append(SahamaTransitTarget(id: row.id + "/month-lord/\(month.monthNumber)", kind: .monthlyLord, longitude: month.monthlyLordLongitude))
-        }
-        let selectedTargets = targets
-        let nodes = includeNodes
-        let sahamaLord = row.lord
-        let work = Task.detached(priority: .userInitiated) {
-            try SahamaTransitEngine.displayEvents(targets: selectedTargets, interval: DateInterval(start: start, end: end),
-                sahamaLord: sahamaLord, includeNodes: nodes, timeConvention: NativeCalculations.pl9TimeConvention,
-                nodeConvention: .meanTropicalTrueAyanamsa)
-        }
-        do {
-            let events = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
-            guard !Task.isCancelled else { return }
-            transitEvents = events
-        } catch is CancellationError {
-        } catch {
-            guard !Task.isCancelled else { return }
-            transitError = error.localizedDescription
-        }
-        if !Task.isCancelled { transitsLoading = false }
     }
 }

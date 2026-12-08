@@ -203,6 +203,30 @@ public enum Annual {
         )
     }
 
+    /// The same twelve 30-degree solar entries used by Masa Pravesha, without
+    /// constructing the planetary charts. Period navigation uses these exact
+    /// roots rather than Gregorian month arithmetic.
+    public static func monthlyReturnDates(natalSunLongitude: Double, annualJulianDay: Double,
+                                          timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> [Date] {
+        try monthlyJulianDays(natalSunLongitude: natalSunLongitude, annualJulianDay: annualJulianDay,
+                             timeConvention: timeConvention).map { Ephemeris.date(julianDay: $0) }
+    }
+
+    private static func monthlyJulianDays(natalSunLongitude: Double, annualJulianDay: Double,
+                                          timeConvention: EphemerisTimeConvention) throws -> [Double] {
+        guard natalSunLongitude.isFinite, annualJulianDay.isFinite else {
+            throw AnnualError.invalidInput("Nevaljani podaci Masa Praveše.")
+        }
+        return try (0..<12).map { index in
+            try Task.checkCancellation()
+            if index == 0 { return annualJulianDay }
+            let target = Astro.normalize(natalSunLongitude + Double(index) * 30)
+            return try findSolarLongitude(targetLongitude: target,
+                guess: annualJulianDay + Double(index) * (365.2425 / 12), initialWindow: 4,
+                timeConvention: timeConvention)
+        }
+    }
+
     public static func masa(natalSunLongitude: Double, annualJulianDay: Double, latitude: Double, longitude: Double,
                              nodeConvention: LunarNodeConvention = .swissSidereal,
                              timeConvention: EphemerisTimeConvention = .currentSwiss,
@@ -217,11 +241,9 @@ public enum Annual {
                 throw AnnualError.invalidInput("Mjesečna karta mora koristiti isti godišnji početak i model izračuna.")
             }
         }
-        return try (0..<12).map { index in
-            let target = Astro.normalize(natalSunLongitude + Double(index) * 30)
-            let jd: Double
-            if index == 0 { jd = annualJulianDay }
-            else { jd = try findSolarLongitude(targetLongitude: target, guess: annualJulianDay + Double(index) * (365.2425 / 12), initialWindow: 4, timeConvention: timeConvention) }
+        let entries = try monthlyJulianDays(natalSunLongitude: natalSunLongitude,
+                                            annualJulianDay: annualJulianDay, timeConvention: timeConvention)
+        return try entries.enumerated().map { index, jd in
             let date = Ephemeris.date(julianDay: jd)
             let chart = try Ephemeris.chart(date: date, latitude: latitude, longitude: longitude, nodeConvention: nodeConvention, timeConvention: timeConvention)
             let gulika = optionalGulika(julianDay: jd, date: date, latitude: latitude, longitude: longitude, timeConvention: timeConvention)

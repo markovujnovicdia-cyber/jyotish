@@ -79,7 +79,7 @@ final class PersonStore: ObservableObject {
 }
 
 enum CalculationKind: String, Hashable, Sendable {
-    case natal, dasha, annual, masa, transit, ashtakavarga
+    case natal, dasha, annual, masa, transit, ashtakavarga, tithi
 }
 
 struct CalculationRequest: Hashable, Sendable {
@@ -125,6 +125,7 @@ struct CalculationOutput: Sendable {
     var annualSahamas: SahamaAnalysisReport? = nil
     var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
     var natalYogas: [NatalYogaResult] = []
+    var tithiPravesha: TithiPraveshaReport? = nil
 }
 
 enum NativeCalculations {
@@ -165,6 +166,7 @@ enum NativeCalculations {
         var annualSahamas: SahamaAnalysisReport?
         var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
         var natalYogas: [NatalYogaResult] = []
+        var tithiPravesha: TithiPraveshaReport?
         let needsSahamas = [.natal, .annual, .masa].contains(request.kind)
         let natalSahamaContext = needsSahamas ? try sahamaContext(chart: natal, person: person) : nil
         switch request.kind {
@@ -266,6 +268,11 @@ enum NativeCalculations {
             }
         case .ashtakavarga:
             ashtakavarga = try Ashtakavarga.calculate(chart: natal)
+        case .tithi:
+            tithiPravesha = try TithiPravesha.calculate(birthDate: person.birthDate,
+                latitude: person.latitude, longitude: person.longitude,
+                referenceDate: request.referenceDate, birthTimeZone: TimeZone(identifier: person.timeZone)!,
+                timeConvention: timeConvention, nodeConvention: .meanTropicalTrueAyanamsa)
         }
         try Task.checkCancellation()
         return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
@@ -274,7 +281,7 @@ enum NativeCalculations {
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,
                                  usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind),
                                  natalSahamas: natalSahamas, annualSahamas: annualSahamas, monthlySahamas: monthlySahamas,
-                                 natalYogas: natalYogas)
+                                 natalYogas: natalYogas, tithiPravesha: tithiPravesha)
     }
 
     private static func sahamaContext(chart: Chart, person: Person, yearLord: String? = nil,
@@ -294,6 +301,7 @@ enum NativeCalculations {
 @MainActor
 final class CalculationModel: ObservableObject {
     @Published private(set) var output: CalculationOutput?
+    @Published private(set) var outputRequest: CalculationRequest?
     @Published private(set) var error: String?
     @Published private(set) var isLoading = false
     private var generation = UUID()
@@ -302,6 +310,7 @@ final class CalculationModel: ObservableObject {
         let token = UUID()
         generation = token
         output = nil
+        outputRequest = nil
         error = nil
         isLoading = true
         let work = Task.detached(priority: .userInitiated) {
@@ -310,6 +319,7 @@ final class CalculationModel: ObservableObject {
         do {
             let result = try await withTaskCancellationHandler(operation: { try await work.value }, onCancel: { work.cancel() })
             guard !Task.isCancelled, generation == token else { return }
+            outputRequest = request
             output = result
         } catch is CancellationError {
             // A newer selection owns the visible result.
@@ -318,5 +328,111 @@ final class CalculationModel: ObservableObject {
             self.error = error.localizedDescription
         }
         if generation == token { isLoading = false }
+    }
+}
+
+/// One committed review instant for every dated screen. Year and month are
+/// resolved together before the UI is allowed to request a calculation.
+@MainActor
+final class ReviewPeriodModel: ObservableObject {
+    @Published private(set) var selection: SolarPeriodSelection?
+    @Published private(set) var referenceDate: Date
+    @Published private(set) var error: String?
+    @Published private(set) var isLoading = false
+    private var committedPerson: Person?
+    private var generation = UUID()
+    private var pendingWork: Task<SolarPeriodSelection, Error>?
+
+    init(referenceDate: Date = .now) {
+        self.referenceDate = referenceDate
+    }
+
+    func isReady(for person: Person) -> Bool {
+        !isLoading && error == nil && selection != nil && committedPerson == person
+    }
+
+    func selectDate(_ date: Date, for person: Person) async {
+        await select(.date(date), for: person)
+    }
+
+    func selectYear(_ year: Int, for person: Person) async {
+        await select(.year(year), for: person)
+    }
+
+    func selectMonth(_ month: Int, for person: Person) async {
+        await select(.month(month), for: person)
+    }
+
+    private enum Change: Sendable {
+        case date(Date), year(Int), month(Int)
+    }
+
+    private func select(_ change: Change, for person: Person) async {
+        guard !Task.isCancelled else { return }
+        let token = UUID()
+        generation = token
+        pendingWork?.cancel()
+        let previous = committedPerson == person ? selection : nil
+        let anchor = referenceDate
+        error = nil
+        isLoading = true
+        let work = Task.detached(priority: .userInitiated) {
+            try Task.checkCancellation()
+            try person.validate()
+            guard let zone = TimeZone(identifier: person.timeZone) else {
+                throw InputError.message("Nepoznata vremenska zona.")
+            }
+            func clamped(_ date: Date) throws -> Date {
+                guard date.timeIntervalSince1970.isFinite else {
+                    throw InputError.message("Odaberite valjan datum pregleda.")
+                }
+                let earliest = max(person.birthDate, BirthMoment.supportedDates.lowerBound)
+                return min(max(date, earliest), BirthMoment.supportedDates.upperBound)
+            }
+            func resolve(_ date: Date) throws -> SolarPeriodSelection {
+                try SolarPeriod.resolve(referenceDate: clamped(date), birthDate: person.birthDate,
+                    latitude: person.latitude, longitude: person.longitude, birthTimeZone: zone,
+                    timeConvention: NativeCalculations.pl9TimeConvention)
+            }
+            let result: SolarPeriodSelection
+            switch change {
+            case .date(let date):
+                result = try resolve(date)
+            case .year(let year):
+                let current = try previous ?? resolve(anchor)
+                result = try SolarPeriod.select(year: year, monthNumber: current.monthNumber,
+                    birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
+                    birthTimeZone: zone, timeConvention: NativeCalculations.pl9TimeConvention)
+            case .month(let month):
+                let current = try previous ?? resolve(anchor)
+                result = try SolarPeriod.select(year: current.year, monthNumber: month,
+                    birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
+                    birthTimeZone: zone, timeConvention: NativeCalculations.pl9TimeConvention)
+            }
+            try Task.checkCancellation()
+            return result
+        }
+        pendingWork = work
+        defer {
+            if generation == token {
+                pendingWork = nil
+                isLoading = false
+            }
+        }
+        do {
+            let result = try await withTaskCancellationHandler(operation: { try await work.value },
+                                                             onCancel: { work.cancel() })
+            guard !Task.isCancelled, generation == token else { return }
+            // Readiness stays false through both published writes, so a
+            // calculation cannot observe a new date with an old year/month.
+            selection = result
+            referenceDate = result.referenceDate
+            committedPerson = person
+        } catch is CancellationError {
+            // A newer change owns the visible selection and loading state.
+        } catch {
+            guard !Task.isCancelled, generation == token else { return }
+            self.error = error.localizedDescription
+        }
     }
 }

@@ -284,3 +284,158 @@ final class SahamaNativeIntegrationTests: XCTestCase {
         }
     }
 }
+
+final class TithiNativeIntegrationTests: XCTestCase {
+    func testTithiUsesTheSharedReviewInstantAndKeepsTheThirteenthMonth() throws {
+        let iso = ISO8601DateFormatter()
+        let birth = try XCTUnwrap(iso.date(from: "1976-12-26T10:55:00Z"))
+        let review = try XCTUnwrap(iso.date(from: "2026-12-31T12:00:00Z"))
+        let person = Person(name: "Tithi reference", birthDate: birth,
+            latitude: 45.45, longitude: 16 + 22.0 / 60, timeZone: "Europe/Zagreb")
+        let output = try NativeCalculations.calculate(CalculationRequest(person: person,
+            kind: .tithi, year: 2026, referenceDate: review))
+        let report = try XCTUnwrap(output.tithiPravesha)
+        XCTAssertEqual(report.referenceDate, review)
+        XCTAssertEqual(report.natal.name, "Shashthi")
+        XCTAssertFalse(report.natal.shortMeaning.isEmpty)
+        XCTAssertEqual(report.annualYear, 2025)
+        XCTAssertEqual(report.months.count, 13)
+        XCTAssertEqual(report.activeMonthNumber, 13)
+        XCTAssertLessThanOrEqual(report.annual.date, review)
+        XCTAssertGreaterThan(report.nextAnnualDate, review)
+        for month in report.months {
+            let sun = try XCTUnwrap(month.chart.positions["Sunce"])
+            let moon = try XCTUnwrap(month.chart.positions["Mjesec"])
+            XCTAssertEqual(Astro.signedDifference(moon.longitude - sun.longitude - report.natal.elongation),
+                0, accuracy: 1e-6)
+            XCTAssertEqual(month.phase.shortMeaning, report.natal.shortMeaning)
+        }
+    }
+}
+
+final class ReviewPeriodModelTests: XCTestCase {
+    private func date(_ value: String) throws -> Date {
+        try XCTUnwrap(ISO8601DateFormatter().date(from: value))
+    }
+
+    private var person: Person {
+        Person(name: "Shared review reference", birthDate: ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z")!,
+               latitude: 45.45, longitude: 16 + 22.0 / 60, timeZone: "Europe/Zagreb")
+    }
+
+    @MainActor
+    func testDateMonthAndYearChangesCommitTheSameReviewInstant() async throws {
+        let subject = person
+        let instant = try date("2026-03-10T12:00:00Z")
+        let model = ReviewPeriodModel(referenceDate: instant)
+        XCTAssertFalse(model.isReady(for: subject))
+        await model.selectDate(instant, for: subject)
+        XCTAssertNil(model.error)
+        XCTAssertTrue(model.isReady(for: subject))
+        let initial = try XCTUnwrap(model.selection)
+        XCTAssertEqual(model.referenceDate, instant, "A direct date edit must preserve the entered instant")
+        XCTAssertEqual(initial.referenceDate, instant)
+        XCTAssertEqual(initial.year, 2025, "March precedes this person's December solar return")
+        XCTAssertEqual(initial.monthNumber, 3)
+
+        await model.selectMonth(8, for: subject)
+        let eighth = try XCTUnwrap(model.selection)
+        XCTAssertEqual(eighth.year, 2025)
+        XCTAssertEqual(eighth.monthNumber, 8)
+        XCTAssertEqual(model.referenceDate, eighth.monthStarts[7])
+        XCTAssertEqual(eighth.referenceDate, model.referenceDate)
+
+        await model.selectYear(2027, for: subject)
+        let later = try XCTUnwrap(model.selection)
+        XCTAssertEqual(later.year, 2027)
+        XCTAssertEqual(later.monthNumber, 8, "Changing the year preserves the globally selected solar month")
+        XCTAssertEqual(model.referenceDate, later.monthStarts[7])
+        XCTAssertEqual(later.referenceDate, model.referenceDate)
+        XCTAssertGreaterThanOrEqual(model.referenceDate, later.annualStart)
+        XCTAssertLessThan(model.referenceDate, later.annualEnd)
+
+        await model.selectDate(later.annualEnd, for: subject)
+        let next = try XCTUnwrap(model.selection)
+        XCTAssertEqual(next.year, 2028)
+        XCTAssertEqual(next.monthNumber, 1, "The exact annual boundary belongs to the new cycle")
+        XCTAssertEqual(model.referenceDate, next.referenceDate)
+    }
+
+    @MainActor
+    func testRequestedDatesClampToBirthAndTheSupportedUpperBound() async throws {
+        let subject = person
+        let model = ReviewPeriodModel(referenceDate: try date("2026-03-10T12:00:00Z"))
+        await model.selectDate(BirthMoment.supportedDates.lowerBound.addingTimeInterval(-3600), for: subject)
+        XCTAssertNil(model.error)
+        XCTAssertTrue(model.isReady(for: subject))
+        XCTAssertEqual(model.referenceDate, subject.birthDate)
+        XCTAssertEqual(model.selection?.referenceDate, subject.birthDate)
+
+        await model.selectDate(BirthMoment.supportedDates.upperBound.addingTimeInterval(3600), for: subject)
+        XCTAssertNil(model.error)
+        XCTAssertTrue(model.isReady(for: subject))
+        XCTAssertEqual(model.referenceDate, BirthMoment.supportedDates.upperBound)
+        XCTAssertEqual(model.selection?.referenceDate, model.referenceDate)
+    }
+
+    @MainActor
+    func testReadinessIncludesEditedDataOfTheSamePerson() async throws {
+        let subject = person
+        let model = ReviewPeriodModel(referenceDate: try date("2026-03-10T12:00:00Z"))
+        await model.selectDate(model.referenceDate, for: subject)
+        var edited = subject
+        edited.longitude += 0.1
+        XCTAssertEqual(edited.id, subject.id)
+        XCTAssertTrue(model.isReady(for: subject))
+        XCTAssertFalse(model.isReady(for: edited), "Old results cannot be reused after editing birth data")
+        await model.selectDate(model.referenceDate, for: edited)
+        XCTAssertNil(model.error)
+        XCTAssertTrue(model.isReady(for: edited))
+        XCTAssertFalse(model.isReady(for: subject))
+    }
+
+    @MainActor
+    func testInvalidPeriodCannotExposeAPartiallyChangedDateAndCanRecover() async throws {
+        let subject = person
+        let instant = try date("2026-03-10T12:00:00Z")
+        let model = ReviewPeriodModel(referenceDate: instant)
+        await model.selectDate(instant, for: subject)
+        let original = try XCTUnwrap(model.selection)
+        await model.selectMonth(13, for: subject)
+        XCTAssertNotNil(model.error)
+        XCTAssertFalse(model.isReady(for: subject))
+        XCTAssertFalse(model.isLoading)
+        XCTAssertEqual(model.selection, original)
+        XCTAssertEqual(model.referenceDate, instant)
+        await model.selectDate(instant, for: subject)
+        XCTAssertNil(model.error)
+        XCTAssertTrue(model.isReady(for: subject))
+    }
+
+    @MainActor
+    func testNewerPersonAndDateWinOverAnOverlappingResolution() async throws {
+        let first = person
+        var second = first
+        second.id = UUID()
+        second.name = "Newly selected person"
+        second.longitude += 0.2
+        let firstDate = try date("2025-03-10T12:00:00Z")
+        let lastDate = try date("2027-07-10T14:00:00Z")
+        let model = ReviewPeriodModel(referenceDate: firstDate)
+        let older = Task { await model.selectDate(firstDate, for: first) }
+        // Give the first action its turn without a wall-clock sleep. Its
+        // detached work can still be running when the newer action arrives.
+        for _ in 0..<100 {
+            if model.isLoading || model.isReady(for: first) { break }
+            await Task.yield()
+        }
+        await model.selectDate(lastDate, for: second)
+        await older.value
+        XCTAssertNil(model.error)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertTrue(model.isReady(for: second))
+        XCTAssertFalse(model.isReady(for: first))
+        XCTAssertEqual(model.referenceDate, lastDate)
+        XCTAssertEqual(model.selection?.referenceDate, lastDate)
+    }
+}
