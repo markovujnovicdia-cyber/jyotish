@@ -23,6 +23,7 @@ public struct TithiPhase: Codable, Equatable, Sendable {
     public let elongation: Double
     /// Literal meaning of the traditional fivefold category; not a prediction.
     public let shortMeaning: String
+    public let lord: String
 
     public static func at(moonLongitude: Double, sunLongitude: Double) throws -> TithiPhase {
         guard moonLongitude.isFinite, sunLongitude.isFinite else {
@@ -45,7 +46,8 @@ public struct TithiPhase: Codable, Equatable, Sendable {
             name: halfIndex == 14 ? (index < 15 ? "Purnima" : "Amavasya") : names[halfIndex],
             paksha: index < 15 ? "Shukla" : "Krishna", numberInPaksha: halfIndex + 1,
             fractionElapsed: (angle - Double(index) * 12) / 12,
-            elongation: angle, shortMeaning: meanings[halfIndex % 5])
+            elongation: angle, shortMeaning: meanings[halfIndex % 5],
+            lord: try TithiLord.planet(number: index + 1))
     }
 }
 
@@ -54,11 +56,15 @@ public struct TithiReturn: Sendable, Identifiable {
     public let date: Date
     public let chart: Chart
     public let phase: TithiPhase
+    public let horaLord: String?
+    public let horaError: String?
     public var id: Int { monthNumber }
 }
 
 public struct TithiPraveshaReport: Sendable {
     public let natal: TithiPhase
+    public let natalHoraLord: String?
+    public let natalHoraError: String?
     /// Nominal return year, using the birth's local calendar date as anchor.
     public let annualYear: Int
     public let annual: TithiReturn
@@ -99,6 +105,22 @@ public enum TithiPravesha {
         let natalSun = natalPositions["Sunce"]!.longitude
         let natal = try TithiPhase.at(moonLongitude: natalPositions["Mjesec"]!.longitude,
                                      sunLongitude: natalSun)
+        func chartAt(_ date: Date) throws -> Chart {
+            try abs(latitude) > 65
+                ? Ephemeris.chartWithSwissGeometry(date: date, latitude: latitude, longitude: longitude,
+                    nodeConvention: nodeConvention, timeConvention: timeConvention)
+                : Ephemeris.chart(date: date, latitude: latitude, longitude: longitude,
+                    nodeConvention: nodeConvention, timeConvention: timeConvention)
+        }
+        func hora(_ chart: Chart) throws -> (lord: String?, error: String?) {
+            do {
+                return (try PanchangaHora.calculate(chart: chart, latitude: latitude,
+                    longitude: longitude, timeZone: birthTimeZone,
+                    timeConvention: timeConvention).lord, nil)
+            } catch is CancellationError { throw CancellationError() }
+            catch { return (nil, error.localizedDescription) }
+        }
+        let natalHora = try hora(chartAt(birthDate))
         let natalSignStart = floor(natalSun / 30) * 30
         var annualCache: [Int: Double] = [:]
         func returnJD(_ year: Int) throws -> Double {
@@ -146,21 +168,19 @@ public enum TithiPravesha {
         func entry(_ jd: Double, number: Int) throws -> TithiReturn {
             let date = abs(jd - Ephemeris.julianDay(date: birthDate)) < Evaluator.boundaryTolerance
                 ? birthDate : Ephemeris.date(julianDay: jd)
-            let chart = try abs(latitude) > 65
-                ? Ephemeris.chartWithSwissGeometry(date: date, latitude: latitude, longitude: longitude,
-                    nodeConvention: nodeConvention, timeConvention: timeConvention)
-                : Ephemeris.chart(date: date, latitude: latitude, longitude: longitude,
-                    nodeConvention: nodeConvention, timeConvention: timeConvention)
+            let chart = try chartAt(date)
+            let hour = try hora(chart)
             return TithiReturn(monthNumber: number, date: date, chart: chart,
                 // At the exact return the phase is the natal target. Use that
                 // target for discrete names at an exact 12-degree boundary;
                 // finite-precision chart residuals can otherwise flip a tithi.
-                phase: natal)
+                phase: natal, horaLord: hour.lord, horaError: hour.error)
         }
         let months = try monthJDs.enumerated().map { try entry($0.element, number: $0.offset + 1) }
         // Half-open intervals: an exact new boundary belongs to its new month.
         let active = months.last(where: { $0.date <= referenceDate })?.monthNumber ?? 1
-        return TithiPraveshaReport(natal: natal, annualYear: year, annual: months[0],
+        return TithiPraveshaReport(natal: natal, natalHoraLord: natalHora.lord,
+            natalHoraError: natalHora.error, annualYear: year, annual: months[0],
             nextAnnualDate: Ephemeris.date(julianDay: nextAnnualJD), months: months,
             activeMonthNumber: active, referenceDate: referenceDate)
     }

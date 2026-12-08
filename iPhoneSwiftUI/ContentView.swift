@@ -579,9 +579,11 @@ struct ChartDataView: View {
     @Environment(\.monitorLayout) private var wide
     let chart: Chart
     var varga: Varga = .d1
-    init(chart: Chart, varga: Varga = .d1) {
+    let includesLagnaInList: Bool
+    init(chart: Chart, varga: Varga = .d1, includesLagnaInList: Bool = false) {
         self.chart = chart
         self.varga = varga
+        self.includesLagnaInList = includesLagnaInList
     }
     private var ascendantSign: Int? { try? varga.signIndex(longitude: chart.ascendantLongitude) }
     var body: some View {
@@ -610,10 +612,12 @@ struct ChartDataView: View {
 
     private func planetTable(ascendantSign: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            LabeledContent("Lagna", value: Astro.signs[ascendantSign])
+            if !includesLagnaInList {
+                LabeledContent("Lagna", value: Astro.signs[ascendantSign])
+            }
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
                 GridRow {
-                    Text("Planet")
+                    Text(includesLagnaInList ? "Točka" : "Planet")
                     Text("Znak")
                     Text("Stupanj")
                     Text("Kuća")
@@ -621,6 +625,20 @@ struct ChartDataView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppPalette.secondaryText)
                 Divider().gridCellColumns(4)
+                if includesLagnaInList {
+                    GridRow {
+                        Text("Lagna").fontWeight(.semibold)
+                        Text(Astro.signs[ascendantSign])
+                        Text("\(chart.ascendantLongitude.truncatingRemainder(dividingBy: 30), specifier: "%.2f")°")
+                            .monospacedDigit()
+                        Text("1").monospacedDigit()
+                    }
+                    if varga == .d1, let nak = try? Nakshatra.at(longitude: chart.ascendantLongitude) {
+                        Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
+                            .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                            .gridCellColumns(4)
+                    }
+                }
                 ForEach(Astro.planetOrder, id: \.self) { name in
                     if let position = chart.positions[name], let sign = try? varga.signIndex(longitude: position.longitude) {
                         GridRow {
@@ -643,10 +661,27 @@ struct ChartDataView: View {
     }
 
     @ViewBuilder private func planetDetails(ascendantSign: Int) -> some View {
-        LabeledContent("Lagna", value: Astro.signs[ascendantSign])
-        if varga == .d1 {
-            Text("\(AstroMath.position(chart.ascendantLongitude)) · JD \(chart.julianDay, specifier: "%.7f")")
-                .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
+        if includesLagnaInList {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Lagna").fontWeight(.semibold)
+                    Spacer()
+                    Text(Astro.signs[ascendantSign])
+                }
+                Text("\(chart.ascendantLongitude.truncatingRemainder(dividingBy: 30), specifier: "%.5f")° · kuća 1")
+                    .font(.body).monospacedDigit()
+                if varga == .d1, let nak = try? Nakshatra.at(longitude: chart.ascendantLongitude) {
+                    Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
+                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            LabeledContent("Lagna", value: Astro.signs[ascendantSign])
+            if varga == .d1 {
+                Text("\(AstroMath.position(chart.ascendantLongitude)) · JD \(chart.julianDay, specifier: "%.7f")")
+                    .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
+            }
         }
         Divider()
         ForEach(Astro.planetOrder, id: \.self) { name in
@@ -896,7 +931,7 @@ private struct AnnualView: View {
         ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedMuddaOffset)
     }
     var body: some View {
-        ChartDataView(chart: annual.chart)
+        ChartDataView(chart: annual.chart, includesLagnaInList: true)
         PlanetStrengthCard(rows: strength, identifier: "annual-planet-strength")
         MonitorColumns {
             yogasCard
@@ -1038,7 +1073,7 @@ private struct MasaView: View {
                     LabeledContent("Vladar Munthe", value: month.munthaLord ?? "—")
                 }
             }
-            ChartDataView(chart: month.chart)
+            ChartDataView(chart: month.chart, includesLagnaInList: true)
             if let strength = strengthReports[month.monthNumber] {
                 PlanetStrengthCard(rows: strength, identifier: "monthly-planet-strength")
             }

@@ -17,16 +17,15 @@ struct TithiPageView: View {
             if let report = output.tithiPravesha {
                 switch scope {
                 case .natal:
-                    TithiSummaryCard(title: "Natalni tithi", phase: report.natal) {
-                        LabeledContent("Trenutak", value: display(Ephemeris.date(julianDay: output.natal.julianDay)))
-                    }
-                    ChartDataView(chart: output.natal)
+                    TithiSummaryCard(title: "Natalni tithi",
+                        instant: display(Ephemeris.date(julianDay: output.natal.julianDay)),
+                        phase: report.natal, chart: output.natal,
+                        horaLord: report.natalHoraLord, horaError: report.natalHoraError)
                 case .annual:
-                    TithiSummaryCard(title: "Tithi Praveša · \(report.annualYear.formatted(.number.grouping(.never)))", phase: report.annual.phase) {
-                        LabeledContent("Početak", value: display(report.annual.date))
-                        LabeledContent("Sljedeći povratak", value: display(report.nextAnnualDate))
-                    }
-                    ChartDataView(chart: report.annual.chart)
+                    TithiSummaryCard(title: "Tithi Praveša · \(report.annualYear.formatted(.number.grouping(.never)))",
+                        instant: display(report.annual.date), phase: report.annual.phase,
+                        chart: report.annual.chart, horaLord: report.annual.horaLord,
+                        horaError: report.annual.horaError)
                 case .monthly:
                     monthlyReport(report)
                 }
@@ -60,15 +59,9 @@ struct TithiPageView: View {
                 .pickerStyle(.menu)
                 .accessibilityIdentifier("tithi-month")
             }
-            TithiSummaryCard(title: "Mjesečni Tithi Praveša · \(month.monthNumber)", phase: month.phase) {
-                LabeledContent("Početak", value: display(month.date))
-                if let following = months.first(where: { $0.monthNumber > month.monthNumber }) {
-                    LabeledContent("Sljedeći ulazak", value: display(following.date))
-                } else {
-                    LabeledContent("Sljedeći ulazak", value: display(report.nextAnnualDate))
-                }
-            }
-            ChartDataView(chart: month.chart)
+            TithiSummaryCard(title: "Mjesečni Tithi Praveša · \(month.monthNumber)",
+                instant: display(month.date), phase: month.phase, chart: month.chart,
+                horaLord: month.horaLord, horaError: month.horaError)
         } else {
             TithiCard {
                 Text("Mjesečni povratak nije dostupan.")
@@ -82,30 +75,40 @@ struct TithiPageView: View {
     }
 }
 
-private struct TithiSummaryCard<Dates: View>: View {
+private struct TithiSummaryCard: View {
     let title: String
+    let instant: String
     let phase: TithiPhase
-    let dates: Dates
-
-    init(title: String, phase: TithiPhase, @ViewBuilder dates: () -> Dates) {
-        self.title = title
-        self.phase = phase
-        self.dates = dates()
+    let chart: Chart
+    let horaLord: String?
+    let horaError: String?
+    private var lagnaNakshatra: String? {
+        (try? Nakshatra.at(longitude: chart.ascendantLongitude))?.name
     }
 
     var body: some View {
         TithiCard {
             Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
-            Text("\(phase.name) – \(phase.shortMeaning)")
+            Text(instant)
+                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            Text("\(phase.paksha) \(phase.name) – \(phase.shortMeaning)")
                 .font(.headline)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("tithi-name-meaning")
-            LabeledContent("Paksha", value: phase.paksha)
-            LabeledContent("Tithi", value: "\(phase.numberInPaksha) / 15 · \(phase.number) / 30")
+            LabeledContent("Vladar tithija", value: phase.lord)
+                .accessibilityIdentifier("tithi-lord")
+            LabeledContent("Vladar hore") {
+                Text(horaLord ?? horaError ?? "Hora nije dostupna.")
+                    .foregroundStyle(horaLord == nil ? AppPalette.error : Color.primary)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityIdentifier("tithi-hora-lord")
+            LabeledContent("Lagna", value: AstroMath.positionDMS(chart.ascendantLongitude))
                 .monospacedDigit()
-            LabeledContent("Protekli dio", value: String(format: "%.2f %%", phase.fractionElapsed * 100))
-                .monospacedDigit()
-            dates
+                .accessibilityIdentifier("tithi-lagna")
+            LabeledContent("Nakshatra lagne", value: lagnaNakshatra ?? "Nakshatra nije dostupna.")
+                .accessibilityIdentifier("tithi-lagna-nakshatra")
         }
         .accessibilityIdentifier("tithi-summary")
     }

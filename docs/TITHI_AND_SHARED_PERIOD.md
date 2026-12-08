@@ -21,16 +21,30 @@ prikaza ne mijenja katalog ni formule prethodno provjerenih 75 sahama.
 
 Tithi je određen normaliziranom razlikom dužina Mjeseca i Sunca. Svakih
 12° daje jedan od 30 tithija; prvih 15 pripada Shukla pakshi, a drugih
-15 Krishna pakshi. Prikaz navodi naziv, kratko značenje, pakshu, broj u
-polovici i cijeloj lunaciji te protekli dio tithija.
+15 Krishna pakshi. Prikaz je sveden na naziv s pakshom i kratkim značenjem,
+vladara tithija, vladara hore, lagnu i njezinu nakshatru. Datum povratka
+ostaje u podnaslovu. Dijagram, tablica planeta, zasebni brojevi tithija,
+postotak proteklog dijela i detaljne granice više se ne prikazuju.
 
 Odabrano pravilo Tithi Praveše glasi: prvi egzaktni povratak natalne
 razlike Mjesec–Sunce na ulasku Sunca u natalni sideralni znak ili poslije njega. Godišnji
 povratak pronalazi se tim pravilom, a mjesečni slijede stvarne ponovne
 pojave iste faze do sljedećeg godišnjeg povratka. Zadržani su svi mjeseci,
-uključujući trinaesti kada ga ciklus sadrži. Godišnji i mjesečni prikazi
-imaju vlastite karte, točne početke i sljedeće granice. Natalni prikaz
+uključujući trinaesti kada ga ciklus sadrži. Godišnji i mjesečni izračuni
+zadržavaju vlastite karte, točne početke i sljedeće granice u jezgri. Natalni prikaz
 zadržava stvarni trenutak rođenja.
+
+Planetarni vladar tithija slijedi objavljenu tablicu P. V. R. Narasimha
+Raoa, s odvojenim pravilom za Amavasyu. Vladar hore računa se za stvarni
+trenutak svake natalne/godišnje/mjesečne karte, jednakim satima od 60 minuta
+od panchanga izlaska Sunca u odabranom PL9 profilu. Izračun je odvojen od
+SB postupka. [Izvori i tablica](TITHI_LORDS.md) navode izbor i granice provjere.
+Ako se panchanga izlazak ne može pouzdano odrediti, izračun ne dodjeljuje
+izmišljeni planet; ostali Tithi podaci ostaju dostupni.
+
+Popisi planeta Varshaphale i Mase sada imaju redak lagne s položajem,
+kućom 1 te njezinom nakshatrom, padom i vladarom nakshatre. Natalni
+planetarni popis i sami izračunati položaji nisu promijenjeni.
 
 Smjer pretrage prati tehničku rekonstrukciju
 [Ganaka](https://github.com/rhuan28/ganaka/tree/08589fa0c0b2b75bb4c99303016f1c651f610035),
@@ -97,7 +111,16 @@ položaji i natalni tithi ostaju vezani uz rođenje.
 
 ## Provjere i platforme
 
-Puni Debug prolaz: **311 testova, bez pogrešaka**. Dodatno izvršavanje
+Puni Debug prolaz: **321 test, bez pogrešaka**. Vladari tithija provjereni su
+za svih 30 vrijednosti, uključujući različite vladare Purnime i Amavasye.
+Hora provjere pokrivaju slijed sedam planeta, granice sati i izlaska,
+predzoru, DST te nevaljane i nepodržane polarne ulaze. Dodatno izvršavanje
+aplikacijskog mosta za 2025.–2027. provjerava 37 Tithi povrataka s vladarom
+tithija, stvarnim vladarom hore i nakshatrom lagne te godišnju i svih 12
+Masa nakshatri. Natalni primjer daje Veneru kao vladara Shashthija i Saturn
+kao vladara pete hore; mjesečni vladari hore računaju se zasebno.
+
+Ranije izvršavanje
 stvarnog aplikacijskog mosta i `ReviewPeriodModel` prošlo je pet promjena:
 izravan datum, izbor Mase/sahama, promjenu solarne godine, izbor Tithi
 mjeseca i trinaesti lunarni mjesec. U svakom su provjereni isti datum,

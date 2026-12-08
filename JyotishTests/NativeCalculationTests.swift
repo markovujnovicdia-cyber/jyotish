@@ -297,6 +297,9 @@ final class TithiNativeIntegrationTests: XCTestCase {
         let report = try XCTUnwrap(output.tithiPravesha)
         XCTAssertEqual(report.referenceDate, review)
         XCTAssertEqual(report.natal.name, "Shashthi")
+        XCTAssertEqual(report.natal.lord, "Venera")
+        XCTAssertEqual(report.natalHoraLord, "Saturn")
+        XCTAssertNil(report.natalHoraError)
         XCTAssertFalse(report.natal.shortMeaning.isEmpty)
         XCTAssertEqual(report.annualYear, 2025)
         XCTAssertEqual(report.months.count, 13)
@@ -309,6 +312,10 @@ final class TithiNativeIntegrationTests: XCTestCase {
             XCTAssertEqual(Astro.signedDifference(moon.longitude - sun.longitude - report.natal.elongation),
                 0, accuracy: 1e-6)
             XCTAssertEqual(month.phase.shortMeaning, report.natal.shortMeaning)
+            XCTAssertEqual(month.phase.lord, "Venera")
+            XCTAssertTrue(PlanetaryStrength.planets.contains(try XCTUnwrap(month.horaLord)))
+            XCTAssertNil(month.horaError)
+            XCTAssertFalse(try Nakshatra.at(longitude: month.chart.ascendantLongitude).name.isEmpty)
         }
     }
 }

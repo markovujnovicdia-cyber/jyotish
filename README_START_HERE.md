@@ -50,6 +50,7 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
 - Sažeti popis aktivnih natalnih yoga za D1, s nazivom i vrlo kratkim hrvatskim
   značenjem. Jedan redak po obitelji; izračun zadržava sve pojedinačne formacije.
 - Nakshatre/pade, Arudha Lagna, Upapada, Darapada, Bhrigu Bindu i Gulika.
+- Popisi položaja u Varshaphali i Masi uključuju lagnu i njezinu nakshatru.
 - Vimshottari kroz svih pet razina, puni početni period i pregled podrazdoblja.
 - Varshaphala/aktivna godišnja karta, Muntha, svih pet kandidata Varsheshe i
   svih pet komponenti Panchavargiya Bale.
@@ -71,7 +72,8 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
   [Izvještaj nadogradnje](docs/SAHAMA_ANALYSIS_ENGINE.md) navodi formule,
   izvore, tekstualne odluke i opseg provjere.
 - Zasebna stavka **Tithi** s natalnim tithijem te godišnjim i mjesečnim
-  Tithi Praveša povratcima, pripadajućim kartama i kratkim značenjem uz naziv.
+  Tithi Praveša povratcima. Sažetak sadrži tithi i kratko značenje, vladara
+  tithija, vladara hore, lagnu i njezinu nakshatru, bez dijagrama i detalja.
   Godišnji ciklus zadržava 12 ili 13 stvarnih lunarnih mjeseci.
 - Jedan **Datum pregleda** povezuje daše, tranzite, Varshaphalu, Masu,
   sahame i Tithi. Promjena datuma, solarne godine, Mase ili mjesečnog
@@ -126,8 +128,8 @@ python3 scripts/validate_xcode_project.py
 ```
 
 U ovom Linux okruženju stvarno je kompajlirana C/Swift računska jezgra.
-Aktualni puni Debug prolaz ima **311 testova bez pogrešaka**, uključujući
-Tithi povratke i granice zajedničkog razdoblja. Stvarni aplikacijski most
+Aktualni puni Debug prolaz ima **321 test bez pogrešaka**, uključujući
+Tithi povratke, vladare tithija i hore te granice zajedničkog razdoblja. Stvarni aplikacijski most
 dodatno je izvršen kroz promjenu datuma, Mase, solarne godine i Tithi
 mjeseca, uz provjeru istog trenutka u povezanim prikazima.
 Prije dodavanja Tithi prikaza i zajedničkog razdoblja prolazilo je
