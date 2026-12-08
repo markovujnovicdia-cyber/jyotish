@@ -73,7 +73,8 @@ repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
   izvore, tekstualne odluke i opseg provjere.
 - Zasebna stavka **Tithi** s natalnim tithijem te godišnjim i mjesečnim
   Tithi Praveša povratcima. Sažetak sadrži tithi i kratko značenje, vladara
-  tithija, vladara hore, lagnu i njezinu nakshatru, bez dijagrama i detalja.
+  tithija, vladara hore, lagnu i njezinu nakshatru. Uz sažetak su natalni
+  dijagram te godišnja i mjesečna Tithi Praveša karta s položajima planeta.
   Godišnji ciklus zadržava 12 ili 13 stvarnih lunarnih mjeseci.
 - Jedan **Datum pregleda** povezuje daše, tranzite, Varshaphalu, Masu,
   sahame i Tithi. Promjena datuma, solarne godine, Mase ili mjesečnog

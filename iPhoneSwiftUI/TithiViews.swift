@@ -21,11 +21,15 @@ struct TithiPageView: View {
                         instant: display(Ephemeris.date(julianDay: output.natal.julianDay)),
                         phase: report.natal, chart: output.natal,
                         horaLord: report.natalHoraLord, horaError: report.natalHoraError)
+                    ChartDataView(chart: output.natal, includesLagnaInList: true)
+                        .accessibilityIdentifier("tithi-natal-chart")
                 case .annual:
                     TithiSummaryCard(title: "Tithi Praveša · \(report.annualYear.formatted(.number.grouping(.never)))",
                         instant: display(report.annual.date), phase: report.annual.phase,
                         chart: report.annual.chart, horaLord: report.annual.horaLord,
                         horaError: report.annual.horaError)
+                    ChartDataView(chart: report.annual.chart, includesLagnaInList: true)
+                        .accessibilityIdentifier("tithi-annual-chart")
                 case .monthly:
                     monthlyReport(report)
                 }
@@ -62,6 +66,8 @@ struct TithiPageView: View {
             TithiSummaryCard(title: "Mjesečni Tithi Praveša · \(month.monthNumber)",
                 instant: display(month.date), phase: month.phase, chart: month.chart,
                 horaLord: month.horaLord, horaError: month.horaError)
+            ChartDataView(chart: month.chart, includesLagnaInList: true)
+                .accessibilityIdentifier("tithi-monthly-chart")
         } else {
             TithiCard {
                 Text("Mjesečni povratak nije dostupan.")

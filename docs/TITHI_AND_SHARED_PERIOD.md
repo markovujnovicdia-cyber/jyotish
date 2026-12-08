@@ -23,8 +23,10 @@ Tithi je određen normaliziranom razlikom dužina Mjeseca i Sunca. Svakih
 12° daje jedan od 30 tithija; prvih 15 pripada Shukla pakshi, a drugih
 15 Krishna pakshi. Prikaz je sveden na naziv s pakshom i kratkim značenjem,
 vladara tithija, vladara hore, lagnu i njezinu nakshatru. Datum povratka
-ostaje u podnaslovu. Dijagram, tablica planeta, zasebni brojevi tithija,
-postotak proteklog dijela i detaljne granice više se ne prikazuju.
+ostaje u podnaslovu. Uz sažetak su vraćeni dijagram i tablica položaja
+odabrane natalne, godišnje ili mjesečne Tithi karte, s lagnom i njezinom
+nakshatrom u popisu. Zasebni brojevi tithija, postotak proteklog dijela i
+dodatni detalji ostaju uklonjeni.
 
 Odabrano pravilo Tithi Praveše glasi: prvi egzaktni povratak natalne
 razlike Mjesec–Sunce na ulasku Sunca u natalni sideralni znak ili poslije njega. Godišnji
