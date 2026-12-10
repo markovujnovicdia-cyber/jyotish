@@ -137,17 +137,22 @@ public enum SahamaManifestationEngine {
             chapter: "4.6", passage: passage, pages: pages)
     }
     static func canonical(_ value: String) -> String {
-        let aliases = ["Yasha": "Yashas", "Putra": "Suta", "Sastra": "Shastra",
-                       "Sraddha": "Shraddha", "Samarthya": "Samarthata", "Manmath": "Manmatha",
-                       "Jeeva": "Jivita"]
+        if let definition = SahamaCatalog.definition(id: value) { return definition.id }
+        // Retain spellings accepted by the older assessment API but absent
+        // from the catalogue. Catalogue aliases also select the proper rules.
+        let aliases = ["Samarthya": "Samarthata", "Manmath": "Manmatha"]
         return aliases[value] ?? value
     }
     public static func symbolism(sahamID: String) -> SahamaSymbolismNature {
-        let id = canonical(sahamID)
-        if ["Roga", "Daridra", "Mrityu", "Ripu", "Kali", "Bandhana", "Duhkha", "Klesha", "Vyasana", "Jadya", "Santapa", "Rina", "Paniyapatana"].contains(id) { return .undesirable }
-        if ["Anyadara", "Anyakarma", "Manmatha", "Akhetaka", "Gaja", "Ashva", "Ushtra", "Chatushpada", "Bhritya"].contains(id) { return .contextual }
-        if ["Anga", "Deha", "Jala", "Duhitri", "Garbha", "Jivita"].contains(id) { return .neutral }
-        return .desirable
+        // One classification governs both the catalogue and its assessment.
+        // Preserve the API's historical fallback only for non-catalogue IDs.
+        guard let definition = SahamaCatalog.definition(id: canonical(sahamID)) else { return .desirable }
+        switch definition.symbolism {
+        case .desirable: return .desirable
+        case .undesirable: return .undesirable
+        case .neutral: return .neutral
+        case .contextual: return .contextual
+        }
     }
 
     public static func evaluate(

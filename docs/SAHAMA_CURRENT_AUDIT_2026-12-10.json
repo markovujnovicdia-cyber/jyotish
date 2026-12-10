@@ -1,0 +1,777 @@
+{
+  "auditDate": "2026-12-10",
+  "baselineCommit": "1dc219edfcf472221c35fb04716120c0f434a825",
+  "fix": {
+    "component": "SahamaManifestationEngine",
+    "longitudeFormulaChanges": false,
+    "problem": "Incomplete duplicated symbolism table treated Ghata as desirable and diverged from other catalogue classifications.",
+    "resolution": "Use SahamaCatalog metadata and all catalogue aliases; keep previously accepted extra spellings."
+  },
+  "independentPrintedDayNightCases": [
+    {
+      "budgetArcseconds": 3,
+      "comparisons": [
+        {
+          "actualLongitude": 12.72888888888889,
+          "canonicalID": "Bandhu",
+          "errorArcseconds": 0,
+          "expectedLongitude": 12.72888888888889,
+          "sourceName": "Bandhu",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 324.62194444444447,
+          "canonicalID": "Bhratri",
+          "errorArcseconds": 0,
+          "expectedLongitude": 324.62194444444447,
+          "sourceName": "Bhratri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 205.65777777777777,
+          "canonicalID": "Karma",
+          "errorArcseconds": 0,
+          "expectedLongitude": 205.65777777777777,
+          "sourceName": "Karma",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 332.55194444444453,
+          "canonicalID": "Matri",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 332.5522222222222,
+          "sourceName": "Matri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 91.02027777777766,
+          "canonicalID": "Mitra",
+          "errorArcseconds": 621578.0000000005,
+          "expectedLongitude": 263.68083333333334,
+          "sourceName": "Mitra",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 184.78222222222223,
+          "canonicalID": "Pitri",
+          "errorArcseconds": 0,
+          "expectedLongitude": 184.78222222222226,
+          "sourceName": "Pitri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 282.64388888888885,
+          "canonicalID": "Preeti",
+          "errorArcseconds": 0,
+          "expectedLongitude": 282.6438888888889,
+          "sourceName": "Preeti",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 292.5138888888889,
+          "canonicalID": "Punya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 292.5138888888889,
+          "sourceName": "Punya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 216.8902777777778,
+          "canonicalID": "Suta",
+          "errorArcseconds": 4.092726157978177e-10,
+          "expectedLongitude": 216.89027777777773,
+          "sourceName": "Putra",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 184.78222222222223,
+          "canonicalID": "Rajya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 184.78222222222226,
+          "sourceName": "Rajya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 157.51944444444445,
+          "canonicalID": "Roga",
+          "errorArcseconds": 417698.00000000006,
+          "expectedLongitude": 41.492222222222225,
+          "sourceName": "Roga",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 209.83138888888894,
+          "canonicalID": "Shastra",
+          "errorArcseconds": 0,
+          "expectedLongitude": 209.83138888888888,
+          "sourceName": "Sastra",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 105.95694444444439,
+          "canonicalID": "Shraddha",
+          "errorArcseconds": 4.092726157978177e-10,
+          "expectedLongitude": 105.95694444444446,
+          "sourceName": "Sraddha",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 35.93388888888889,
+          "canonicalID": "Vidya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 35.93388888888889,
+          "sourceName": "Vidya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 103.62749999999994,
+          "canonicalID": "Vivaha",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 103.62722222222223,
+          "sourceName": "Vivaha",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 205.65777777777777,
+          "canonicalID": "Vyapara",
+          "errorArcseconds": 0,
+          "expectedLongitude": 205.65777777777777,
+          "sourceName": "Vyapara",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 65.30472222222224,
+          "canonicalID": "Yashas",
+          "errorArcseconds": 0,
+          "expectedLongitude": 65.30472222222222,
+          "sourceName": "Yasha",
+          "withinBudget": true
+        }
+      ],
+      "id": "ref-0003",
+      "isDay": true
+    },
+    {
+      "budgetArcseconds": 3,
+      "comparisons": [
+        {
+          "actualLongitude": 187.50666666666666,
+          "canonicalID": "Bandhu",
+          "errorArcseconds": 0,
+          "expectedLongitude": 187.50666666666663,
+          "sourceName": "Bandhu",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 279.64222222222224,
+          "canonicalID": "Bhratri",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 279.6425,
+          "sourceName": "Bhratri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 67.1483333333333,
+          "canonicalID": "Karma",
+          "errorArcseconds": 0,
+          "expectedLongitude": 67.14833333333334,
+          "sourceName": "Karma",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 232.20694444444445,
+          "canonicalID": "Matri",
+          "errorArcseconds": 1.0000000000673026,
+          "expectedLongitude": 232.2072222222222,
+          "sourceName": "Matri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 27.56083333333339,
+          "canonicalID": "Mitra",
+          "errorArcseconds": 550238.0000000002,
+          "expectedLongitude": 234.71694444444444,
+          "sourceName": "Mitra",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 282.1522222222223,
+          "canonicalID": "Pitri",
+          "errorArcseconds": 0,
+          "expectedLongitude": 282.1522222222223,
+          "sourceName": "Pitri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 29.401666666666614,
+          "canonicalID": "Preeti",
+          "errorArcseconds": 0,
+          "expectedLongitude": 29.401666666666664,
+          "sourceName": "Preeti",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 185.48166666666668,
+          "canonicalID": "Punya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 185.48166666666663,
+          "sourceName": "Punya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 182.97166666666664,
+          "canonicalID": "Suta",
+          "errorArcseconds": 392519.9999999999,
+          "expectedLongitude": 73.93833333333333,
+          "sourceName": "Putra",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 282.1522222222223,
+          "canonicalID": "Rajya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 282.1522222222223,
+          "sourceName": "Rajya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 72.15444444444444,
+          "canonicalID": "Roga",
+          "errorArcseconds": 604696.0000000001,
+          "expectedLongitude": 240.1255555555556,
+          "sourceName": "Roga",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 32.619999999999976,
+          "canonicalID": "Shastra",
+          "errorArcseconds": 1.0000000000673026,
+          "expectedLongitude": 32.61972222222222,
+          "sourceName": "Sastra",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 111.84861111111108,
+          "canonicalID": "Shraddha",
+          "errorArcseconds": 1.0000000000673026,
+          "expectedLongitude": 111.8488888888889,
+          "sourceName": "Sraddha",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 71.4283333333333,
+          "canonicalID": "Vidya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 71.42833333333333,
+          "sourceName": "Vidya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 328.8775,
+          "canonicalID": "Vivaha",
+          "errorArcseconds": 1.0000000000673026,
+          "expectedLongitude": 328.8777777777778,
+          "sourceName": "Vivaha",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 189.7616666666667,
+          "canonicalID": "Vyapara",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 189.76194444444445,
+          "sourceName": "Vyapara",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 104.66444444444447,
+          "canonicalID": "Yashas",
+          "errorArcseconds": 0,
+          "expectedLongitude": 104.66444444444444,
+          "sourceName": "Yasha",
+          "withinBudget": true
+        }
+      ],
+      "id": "ref-0004",
+      "isDay": false
+    },
+    {
+      "budgetArcseconds": 3,
+      "comparisons": [
+        {
+          "actualLongitude": 29.120555555555597,
+          "canonicalID": "Bandhu",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 29.120833333333337,
+          "sourceName": "Bandhu",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 65.99222222222221,
+          "canonicalID": "Bhratri",
+          "errorArcseconds": 1.0000000000673026,
+          "expectedLongitude": 65.9925,
+          "sourceName": "Bhratri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 301.69472222222225,
+          "canonicalID": "Karma",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 301.695,
+          "sourceName": "Karma",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 37.984444444444534,
+          "canonicalID": "Matri",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 37.98472222222223,
+          "sourceName": "Matri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 101.9519444444445,
+          "canonicalID": "Mitra",
+          "errorArcseconds": 340930,
+          "expectedLongitude": 196.65472222222226,
+          "sourceName": "Mitra",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 194.66250000000002,
+          "canonicalID": "Pitri",
+          "errorArcseconds": 0,
+          "expectedLongitude": 194.6625,
+          "sourceName": "Pitri",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 46.45805555555552,
+          "canonicalID": "Preeti",
+          "errorArcseconds": 0,
+          "expectedLongitude": 46.45805555555555,
+          "sourceName": "Preeti",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 335.99222222222227,
+          "canonicalID": "Punya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 335.9922222222222,
+          "sourceName": "Punya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 207.3219444444445,
+          "canonicalID": "Suta",
+          "errorArcseconds": 164455.99999999994,
+          "expectedLongitude": 161.63972222222225,
+          "sourceName": "Putra",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 194.66250000000002,
+          "canonicalID": "Rajya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 194.6625,
+          "sourceName": "Rajya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 198.53611111111115,
+          "canonicalID": "Roga",
+          "errorArcseconds": 34614.00000000003,
+          "expectedLongitude": 208.1511111111111,
+          "sourceName": "Roga",
+          "withinBudget": false
+        },
+        {
+          "actualLongitude": 103.5538888888889,
+          "canonicalID": "Shastra",
+          "errorArcseconds": 0,
+          "expectedLongitude": 103.55388888888888,
+          "sourceName": "Sastra",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 310.55861111111113,
+          "canonicalID": "Shraddha",
+          "errorArcseconds": 0,
+          "expectedLongitude": 310.55861111111113,
+          "sourceName": "Sraddha",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 32.969444444444434,
+          "canonicalID": "Vidya",
+          "errorArcseconds": 0,
+          "expectedLongitude": 32.96944444444444,
+          "sourceName": "Vidya",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 226.65472222222223,
+          "canonicalID": "Vivaha",
+          "errorArcseconds": 1.0000000000673026,
+          "expectedLongitude": 226.655,
+          "sourceName": "Vivaha",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 67.26694444444445,
+          "canonicalID": "Vyapara",
+          "errorArcseconds": 0,
+          "expectedLongitude": 67.26694444444445,
+          "sourceName": "Vyapara",
+          "withinBudget": true
+        },
+        {
+          "actualLongitude": 27.206388888888966,
+          "canonicalID": "Yashas",
+          "errorArcseconds": 0.99999999965803,
+          "expectedLongitude": 27.20666666666667,
+          "sourceName": "Yasha",
+          "withinBudget": true
+        }
+      ],
+      "id": "ref-0006",
+      "isDay": false
+    }
+  ],
+  "input": {
+    "annualYear": 2026,
+    "birthUTC": "1976-12-26T10:55:00Z",
+    "birthZone": "Europe/Zagreb",
+    "latitude": 45.45,
+    "longitude": 16.366666666666667
+  },
+  "limitations": [
+    "PL9 uploaded fixture has37 Sahams;36 map to the75-item canonical catalogue;Apamrityu has no canonical counterpart.",
+    "Monthly/native completeness checks do not prove numerical equality with external monthly PL9 Sahama reports.",
+    "Optional heliacal visibility, combustion and independently confirmed special Ithasala predicates remain incomplete in native contexts.",
+    "Historical20-Saham compatibility API is not the native75-item application pipeline."
+  ],
+  "nativeAnnualIsDay": true,
+  "nativeMethod": "balabhadra",
+  "primarySource": {
+    "chapters": "4.2–4.3",
+    "edition": "Brill 2020",
+    "formulaCountReviewed": 75,
+    "pages": "357–387",
+    "pdfSha256": "3ca9e7ca00ca4651a0c281a4a18cd2db4abdbfaae7f2533ce38d9bae43c3d4a6",
+    "scope": "Selected existing textual readings; not proof of PL9 equality.",
+    "translator": "Martin Gansten",
+    "work": "Balabhadra, Hayanaratna"
+  },
+  "uploadedComparisonBudgetArcseconds": 1,
+  "uploadedComparisons": [
+    {
+      "actualLongitude": 200.17018339869807,
+      "canonicalID": "Artha",
+      "errorArcseconds": 0.6602353128982941,
+      "expectedLongitude": 200.17000000000002,
+      "sourceName": "Artha",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 31.570314809208355,
+      "canonicalID": "Asha",
+      "errorArcseconds": 0.1333131500359741,
+      "expectedLongitude": 31.57027777777778,
+      "sourceName": "Asha",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 55.76583492216065,
+      "canonicalID": "Bandhana",
+      "errorArcseconds": 0.005719778391721775,
+      "expectedLongitude": 55.76583333333333,
+      "sourceName": "Bandhana",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 53.94563824473903,
+      "canonicalID": "Bandhu",
+      "errorArcseconds": 0.2976810606014624,
+      "expectedLongitude": 53.94555555555556,
+      "sourceName": "Bandhu",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 60.77760259046718,
+      "canonicalID": "Bhratri",
+      "errorArcseconds": 0.3693256816404755,
+      "expectedLongitude": 60.7775,
+      "sourceName": "Bhratri",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 287.26820902806287,
+      "canonicalID": "Gaurava",
+      "errorArcseconds": 107999.5525010264,
+      "expectedLongitude": 257.2683333333333,
+      "sourceName": "Gaurava",
+      "withinBudget": false
+    },
+    {
+      "actualLongitude": 69.19030158957133,
+      "canonicalID": "Jadya",
+      "errorArcseconds": 0.08572245674258738,
+      "expectedLongitude": 69.19027777777778,
+      "sourceName": "Jadya",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 43.320214994977874,
+      "canonicalID": "Jalapatha",
+      "errorArcseconds": 0.22601807959290454,
+      "expectedLongitude": 43.32027777777777,
+      "sourceName": "Jalapathana",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 113.73528012904546,
+      "canonicalID": "Jivita",
+      "errorArcseconds": 0.008464563552479376,
+      "expectedLongitude": 113.73527777777778,
+      "sourceName": "Jeeva",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 239.7397848099028,
+      "canonicalID": "Kali",
+      "errorArcseconds": 0.22531564991368214,
+      "expectedLongitude": 239.7397222222222,
+      "sourceName": "Kali",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 139.07800169609223,
+      "canonicalID": "Karma",
+      "errorArcseconds": 0.19389406775189855,
+      "expectedLongitude": 139.07805555555552,
+      "sourceName": "Karma",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 245.11950560366998,
+      "canonicalID": "Karyasiddhi",
+      "errorArcseconds": 0.22017321193743555,
+      "expectedLongitude": 245.11944444444444,
+      "sourceName": "Karyasiddhi",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 289.077583892114,
+      "canonicalID": "Prapti",
+      "errorArcseconds": 0.3020116101652093,
+      "expectedLongitude": 289.0775,
+      "sourceName": "Labha",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 234.72801714159627,
+      "canonicalID": "Mahatmya",
+      "errorArcseconds": 0.861709746732231,
+      "expectedLongitude": 234.7277777777778,
+      "sourceName": "Mahatmya",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 164.09737536845412,
+      "canonicalID": "Matri",
+      "errorArcseconds": 0.5513264349247038,
+      "expectedLongitude": 164.09722222222226,
+      "sourceName": "Matri",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 144.24399578047354,
+      "canonicalID": "Mitra",
+      "errorArcseconds": 343404.6151902952,
+      "expectedLongitude": 239.63416666666663,
+      "sourceName": "Mitra",
+      "withinBudget": false
+    },
+    {
+      "actualLongitude": 339.32290784447446,
+      "canonicalID": "Mrityu",
+      "errorArcseconds": 0.46824010801174154,
+      "expectedLongitude": 339.3227777777778,
+      "sourceName": "Mrityu",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 205.604685918485,
+      "canonicalID": "Anyadara",
+      "errorArcseconds": 0.13069345413896372,
+      "expectedLongitude": 205.60472222222225,
+      "sourceName": "Paradara",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 152.42582845084263,
+      "canonicalID": "Paradesa",
+      "errorArcseconds": 0.01757696636559558,
+      "expectedLongitude": 152.42583333333334,
+      "sourceName": "Paradesa",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 344.918559367937,
+      "canonicalID": "Pitri",
+      "errorArcseconds": 0.18627542649483075,
+      "expectedLongitude": 344.9186111111111,
+      "sourceName": "Pitri",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 126.5613451462387,
+      "canonicalID": "Prasuti",
+      "errorArcseconds": 0.15747354063933017,
+      "expectedLongitude": 126.56138888888886,
+      "sourceName": "Prasava",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 191.87808422490343,
+      "canonicalID": "Preeti",
+      "errorArcseconds": 0.10320965243408864,
+      "expectedLongitude": 191.87805555555556,
+      "sourceName": "Preeti",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 117.44561992718278,
+      "canonicalID": "Punya",
+      "errorArcseconds": 0.23173785798462632,
+      "expectedLongitude": 117.44555555555556,
+      "sourceName": "Punya",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 288.2505420312214,
+      "canonicalID": "Suta",
+      "errorArcseconds": 0.04868760242970893,
+      "expectedLongitude": 288.2505555555555,
+      "sourceName": "Putra",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 344.918559367937,
+      "canonicalID": "Rajya",
+      "errorArcseconds": 0.18627542649483075,
+      "expectedLongitude": 344.9186111111111,
+      "sourceName": "Rajya",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 28.04959579548847,
+      "canonicalID": "Roga",
+      "errorArcseconds": 330047.45513624145,
+      "expectedLongitude": 119.72944444444445,
+      "sourceName": "Roga",
+      "withinBudget": false
+    },
+    {
+      "actualLongitude": 294.7730979096099,
+      "canonicalID": "Samarthata",
+      "errorArcseconds": 0.15247459568854538,
+      "expectedLongitude": 294.7730555555556,
+      "sourceName": "Samartha",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 309.32290784447446,
+      "canonicalID": "Santapa",
+      "errorArcseconds": 0.46824010801174154,
+      "expectedLongitude": 309.3227777777778,
+      "sourceName": "Santapa",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 56.6736450397178,
+      "canonicalID": "Shastra",
+      "errorArcseconds": 0.12214298426442838,
+      "expectedLongitude": 56.67361111111111,
+      "sourceName": "Sastra",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 73.29425914032072,
+      "canonicalID": "Ripu",
+      "errorArcseconds": 0.33290515452790714,
+      "expectedLongitude": 73.29416666666667,
+      "sourceName": "Satru",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 351.9047501297399,
+      "canonicalID": "Shraddha",
+      "errorArcseconds": 0.10046706383946002,
+      "expectedLongitude": 351.90472222222223,
+      "sourceName": "Sraddha",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 120.56724447477362,
+      "canonicalID": "Vanij",
+      "errorArcseconds": 0.08010918500076514,
+      "expectedLongitude": 120.56722222222224,
+      "sourceName": "Vanik",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 57.06726279232987,
+      "canonicalID": "Vidya",
+      "errorArcseconds": 0.1460523876176012,
+      "expectedLongitude": 57.06722222222222,
+      "sourceName": "Vidya",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 142.94256791030432,
+      "canonicalID": "Vivaha",
+      "errorArcseconds": 0.2444770955662534,
+      "expectedLongitude": 142.9425,
+      "sourceName": "Vivaha",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 139.07800169609223,
+      "canonicalID": "Vyapara",
+      "errorArcseconds": 0.19389406775189855,
+      "expectedLongitude": 139.07805555555552,
+      "sourceName": "Vyapara",
+      "withinBudget": true
+    },
+    {
+      "actualLongitude": 287.26820902806287,
+      "canonicalID": "Yashas",
+      "errorArcseconds": 0.4474989736081625,
+      "expectedLongitude": 287.2683333333333,
+      "sourceName": "Yasha",
+      "withinBudget": true
+    }
+  ],
+  "uploadedNotComparable": [
+    "Apamrityu"
+  ],
+  "verification": {
+    "coreFailures": 0,
+    "coreTests": 325,
+    "nativeActivationsPerYear": 900,
+    "nativeAnnualRowsPerYear": 75,
+    "nativeFixedAnnualInMonthlyRowsPerYear": 900,
+    "nativeMonthlyRowsPerYear": 900,
+    "nativeNatalRows": 75,
+    "nativeRowsChecked": 5700,
+    "nativeYears": [
+      2025,
+      2026,
+      2027
+    ],
+    "platform": "Linux, current shared core and actual native calculation sources",
+    "uiBuildPerformed": false
+  }
+}

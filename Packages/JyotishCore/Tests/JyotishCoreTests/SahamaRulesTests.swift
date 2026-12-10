@@ -195,4 +195,73 @@ final class SahamaRulesTests: XCTestCase {
         XCTAssertEqual(result.quality, .unfavorable)
         XCTAssertTrue(result.rules.allSatisfy { !$0.rule.source.pages.isEmpty })
     }
+
+    func testGhataSupportDoesNotBecomeAFavorableOutcome() throws {
+        // Venus is strong and the sole contact to the lot. Support for Ghata
+        // (violent killing) must keep its adverse quality, just as for Vyasana.
+        var points = Dictionary(uniqueKeysWithValues: PlanetaryStrength.planets.map { ($0, 80.0) })
+        points["Venera"] = 36
+        let chart = context(points, ascendant: 30, visibility: ["Venera": true])
+        let result = try SahamaManifestationEngine.evaluate(sahamID: "Ghata", longitude: 35,
+            context: chart, natalContext: chart, natalLongitude: 35)
+        XCTAssertEqual(result.symbolism, .undesirable)
+        XCTAssertEqual(result.annualStrength.conclusion, .strong)
+        XCTAssertEqual(result.classification, .supported)
+        XCTAssertEqual(result.quality, .unfavorable)
+    }
+
+    func testGhataLimitationHasFavorableQuality() throws {
+        // No planet in Gemini contacts the Taurus lot. Its weak lord and
+        // missing natal support limit the unwanted event rather than imply it.
+        let points = Dictionary(uniqueKeysWithValues: PlanetaryStrength.planets.map { ($0, 80.0) })
+        let chart = context(points, ascendant: 30)
+        let result = try SahamaManifestationEngine.evaluate(sahamID: "Ghata", longitude: 35,
+            context: chart, natalContext: chart, natalLongitude: 35)
+        XCTAssertEqual(result.symbolism, .undesirable)
+        XCTAssertEqual(result.annualStrength.conclusion, .weak)
+        XCTAssertEqual(result.supportingRuleCount, 0)
+        XCTAssertEqual(result.classification, .limited)
+        XCTAssertEqual(result.quality, .favorable)
+    }
+
+    func testSupportForNeutralAndContextualMattersDoesNotAssertGoodFortune() throws {
+        var points = Dictionary(uniqueKeysWithValues: PlanetaryStrength.planets.map { ($0, 80.0) })
+        points["Venera"] = 36
+        let chart = context(points, ascendant: 30, visibility: ["Venera": true])
+        for id in ["Pitri", "Rajya"] {
+            let result = try SahamaManifestationEngine.evaluate(sahamID: id, longitude: 35,
+                context: chart, natalContext: chart, natalLongitude: 35)
+            XCTAssertEqual(result.classification, .supported, id)
+            XCTAssertEqual(result.quality, .contextual, id)
+        }
+        XCTAssertEqual(SahamaManifestationEngine.symbolism(sahamID: "Pitri"), .neutral)
+        XCTAssertEqual(SahamaManifestationEngine.symbolism(sahamID: "Rajya"), .contextual)
+    }
+
+    func testAllClassicalAssessmentsUseCatalogueSymbolismAndAliasesKeepTheirRules() throws {
+        var points = Dictionary(uniqueKeysWithValues: PlanetaryStrength.planets.map { ($0, 80.0) })
+        points["Venera"] = 36
+        let chart = context(points, ascendant: 30, visibility: ["Venera": true])
+        XCTAssertEqual(SahamaCatalog.classical.count, 75)
+        for definition in SahamaCatalog.classical {
+            let canonical = try SahamaManifestationEngine.evaluate(sahamID: definition.id, longitude: 35,
+                context: chart, natalContext: chart, natalLongitude: 35)
+            XCTAssertEqual(canonical.symbolism.rawValue, definition.symbolism.rawValue, definition.id)
+            for alias in definition.aliases {
+                let result = try SahamaManifestationEngine.evaluate(sahamID: alias, longitude: 35,
+                    context: chart, natalContext: chart, natalLongitude: 35)
+                XCTAssertEqual(result.symbolism, canonical.symbolism, alias)
+                XCTAssertEqual(result.classification, canonical.classification, alias)
+                XCTAssertEqual(result.quality, canonical.quality, alias)
+                XCTAssertEqual(result.rules, canonical.rules, alias)
+            }
+        }
+        for (alias, id) in [("Samarthya", "Samarthata"), ("Manmath", "Manmatha")] {
+            let result = try SahamaManifestationEngine.evaluate(sahamID: alias, longitude: 35,
+                context: chart, natalContext: chart, natalLongitude: 35)
+            let canonical = try SahamaManifestationEngine.evaluate(sahamID: id, longitude: 35,
+                context: chart, natalContext: chart, natalLongitude: 35)
+            XCTAssertEqual(result, canonical, alias)
+        }
+    }
 }
