@@ -208,29 +208,47 @@ struct ContentView: View {
         }
     }
 
+    // Keep every destination reachable without a sideways swipe on iPhone SE.
     private var screenPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach([Screen.natal, .annual, .masa, .transit]) { item in
-                    Button { screen = item } label: {
-                        Label(item.rawValue, systemImage: item.symbol)
-                            .font(.subheadline.weight(.semibold))
-                            .padding(.horizontal, 14).padding(.vertical, 11)
-                            .background(screen == item ? AppPalette.accent : Color(uiColor: .secondarySystemGroupedBackground), in: Capsule())
-                            .foregroundStyle(screen == item ? AppPalette.onAccent : Color.primary)
-                    }
-                    .accessibilityAddTraits(screen == item ? .isSelected : [])
-                    .accessibilityIdentifier("screen-\(item.accessibilityKey)")
+        let direct: [Screen] = [.natal, .annual, .masa, .transit]
+        return HStack(spacing: 2) {
+            ForEach(direct) { item in
+                Button { screen = item } label: {
+                    destination(item.rawValue, symbol: item.symbol, selected: screen == item)
                 }
-                Menu("Više", systemImage: "ellipsis.circle") {
-                    ForEach([Screen.dasha, .ashtakavarga, .sahamas, .tithi]) { item in
-                        Button(item.rawValue, systemImage: item.symbol) { screen = item }
-                            .accessibilityIdentifier("screen-\(item.accessibilityKey)")
-                    }
-                }.accessibilityIdentifier("screen-more")
-            }.padding(.horizontal).padding(.vertical, 10)
+                .accessibilityLabel(item.rawValue)
+                .accessibilityShowsLargeContentViewer { Label(item.rawValue, systemImage: item.symbol) }
+                .accessibilityAddTraits(screen == item ? .isSelected : [])
+                .accessibilityIdentifier("screen-\(item.accessibilityKey)")
+            }
+            Menu {
+                ForEach([Screen.dasha, .ashtakavarga, .sahamas, .tithi]) { item in
+                    Button(item.rawValue, systemImage: item.symbol) { screen = item }
+                        .accessibilityIdentifier("screen-\(item.accessibilityKey)")
+                }
+            } label: {
+                destination("Više", symbol: "ellipsis.circle", selected: !direct.contains(screen))
+            }
+            .accessibilityLabel("Više")
+            .accessibilityIdentifier("screen-more")
         }
-        .accessibilityIdentifier("screen-picker")
+        .buttonStyle(.plain)
+        .padding(.horizontal, 4)
+        .padding(.vertical, 6)
+    }
+
+    private func destination(_ title: String, symbol: String, selected: Bool) -> some View {
+        VStack(spacing: 3) {
+            Image(systemName: symbol).font(.body)
+            Text(title).font(.caption2.weight(.semibold))
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .foregroundStyle(selected ? AppPalette.onAccent : Color.primary)
+        .background(selected ? AppPalette.accent : Color(uiColor: .secondarySystemGroupedBackground),
+                    in: RoundedRectangle(cornerRadius: 12))
+        .contentShape(Rectangle())
     }
 
     private var calculationProgress: some View {
@@ -336,12 +354,8 @@ struct ContentView: View {
             NatalView(chart: output.natal, special: output.specialPoints,
                       shadbala: output.natalShadbala, shadbalaError: output.shadbalaError,
                       yogas: output.natalYogas)
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("natal-results")
         case .dasha:
             DashaView(periods: output.mahaDashas, current: output.currentDashas, referenceDate: referenceDate, zoneID: person.timeZone)
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("dasha-results")
         case .annual:
             if let annual = output.annual {
                 AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika,
@@ -402,6 +416,7 @@ private struct NatalView: View {
             Picker("Divizijska karta", selection: $varga) {
                 ForEach(Varga.allCases) { option in Text(option.label).tag(option) }
             }.pickerStyle(.menu)
+                .accessibilityIdentifier("natal-results")
         }
         ChartDataView(chart: chart, varga: varga, includesLagnaInList: varga == .d1)
         NatalYogaCard(yogas: NatalYoga.summary(yogas))
@@ -459,7 +474,7 @@ private struct ShadbalaCard: View {
 
     var body: some View {
         DataCard {
-            Text("SB · Shadbala · natalna D1").font(.headline)
+            Text("SB · Shadbala · natalna D1").font(.headline).accessibilityIdentifier("natal-shadbala")
             if let rows {
                 ForEach(rows, id: \.planet) { row in
                     VStack(alignment: .leading, spacing: 8) {
@@ -515,8 +530,6 @@ private struct ShadbalaCard: View {
                     .foregroundStyle(AppPalette.secondaryText)
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("natal-shadbala")
     }
 
     private func ratioBar(_ row: ShadbalaRow) -> some View {
@@ -811,7 +824,7 @@ private struct DashaView: View {
     private let levels = ["Maha", "Antar", "Pratyantar", "Sookshma", "Prana"]
     var body: some View {
         DataCard {
-            Text("Vimšottari").font(.headline)
+            Text("Vimšottari").font(.headline).accessibilityIdentifier("dasha-results")
             Text("BPHS 46.12–16 · Početni udio odgovara proteklom vremenu Mjeseca u nakšatri. Godina traje 365,25 dana.").font(.caption)
             Text(BirthMoment.display(referenceDate, zoneID: zoneID, seconds: true)).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(Array(current.prefix(3).enumerated()), id: \.offset) { index, period in
@@ -874,7 +887,7 @@ private struct TajikaAspectsCard: View {
     let identifier: String
     var body: some View {
         DataCard {
-            Text("Tājika · geometrija parova").font(.headline)
+            Text("Tājika · geometrija parova").font(.headline).accessibilityIdentifier(identifier)
             Text("Hāyanaratna 3 · primjenjuje se manji od dvaju pojedinačnih orbisa. Oznake opisuju odnose planeta bez prognoze.")
                 .font(.subheadline)
             ForEach(report.global, id: \.self) { Text($0) }
@@ -897,8 +910,6 @@ private struct TajikaAspectsCard: View {
                 Divider()
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(identifier)
     }
 }
 
@@ -1097,7 +1108,10 @@ private struct PersonEditor: View {
         NavigationStack {
             Form {
                 SwiftUI.Section("Osoba") {
-                    TextField("Ime", text: $name).textContentType(.name).accessibilityIdentifier("person-name")
+                    TextField("Ime", text: $name)
+                        .textContentType(.name)
+                        .submitLabel(.done)
+                        .accessibilityIdentifier("person-name")
                 }
                 SwiftUI.Section("Mjesto rođenja") {
                     Button {
@@ -1117,6 +1131,10 @@ private struct PersonEditor: View {
                         }))
                         .accessibilityIdentifier("person-birthplace")
                 }
+                SwiftUI.Section {
+                    TextField("Geografska širina", text: $latitude).keyboardType(.numbersAndPunctuation).accessibilityIdentifier("person-latitude")
+                    TextField("Geografska dužina", text: $longitude).keyboardType(.numbersAndPunctuation).accessibilityIdentifier("person-longitude")
+                } header: { Text("Koordinate mjesta rođenja") }
                 SwiftUI.Section {
                     DatePicker("Datum i lokalno vrijeme rođenja", selection: $wallClock, in: BirthMoment.supportedDates, displayedComponents: [.date, .hourAndMinute])
                         .environment(\.timeZone, BirthMoment.utc)
@@ -1150,12 +1168,9 @@ private struct PersonEditor: View {
                             .font(.subheadline).foregroundStyle(AppPalette.error)
                     }
                 } header: { Text("Rođenje") }
-                SwiftUI.Section {
-                    TextField("Geografska širina", text: $latitude).keyboardType(.numbersAndPunctuation).accessibilityIdentifier("person-latitude")
-                    TextField("Geografska dužina", text: $longitude).keyboardType(.numbersAndPunctuation).accessibilityIdentifier("person-longitude")
-                } header: { Text("Koordinate mjesta rođenja") }
                 if let error { SwiftUI.Section { Text(error).foregroundStyle(AppPalette.error) } }
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle(person == nil ? "Nova osoba" : "Uredi osobu")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

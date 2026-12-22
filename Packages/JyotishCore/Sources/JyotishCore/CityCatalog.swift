@@ -65,6 +65,7 @@ public final class CityCatalog: @unchecked Sendable {
     private let resourceURL: URL?
     private var loaded: Result<Index, Error>?
     private static let locale = Locale(identifier: "hr_HR")
+    private static let separators = CharacterSet.alphanumerics.inverted
     private static let regionalCountries: Set<String> = ["HR", "BA", "RS", "SI", "ME", "MK", "XK"]
 
     private init() {
@@ -85,8 +86,12 @@ public final class CityCatalog: @unchecked Sendable {
         keyFromFolded(fold(value))
     }
     private static func keyFromFolded(_ value: String) -> String {
-        let letters = value.replacingOccurrences(of: "đ", with: "d").replacingOccurrences(of: "ð", with: "d")
-        return letters.components(separatedBy: CharacterSet.alphanumerics.inverted)
+        // Most catalog aliases are already one normalized ASCII word.
+        if value.utf8.allSatisfy({ (97...122).contains($0) || (48...57).contains($0) }) { return value }
+        let letters = value.contains("đ") || value.contains("ð")
+            ? value.replacingOccurrences(of: "đ", with: "d").replacingOccurrences(of: "ð", with: "d")
+            : value
+        return letters.components(separatedBy: separators)
             .filter { !$0.isEmpty }.joined(separator: " ")
     }
     private static func nameKeys(_ value: String) -> [String] {
@@ -120,7 +125,9 @@ public final class CityCatalog: @unchecked Sendable {
             let entries = cities.sorted {
                 $0.population == $1.population ? $0.id < $1.id : $0.population > $1.population
             }.map { city -> Entry in
-                let names = Array(Set(([city.name] + city.aliases).flatMap(Self.nameKeys).filter { !$0.isEmpty }))
+                let primaryKeys = Self.nameKeys(city.name)
+                let keys = primaryKeys + city.aliases.flatMap(Self.nameKeys)
+                let names = Array(Set(keys.filter { !$0.isEmpty }))
                 let country: String
                 if let cached = countryKeys[city.countryCode] { country = cached }
                 else {
@@ -128,7 +135,7 @@ public final class CityCatalog: @unchecked Sendable {
                     countryKeys[city.countryCode] = country
                 }
                 let searchable = " " + names.joined(separator: " ") + " " + country + " " + Self.key(city.admin1) + " "
-                return Entry(city: city, primary: Self.key(city.name), names: names, searchable: searchable)
+                return Entry(city: city, primary: primaryKeys[0], names: names, searchable: searchable)
             }
             // Useful nearby names on an empty query, followed by major world cities.
             let regional = entries.filter { Self.regionalCountries.contains($0.city.countryCode) }.prefix(12).map(\.city)

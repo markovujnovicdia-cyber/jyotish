@@ -15,13 +15,11 @@ struct AshtakavargaView: View {
             distribution
             table
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("ashtakavarga-results")
     }
 
     private var summary: some View {
         card {
-            Text("Sarvashtakavarga").font(.headline)
+            Text("Sarvashtakavarga").font(.headline).accessibilityIdentifier("ashtakavarga-results")
             Text("SAV · bindui po znakovima").font(.subheadline).foregroundStyle(AppPalette.secondaryText)
         }
     }

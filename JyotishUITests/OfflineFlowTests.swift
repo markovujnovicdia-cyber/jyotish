@@ -66,23 +66,20 @@ final class OfflineFlowTests: XCTestCase {
         let name = app.textFields["person-name"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
-        name.typeText("Invalid coordinates")
-        let latitude = app.textFields["person-latitude"]
-        let form: XCUIElement
-        if app.collectionViews.firstMatch.exists {
-            form = app.collectionViews.firstMatch
-        } else if app.tables.firstMatch.exists {
-            form = app.tables.firstMatch
-        } else if app.scrollViews.firstMatch.exists {
-            form = app.scrollViews.firstMatch
-        } else {
-            form = app
-        }
-        for _ in 0..<5 {
+        name.typeText("Invalid coordinates\n")
+        let latitude = app.textFields["person-latitude"].firstMatch
+        let form = app.collectionViews.firstMatch
+        for _ in 0..<4 {
             if latitude.exists && latitude.isHittable { break }
-            form.swipeUp()
+            // Start the drag above the software keyboard on compact iPhones.
+            let surface = form.exists ? form : app
+            let start = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.40))
+            let end = surface.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.15))
+            start.press(forDuration: 0.05, thenDragTo: end)
         }
-        XCTAssertTrue(latitude.isHittable, "Latitude field could not be reached in the birth form")
+        guard latitude.exists && latitude.isHittable else {
+            return XCTFail("Latitude field could not be reached in the birth form")
+        }
         latitude.tap()
         let existing = latitude.value as? String ?? ""
         latitude.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: existing.count) + "100")
@@ -111,8 +108,10 @@ final class OfflineFlowTests: XCTestCase {
         XCTAssertTrue(search.waitForExistence(timeout: 10))
         search.tap()
         search.typeText("Petrinja")
-        let city = app.buttons["city-result-3193420"]
-        XCTAssertTrue(city.waitForExistence(timeout: 15))
+        // The first query indexes the entire offline catalog in this process.
+        let city = app.descendants(matching: .any).matching(identifier: "city-result-3193420").firstMatch
+        XCTAssertTrue(city.waitForExistence(timeout: 60))
+        XCTAssertTrue(city.label.contains("Petrinja"))
         city.tap()
         let place = app.textFields["person-birthplace"]
         XCTAssertTrue(place.waitForExistence(timeout: 5))
@@ -155,7 +154,7 @@ final class OfflineFlowTests: XCTestCase {
         revealResult(sb, in: app)
         XCTAssertFalse(app.staticTexts["Uchcha Bala · natalna D1 · 0–60 virupa"].exists)
         XCTAssertFalse(app.descendants(matching: .any).matching(identifier: "natal-planet-strength").firstMatch.exists)
-        XCTAssertTrue(sb.staticTexts["SB · Shadbala · natalna D1"].exists)
+        XCTAssertEqual(sb.label, "SB · Shadbala · natalna D1")
 
         revealScreen("annual", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)
@@ -175,26 +174,37 @@ final class OfflineFlowTests: XCTestCase {
             format: "identifier BEGINSWITH %@", id + "-labels-"
         )).firstMatch
         XCTAssertTrue(labels.waitForExistence(timeout: 5), "Očekivana je barem jedna aktivna oznaka para")
-        XCTAssertFalse(card.staticTexts["Nije primjenjivo"].exists)
-        XCTAssertFalse(card.staticTexts["Ne"].exists)
+        let report = app.otherElements.containing(.staticText, identifier: id).allElementsBoundByIndex.last ?? card
+        XCTAssertFalse(report.staticTexts["Nije primjenjivo"].exists)
+        XCTAssertFalse(report.staticTexts["Ne"].exists)
     }
 
     private func revealResult(_ element: XCUIElement, in app: XCUIApplication) {
         let scroll = app.scrollViews["calculation-results-scroll"].firstMatch
         XCTAssertTrue(scroll.waitForExistence(timeout: 30), "The calculation report scroll view did not appear")
-        _ = element.waitForExistence(timeout: 30)
-        for _ in 0..<16 {
-            if element.exists && element.isHittable { break }
-            // Changing reports can preserve a vertical scroll position. Move
-            // toward an existing offscreen card instead of assuming it is below.
-            if element.exists && element.frame.maxY < scroll.frame.minY {
+        guard element.waitForExistence(timeout: 45) else {
+            return XCTFail("Expected report content did not load: \(element)")
+        }
+        // Never ask XCTest for a hit point outside the window. iOS 18 may
+        // throw instead of returning false, even for an existing element.
+        let viewport = scroll.frame.intersection(app.frame).insetBy(dx: 0, dy: 6)
+        for _ in 0..<24 {
+            let frame = element.frame
+            if !frame.isEmpty && viewport.intersects(frame) && element.isHittable { return }
+            if frame.isEmpty || frame.minY > viewport.maxY + viewport.height {
+                scroll.swipeUp()
+            } else if frame.maxY < viewport.minY - viewport.height {
                 scroll.swipeDown()
             } else {
-                scroll.swipeUp()
+                // Short drags near a heading avoid jumping over it in both directions.
+                let above = frame.midY < viewport.midY
+                let top = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.24))
+                let bottom = scroll.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.76))
+                (above ? top : bottom).press(forDuration: 0.05, thenDragTo: above ? bottom : top,
+                                            withVelocity: .slow, thenHoldForDuration: 0.15)
             }
         }
-        XCTAssertTrue(element.exists, "The expected report card is absent: \(element.identifier)")
-        XCTAssertTrue(element.isHittable, "The report card could not be reached: \(element.identifier)")
+        XCTFail("Report content is not reachable: \(element)")
     }
 
     private func assertNoModelOrQuestionHouseSelector(in app: XCUIApplication) {
@@ -206,29 +216,23 @@ final class OfflineFlowTests: XCTestCase {
     }
 
     private func revealScreen(_ kind: String, in app: XCUIApplication) {
-        let button = app.buttons["screen-\(kind)"]
-        if ["dasha", "ashtakavarga", "tithi", "sahamas"].contains(kind) {
+        let titles = ["dasha":"Daše", "ashtakavarga":"Ashtakavarga", "tithi":"Tithi", "sahamas":"Sahame"]
+        let identifier = "screen-\(kind)"
+        if let title = titles[kind] {
             let more = app.buttons["screen-more"].firstMatch
-            let picker = app.scrollViews["screen-picker"].firstMatch
-            for _ in 0..<6 {
-                if more.exists && more.isHittable { break }
-                picker.swipeLeft()
-            }
-            XCTAssertTrue(more.isHittable)
+            XCTAssertTrue(more.waitForExistence(timeout: 10))
             more.tap()
-            let titles = ["dasha":"Daše", "ashtakavarga":"Ashtakavarga", "tithi":"Tithi", "sahamas":"Sahame"]
-            // Some iOS versions expose a native menu action by title only.
-            let action = button.waitForExistence(timeout: 2) ? button : app.buttons[titles[kind]!]
-            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            // UIKit may expose a SwiftUI Menu item by title instead of its identifier.
+            let action = app.descendants(matching: .any).matching(NSPredicate(
+                format: "identifier == %@ OR label == %@", identifier, title
+            )).firstMatch
+            XCTAssertTrue(action.waitForExistence(timeout: 10))
             action.tap()
-            return
+        } else {
+            let button = app.buttons[identifier].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 10))
+            XCTAssertTrue(button.isHittable, "Screen \(kind) is not reachable")
+            button.tap()
         }
-        for _ in 0..<6 {
-            if button.exists && button.isHittable { button.tap(); return }
-            let tabs = app.scrollViews["screen-picker"].firstMatch
-            if tabs.exists { tabs.swipeLeft() } else { app.swipeLeft() }
-        }
-        XCTAssertTrue(button.isHittable, "Screen \(kind) is not reachable")
-        if button.isHittable { button.tap() }
     }
 }

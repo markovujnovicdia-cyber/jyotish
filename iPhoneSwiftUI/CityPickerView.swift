@@ -88,16 +88,18 @@ struct CityPickerView: View {
                 }
                 .padding(.vertical, 5)
             }
-            .accessibilityElement(children: .combine)
+            .accessibilityLabel("\(city.displayLabel), \(city.regionLabel), \(city.timeZone)")
             .accessibilityIdentifier("city-result-\(city.id)")
         }
         .listStyle(.plain)
     }
 
     private func search(_ query: String) async {
+        guard !Task.isCancelled, self.query == query else { return }
         let token = UUID()
         generation = token
         loading = true
+        defer { if generation == token { loading = false } }
         error = nil
         do {
             try await Task.sleep(nanoseconds: 200_000_000)
@@ -114,6 +116,5 @@ struct CityPickerView: View {
             self.error = error.localizedDescription
             cities = []
         }
-        if generation == token { loading = false }
     }
 }

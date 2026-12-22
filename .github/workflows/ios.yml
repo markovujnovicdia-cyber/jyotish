@@ -39,20 +39,29 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
   simulator:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - name: Build core and run iPhone simulator tests
-        run: bash scripts/validate-ios.sh
+      - name: Validate Xcode project
+        run: bash scripts/validate-ios.sh prepare
+      - name: Test Swift package
+        run: bash scripts/validate-ios.sh core
+      - name: Boot iPhone simulator
+        run: bash scripts/validate-ios.sh boot
+      - name: Build app and both test bundles
+        run: bash scripts/validate-ios.sh build
+      - name: Run iPhone hosted tests
+        run: bash scripts/validate-ios.sh JyotishTests
+      - name: Run iPhone UI tests
+        run: bash scripts/validate-ios.sh JyotishUITests
       - name: Preserve current-run logs and xcresult bundles
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: ios-validation
           path: |
-            .validation/ios/run.*/swift-test.log
-            .validation/ios/run.*/xcodebuild.log
-            .validation/ios/run.*/Jyotish.xcresult
+            .validation/ios/run.*/*.log
+            .validation/ios/run.*/*.xcresult
           include-hidden-files: true
           if-no-files-found: warn

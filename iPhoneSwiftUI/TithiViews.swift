@@ -38,8 +38,6 @@ struct TithiPageView: View {
                 }
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("tithi-page")
     }
 
     @ViewBuilder private func monthlyReport(_ report: TithiPraveshaReport) -> some View {
@@ -91,6 +89,7 @@ private struct TithiSummaryCard: View {
     var body: some View {
         TithiCard {
             Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("tithi-page")
             Text(instant)
                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             Text("\(phase.paksha) \(phase.name)")
@@ -104,7 +103,6 @@ private struct TithiSummaryCard: View {
             LabeledContent("Nakshatra lagne", value: lagnaNakshatra ?? "Nakshatra nije dostupna.")
                 .accessibilityIdentifier("tithi-lagna-nakshatra")
         }
-        .accessibilityIdentifier("tithi-summary")
     }
 }
 
