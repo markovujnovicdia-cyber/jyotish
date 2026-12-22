@@ -894,9 +894,12 @@ private struct TajikaAspectsCard: View {
                         if r.aspect != nil {
                             Text("Odstupanje \(r.orbDifference, specifier: "%.4f")° · orbis \(r.combinedOrb, specifier: "%.2f")°")
                         }
-                        if !pair.labels.isEmpty { Text(pair.labels.joined(separator: " · ")) }
+                        if !pair.labels.isEmpty {
+                            Text(pair.labels.joined(separator: " · "))
+                        }
                     }
                 }
+                .accessibilityIdentifier(identifier + (pair.labels.isEmpty ? "-pair-" : "-labels-") + pair.id)
                 Divider()
             }
         }.accessibilityIdentifier(identifier)

@@ -143,6 +143,20 @@ final class SahamaYogaEngineTests: XCTestCase {
         }
     }
 
+    func testDuruphaReportsActualCauseAndKeepsMissingVisibilityUnknown() throws {
+        for moon in [194.99,195,224.99,225] {
+            let c = context(["Mjesec":(moon,13)])
+            let d = try XCTUnwrap(SahamaYogaEngine.evaluate(context:c,sahamaLord:"Mjesec").first { $0.name == "Durupha" })
+            XCTAssertEqual(d.note?.contains("polovica Vage"), moon >= 195 && moon < 225)
+            XCTAssertFalse(d.note?.contains("Retrogradnost") == true)
+        }
+        let c = context(["Jupiter":(95,0.1),"Sunce":(62,1),"Mjesec":(108,13),"Venera":(99,1),
+                         "Mars":(64,0.6),"Saturn":(60,0.03)],ascendant:95)
+        let rows = SahamaYogaEngine.evaluate(context:c,sahamaLord:"Jupiter")
+        XCTAssertNil(try XCTUnwrap(rows.first { $0.name == "Durupha" }).found)
+        XCTAssertNil(try XCTUnwrap(rows.first { $0.name == "Kutta" }).found)
+    }
+
     func testKuttaRequiresVisibilityAndExcludesMaleficAspect() throws {
         for visible in [true,false] {
             for mars in [64.0,95] {

@@ -92,6 +92,7 @@ public enum SahamaYogaEngine {
                     } else { found = false }
                     note = "Dokazan dovoljan uvjet: glavna Ithasala i neprijateljski kontakt Marsa/Saturna unutar njegova orbisa."
                 case "Kambula":
+                    found = false
                     if applying, !pair.contains("Mjesec"),
                        (currentRelation(positions["Mjesec"]!, principal).ithasala == true ||
                        currentRelation(positions["Mjesec"]!, other).ithasala == true) {
@@ -187,11 +188,11 @@ public enum SahamaYogaEngine {
         result.append(make("Kutta", lord: sahamaLord, found: kutta, verification: .verified,
             note: kutta == nil ? "Nedostaje podatak o helijakalnom izlasku." :
                 "Dostojanstvo, kutna kuća, aspekt lagne, dobročinitelji bez štetnika, izravno gibanje, izlazak i vremenska snaga."))
-        let weakLord = principal.isRetrograde || [6, 8, 12].contains(houses[sahamaLord]!)
-            || context.heliacalVisibility[sahamaLord] == false
-        result.append(make("Durupha", lord: sahamaLord, found: weakLord ? true : nil,
+        let reasons = weaknesses(principal, house: houses[sahamaLord]!, context: context)
+        result.append(make("Durupha", lord: sahamaLord, found: reasons.isEmpty ? nil : true,
                            verification: .verified,
-                           note: "Dovoljan pojedinačan uvjet slabosti: retrogradnost, kuća 6/8/12 ili potvrđen helijakalni zalazak. Ostali i posebni Mjesečevi uvjeti ostaju zasebni."))
+                           note: reasons.isEmpty ? "Nije utvrđena slabost iz dostupnih podataka."
+                             : reasons.joined(separator: " · ")))
         return result
     }
 
@@ -268,18 +269,59 @@ public enum SahamaYogaEngine {
         return Astro.signLords[ninth] == p.name
     }
 
+    // Vāmana, HR p. 107. Only the seven moving planets participate in yogas.
+    private static func malefics(_ points: [String:PlanetPosition]) -> [String] {
+        var names = ["Sunce","Mars","Saturn","Rahu"]
+        if Astro.normalize(points["Mjesec"]!.longitude - points["Sunce"]!.longitude) >= 180 {
+            names.append("Mjesec")
+        }
+        if names.contains(where: { points[$0]?.signIndex == points["Merkur"]?.signIndex }) {
+            names.append("Merkur")
+        }
+        return names
+    }
+
+    // HR 3.16, p. 351. A weakness of a single planet is independent of Radda.
+    private static func weaknesses(_ p: PlanetPosition, house: Int, context: SahamaChartContext) -> [String] {
+        let points = context.chart.positions
+        var reasons: [String] = []
+        if p.isRetrograde { reasons.append("Retrogradnost") }
+        if [6,8,12].contains(house) { reasons.append("Položaj u \(house). kući") }
+        if context.heliacalVisibility[p.name] == false { reasons.append("Helijakalni zalazak") }
+        if Astro.signLords[(p.signIndex+6)%12] == p.name { reasons.append("Nasuprot vlastitom znaku") }
+        for name in malefics(points) where name != p.name {
+            guard let other = points[name], signAspect(p,other) else { continue }
+            reasons.append("Aspekt ili konjunkcija · \(name)")
+        }
+        for name in Tajika.planets where name != p.name {
+            let other = points[name]!
+            if isFallen(other), currentRelation(p,other).ithasala == true {
+                reasons.append("Ithasala s planetom u padu · \(name)")
+            }
+        }
+        if p.name == "Mjesec" {
+            let sun = points["Sunce"]!
+            if Astro.house(sign:p.signIndex,ascendantSign:sun.signIndex) == 12 {
+                reasons.append("Dvanaesti znak od Sunca")
+            }
+            if (195..<225).contains(p.longitude) { reasons.append("Druga polovica Vage ili prva polovica Škorpiona") }
+            let lord = Astro.signLords[p.signIndex]
+            if lord != p.name && !signAspect(p,points[lord]!) { reasons.append("Bez aspekta vladara znaka · \(lord)") }
+            if Astro.normalize(p.longitude - sun.longitude) >= 180 { reasons.append("Mjesec u opadanju") }
+        }
+        return reasons
+    }
+
     private static func kuttaCondition(_ p: PlanetPosition, context: SahamaChartContext) -> Bool? {
         let chart = context.chart, points = chart.positions
-        let sun = points["Sunce"]!, moon = points["Mjesec"]!
+        let sun = points["Sunce"]!
         let arc = Astro.normalize(chart.ascendantLongitude - sun.longitude)
         let masculine = ["Sunce","Mars","Jupiter"].contains(p.name)
         let hasTime = masculine ? (arc > 0 && arc < 180) : (arc > 180 && arc < 360)
         guard hasDignity(p), hasTime, p.speed > 0,
               (p.signIndex - chart.ascendantSign) % 3 == 0,
               Tajika.aspect(signA: p.signIndex, signB: chart.ascendantSign) != nil else { return false }
-        var harmful = ["Sunce","Mars","Saturn","Rahu"]
-        if Astro.normalize(moon.longitude - sun.longitude) >= 180 { harmful.append("Mjesec") }
-        if harmful.contains(where: { points[$0]?.signIndex == points["Merkur"]?.signIndex }) { harmful.append("Merkur") }
+        let harmful = malefics(points)
         func contacts(_ name: String) -> Bool {
             guard name != p.name, let other = points[name] else { return false }
             return signAspect(other, p)

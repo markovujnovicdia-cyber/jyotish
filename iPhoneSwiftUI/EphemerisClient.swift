@@ -191,7 +191,8 @@ struct TajikaChartReport: Equatable, Sendable {
             let checks = SahamaYogaEngine.evaluate(context: context, sahamaLord: name)
             if i == 0 { general = checks.filter { $0.counterpart == nil && $0.isConfirmedActive && $0.participants.count == 7 }.map(\.name) }
             for check in checks where check.counterpart == nil && check.isConfirmedActive && check.participants.count == 1 {
-                general.append(name + " · " + check.name + " · " + (check.note ?? ""))
+                let chapter = check.sourceReferences.first?.chapter ?? "3"
+                general.append("\(name) · \(check.name) · Hāyanaratna \(chapter) · " + (check.note ?? ""))
             }
             guard let a = chart.positions[name] else { throw TajikaError.missingPlanet(name) }
             for other in Tajika.planets.dropFirst(i + 1) {

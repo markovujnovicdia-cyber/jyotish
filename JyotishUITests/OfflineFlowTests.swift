@@ -156,23 +156,24 @@ final class OfflineFlowTests: XCTestCase {
 
         revealScreen("annual", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)
-        let annualYogas = app.descendants(matching: .any).matching(identifier: "annual-tajika-aspects").firstMatch
-        let annualAspects = app.descendants(matching: .any).matching(identifier: "annual-tajika-aspects").firstMatch
-        revealResult(annualYogas, in: app)
-        XCTAssertFalse(annualYogas.staticTexts["Nije primjenjivo"].exists)
-        XCTAssertFalse(annualYogas.staticTexts["Ne"].exists)
-        revealResult(annualAspects, in: app)
+        assertTajikaReport("annual-tajika-aspects", in: app)
         assertNoModelOrQuestionHouseSelector(in: app)
 
         revealScreen("masa", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "monthly-planet-strength").firstMatch, in: app)
-        let monthlyYogas = app.descendants(matching: .any).matching(identifier: "monthly-tajika-aspects").firstMatch
-        let monthlyAspects = app.descendants(matching: .any).matching(identifier: "monthly-tajika-aspects").firstMatch
-        revealResult(monthlyYogas, in: app)
-        XCTAssertFalse(monthlyYogas.staticTexts["Nije primjenjivo"].exists)
-        XCTAssertFalse(monthlyYogas.staticTexts["Ne"].exists)
-        revealResult(monthlyAspects, in: app)
+        assertTajikaReport("monthly-tajika-aspects", in: app)
         assertNoModelOrQuestionHouseSelector(in: app)
+    }
+
+    private func assertTajikaReport(_ id: String, in app: XCUIApplication) {
+        let card = app.descendants(matching: .any).matching(identifier: id).firstMatch
+        revealResult(card, in: app)
+        let labels = app.descendants(matching: .any).matching(NSPredicate(
+            format: "identifier BEGINSWITH %@", id + "-labels-"
+        )).firstMatch
+        XCTAssertTrue(labels.waitForExistence(timeout: 5), "Očekivana je barem jedna aktivna oznaka para")
+        XCTAssertFalse(card.staticTexts["Nije primjenjivo"].exists)
+        XCTAssertFalse(card.staticTexts["Ne"].exists)
     }
 
     private func revealResult(_ element: XCUIElement, in app: XCUIApplication) {
@@ -203,10 +204,21 @@ final class OfflineFlowTests: XCTestCase {
 
     private func revealScreen(_ kind: String, in app: XCUIApplication) {
         let button = app.buttons["screen-\(kind)"]
-        if ["dasha", "ashtakavarga", "tithi", "sahamas"].contains(kind), app.buttons["screen-more"].exists {
-            let more = app.buttons["screen-more"]
-            if !more.isHittable { app.scrollViews["screen-picker"].swipeLeft() }
+        if ["dasha", "ashtakavarga", "tithi", "sahamas"].contains(kind) {
+            let more = app.buttons["screen-more"].firstMatch
+            let picker = app.scrollViews["screen-picker"].firstMatch
+            for _ in 0..<6 {
+                if more.exists && more.isHittable { break }
+                picker.swipeLeft()
+            }
+            XCTAssertTrue(more.isHittable)
             more.tap()
+            let titles = ["dasha":"Daše", "ashtakavarga":"Ashtakavarga", "tithi":"Tithi", "sahamas":"Sahame"]
+            // Some iOS versions expose a native menu action by title only.
+            let action = button.waitForExistence(timeout: 2) ? button : app.buttons[titles[kind]!]
+            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            action.tap()
+            return
         }
         for _ in 0..<6 {
             if button.isHittable { button.tap(); return }
