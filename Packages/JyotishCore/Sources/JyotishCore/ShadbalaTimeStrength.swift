@@ -19,39 +19,10 @@ public struct ShadbalaTimeComponents: Codable, Equatable, Sendable {
 
 public enum ShadbalaTimeError: Error, LocalizedError {
     case invalidInput
-    case unsupportedLatitude
-
-    public var errorDescription: String? {
-        switch self {
-        case .invalidInput:
-            return "Nevaljani podaci za Kaala Balu."
-        case .unsupportedLatitude:
-            return "Shadbala nije dostupna iznad 65° zemljopisne širine: PL9 konvencija za visoke širine još nije potvrđena."
-        }
-    }
+    public var errorDescription: String? { "Nevaljani podaci za Kāla balu." }
 }
 
-/// Classical Kaala Bala with explicit numerical conventions:
-///
-/// - The Shadbala day is the PL9 Lagna/Sun crossing convention, distinct from
-///   the physical sunrise used by Gulika. Nata-Unnata retains the documented
-///   1 + 1/365.25 midnight convention rather than local apparent noon.
-/// - Paksha does not double the Moon; Mercury is malefic when associated in
-///   the same Rashi with a malefic, as in the user's confirmed PL9 preference.
-/// - Tri-Bhaga uses thirds of this Shadbala day/night, whereas Hora uses elapsed
-///   sixty-minute hours from sunrise, not twelve seasonal day/night hours.
-/// - Varsha/Maasa use 360/30-day cycles from the PL9 day-count epoch 2380557.5.
-/// - Ayana uses the 23.45-degree sine approximation to Kranti; the
-///   seven supplied PL9 values independently distinguish this from the actual
-///   latitude-dependent equatorial declination and from doubling the Sun.
-///
-/// The eight Kaala contributions are calculated here. Yuddha is a separate
-/// reported value, excluded from Kaala: its initial zero is an unassigned
-/// placeholder that `Shadbala.calculate` replaces after all six strengths and
-/// the full totals needed for the war comparison have been calculated.
-/// Numerical conventions are independently described by the unaffiliated
-/// Ganaka PL9 comparison (commit 08589fa0c0b2b75bb4c99303016f1c651f610035),
-/// docs/spec/strengths/shadbala.md; these are not vendor literature citations.
+/// BPHS 27.8–17. The apparent time angle and the solar horizon are distinct.
 public enum ShadbalaTimeStrength {
     private static let planets = PlanetaryStrength.planets
     private static let weekdayLords = ["Sunce", "Mjesec", "Mars", "Merkur", "Jupiter", "Venera", "Saturn"]
@@ -63,7 +34,6 @@ public enum ShadbalaTimeStrength {
         sthana: [String: Double] = [:], dig: [String: Double] = [:]
     ) throws -> [String: ShadbalaTimeComponents] {
         try validate(chart: chart, latitude: latitude, longitude: longitude)
-        guard abs(latitude) <= 65 else { throw ShadbalaTimeError.unsupportedLatitude }
         // The shared boundary retains the precomputed Sthana/Dig inputs;
         // Yuddha itself is assigned by the aggregator after the full totals.
         guard sthana.values.allSatisfy(\.isFinite), dig.values.allSatisfy(\.isFinite) else {
@@ -74,15 +44,12 @@ public enum ShadbalaTimeStrength {
         let tropical = try Ephemeris.tropicalPositions(julianDay: jd, timeConvention: timeConvention)
         let solar = try solarDay(chart: chart, latitude: latitude, longitude: longitude,
                                  timeConvention: timeConvention)
-        let midnight = (solar.sunrise + solar.sunset) / 2 + pl9DayCycle / 2
-        let nightNata = abs(Astro.normalize((jd - midnight) * 360) - 180) / 3
-        let daytimeNata = 60 - nightNata
-        let dayCount = shadbalaDayCount(julianDay: jd, longitude: longitude, isNight: !solar.isDay)
+        let apparent = jd + longitude / 360 + (try Ephemeris.equationOfTime(jd))
+        let daytimeNata = 60 - abs(Astro.signedDifference((apparent - floor(apparent)) * 360)) / 3
+        let dayCount = shadbalaDayCount(sunrise: solar.sunrise, longitude: longitude)
         let weekday = modulo(dayCount - 1, 7)
         let weekdayLord = weekdayLords[weekday]
-        let elapsedHours = (jd - solar.sunrise) * 24
-        guard elapsedHours >= 0, elapsedHours < 26 else { throw EphemerisError.unavailableHorizon }
-        let horaIndex = Int(floor(elapsedHours))
+        let horaIndex = min(23, Int(24 * (jd - solar.sunrise) / (solar.nextSunrise - solar.sunrise)))
         let weekdayHoraIndex = horaOrder.firstIndex(of: weekdayLord)!
         let horaLord = horaOrder[(weekdayHoraIndex + horaIndex) % 7]
 
@@ -122,23 +89,20 @@ public enum ShadbalaTimeStrength {
         return results
     }
 
-    /// The 23.45° approximation makes Ayana = 30(1 ± sin tropical longitude).
-    /// It is deliberately distinct from using measured equatorial latitude.
+    /// BPHS 27.15–17. Piecewise 45, 33 and 12, before division by three.
+    /// The Sun's second contribution enters separately as Chesta (27.18).
     public static func ayana(planet: String, tropicalLongitude: Double) throws -> Double {
         guard planets.contains(planet) else { throw TajikaError.invalidPlanet(planet) }
         guard tropicalLongitude.isFinite else { throw ShadbalaTimeError.invalidInput }
-        let sine = sin(Astro.normalize(tropicalLongitude) * .pi / 180)
-        let signed: Double
-        switch planet {
-        case "Mjesec", "Saturn": signed = -sine
-        case "Merkur": signed = abs(sine)
-        default: signed = sine
-        }
-        return 30 * (1 + signed)
+        let angle = Astro.normalize(tropicalLongitude)
+        let arc = abs(90 - abs(angle.truncatingRemainder(dividingBy: 180) - 90))
+        let magnitude = (45 * min(30, arc) + 33 * min(30, max(0, arc - 30))
+                         + 12 * max(0, arc - 60)) / 90
+        let north = angle < 180
+        let add = planet == "Merkur" || (north != ["Mjesec","Saturn"].contains(planet))
+        return 30 + (add ? magnitude : -magnitude)
     }
 
-    /// Shared by Paksha and Drig so the user's Mercury preference cannot
-    /// silently differ between the two strength calculations.
     public static func isMercuryMalefic(positions: [String: PlanetPosition]) throws -> Bool {
         for name in planets {
             guard let position = positions[name] else { throw TajikaError.missingPlanet(name) }
@@ -150,9 +114,10 @@ public enum ShadbalaTimeStrength {
             }
         }
         let mercurySign = positions["Merkur"]!.signIndex
-        // PL9's "with malefics" option enumerates these five associates.
-        // A waning Moon is malefic for Drig, but does not change Mercury here.
-        let malefics = ["Sunce", "Mars", "Saturn", "Rahu", "Ketu"]
+        var malefics = ["Sunce", "Mars", "Saturn", "Rahu", "Ketu"]
+        if Astro.normalize(positions["Mjesec"]!.longitude - positions["Sunce"]!.longitude) >= 180 {
+            malefics.append("Mjesec")
+        }
         return malefics.contains { name in positions[name]?.signIndex == mercurySign }
     }
 
@@ -162,61 +127,28 @@ public enum ShadbalaTimeStrength {
         return (weekdayLords[modulo(3 * years, 7)], weekdayLords[modulo(2 * months, 7)])
     }
 
-    static func shadbalaDayCount(julianDay: Double, longitude: Double, isNight: Bool) -> Int {
-        let localDays = julianDay + longitude / 360 - 2_380_557.5
-        let whole = floor(localDays)
-        return Int(whole) - (isNight && localDays - whole < 0.5 ? 1 : 0)
+    // Ahargana anchor in the note to BPHS 27.13, Sunday 1860-01-01.
+    static func shadbalaDayCount(sunrise: Double, longitude: Double) -> Int {
+        714_404_108_573 + Int(floor(sunrise + longitude / 360 - 2_400_410.5))
     }
 
-    private static let pl9DayCycle = 1 + 1 / 365.25
-
-    /// PL9 uses a moving Sun approximation, with one degree of ecliptic motion
-    /// per day, to find these crossings. It is not Swiss physical sunrise.
     private static func solarDay(chart: Chart, latitude: Double, longitude: Double,
-                                  timeConvention: EphemerisTimeConvention) throws -> (sunrise: Double, sunset: Double, nextSunrise: Double, isDay: Bool) {
-        let sun = chart.positions["Sunce"]!.longitude
-        let ahead = Astro.normalize(sun - chart.ascendantLongitude)
-        let isDay = ahead >= 180
-        // PL9's documented substitution of +60° north beyond either polar
-        // circle is deliberately not used: the caller rejects that unverified
-        // region rather than silently computing different coordinates.
-        let dayLatitude = latitude
-        let guess = chart.julianDay + ahead / 360 - 1
-        func crossing(guess: Double, sunset: Bool) throws -> Double {
-            var current = guess
-            var priorTime = guess
-            var priorError = 0.0
-            var slope = 360.0
-            for iteration in 0..<9 {
-                let ascendant = try Ephemeris.ascendant(julianDay: current, latitude: dayLatitude,
-                                                         longitude: longitude, timeConvention: timeConvention)
-                let point = sunset ? Double(Float(Astro.normalize(ascendant + 180))) : ascendant
-                let target = sun + current - chart.julianDay
-                let error = Astro.signedDifference(target - point)
-                if abs(error) < 0.001 { return current }
-                if iteration > 0 {
-                    let elapsed = current - priorTime
-                    guard elapsed != 0 else { throw EphemerisError.unavailableHorizon }
-                    slope = (priorError - error) / elapsed
-                }
-                if sunset { slope = Double(Float(slope)) }
-                if abs(dayLatitude) >= 60 && abs(dayLatitude) <= 65 && iteration < 3 { slope *= 4 }
-                guard slope.isFinite, abs(slope) > 1 else { throw EphemerisError.unavailableHorizon }
-                priorTime = current
-                priorError = error
-                current += error / slope
-                guard current.isFinite, abs(current - guess) < 2 else { throw EphemerisError.unavailableHorizon }
-            }
+                                 timeConvention: EphemerisTimeConvention) throws
+        -> (sunrise: Double, sunset: Double, nextSunrise: Double, isDay: Bool) {
+        let jd = chart.julianDay
+        func crossing(_ start: Double, rise: Bool) throws -> Double {
+            try Ephemeris.riseOrSet(julianDay: start, latitude: latitude, longitude: longitude,
+                                    isRise: rise, timeConvention: timeConvention)
+        }
+        let midnight = floor(jd + longitude / 360 - 0.5) + 0.5 - longitude / 360
+        let today = try crossing(midnight, rise: true)
+        let start = jd < today ? try crossing(midnight - 1, rise: true) : today
+        let end = jd < today ? today : try crossing(midnight + 1, rise: true)
+        let sunset = try crossing(start, rise: false)
+        guard start <= jd, jd < end, start < sunset, sunset < end, end - start < 1.1 else {
             throw EphemerisError.unavailableHorizon
         }
-        let sunrise = try crossing(guess: guess, sunset: false)
-        let sunset = try crossing(guess: guess + 0.5, sunset: true)
-        let nextSunrise = sunrise + pl9DayCycle
-        guard sunrise <= chart.julianDay, sunrise < sunset, sunset < nextSunrise,
-              chart.julianDay < nextSunrise else {
-            throw EphemerisError.unavailableHorizon
-        }
-        return (sunrise, sunset, nextSunrise, isDay)
+        return (start, sunset, end, jd < sunset)
     }
 
     private static func validate(chart: Chart, latitude: Double, longitude: Double) throws {

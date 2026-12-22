@@ -34,11 +34,13 @@ final class NatalYogaReferenceTests: XCTestCase {
         return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
     }
 
-    func testActiveFormationsMatchOriginalEngineAcrossSyntheticCharts() throws {
+    func testAllFamiliesAgainstSourceOrRecordedExclusion() throws {
         let source = try fixture()
         XCTAssertFalse(source.vendorReference)
         XCTAssertEqual(source.registeredFamilyIDs.count, 68)
         XCTAssertGreaterThan(source.cases.count, 500)
+        XCTAssertEqual(Set(NatalYoga.sources.keys).union(NatalYoga.unconfirmed), Set(source.registeredFamilyIDs))
+        XCTAssertTrue(NatalYoga.unconfirmed.isDisjoint(with: NatalYoga.sources.keys))
         for sample in source.cases {
             let positions = Dictionary(uniqueKeysWithValues: sample.positions.map {
                 ($0.name, PlanetPosition(name: $0.name, longitude: $0.longitude, speed: $0.speed))
@@ -49,7 +51,28 @@ final class NatalYogaReferenceTests: XCTestCase {
             })
             // BPHS 35–36 supersedes the original Python flag for these families.
             let revised = NatalNabhasa.sankhyaIDs.union(["gajakesari", "sarpa_yoga", "mala_yoga"])
-            var expected = Set(sample.active.filter { !revised.contains($0.familyID) })
+            let changed: Set<String> = ["amala_from_moon","adhi_yoga","kemadruma","kalanidhi_yoga","chamara_yoga","lagnadhi_yoga","vasumati_yoga","raja_yoga_sweep","dharma_karmadhipati_yoga"]
+            XCTAssertTrue(actual.allSatisfy { NatalYoga.sources[$0.familyID] != nil })
+            var expected = Set(sample.active.filter { !revised.contains($0.familyID) && !changed.contains($0.familyID) && NatalYoga.sources[$0.familyID] != nil })
+            func house(_ p: String, _ origin: Int) -> Int { (positions[p]!.signIndex - origin + 12) % 12 + 1 }
+            let moon = positions["Mjesec"]!, sun = positions["Sunce"]!
+            let pool = ["Mars","Merkur","Jupiter","Venera","Saturn"]
+            let isolated = pool.allSatisfy { ![1,2,12].contains(house($0,moon.signIndex)) && ![1,4,7,10].contains(house($0,chart.ascendantSign)) }
+            func has(_ id: String) -> Bool { actual.contains { $0.familyID == id } }
+            XCTAssertEqual(has("kemadruma"), isolated)
+            let waxing = Astro.normalize(moon.longitude - sun.longitude) < 180
+            let mercury = try !ShadbalaTimeStrength.isMercuryMalefic(positions: positions)
+            let benefics = ["Venera","Jupiter"] + (mercury ? ["Merkur"] : []) + (waxing ? ["Mjesec"] : [])
+            XCTAssertEqual(has("adhi_yoga"), Set(benefics.map { house($0,moon.signIndex) }).isSuperset(of: [6,7,8]))
+            XCTAssertEqual(has("vasumati_yoga"), mercury && ["Jupiter","Merkur","Venera"].allSatisfy { [3,6,10,11].contains(house($0,moon.signIndex)) })
+            let jSign = positions["Jupiter"]!.signIndex
+            XCTAssertEqual(has("kalanidhi_yoga"), [2,5].contains(house("Jupiter",chart.ascendantSign)) && house("Venera",jSign) == 7 && house("Merkur",jSign) == 7)
+            let amala = [chart.ascendantSign,moon.signIndex].contains { pivot in
+                let ten = PlanetaryStrength.planets.filter { house($0,pivot) == 10 }
+                return ten.count == 1 && benefics.contains(ten[0])
+            }
+            XCTAssertEqual(has("amala_from_moon"), amala)
+
             let seven = PlanetaryStrength.planets
             let angles = seven.filter { (positions[$0]!.signIndex - chart.ascendantSign) % 3 == 0 }
             let occupied = Set(angles.map { positions[$0]!.signIndex })
@@ -66,14 +89,15 @@ final class NatalYogaReferenceTests: XCTestCase {
             let j = positions["Jupiter"]!
             let angular = (j.signIndex - chart.ascendantSign) % 3 == 0
             let moonAngular = (j.signIndex - positions["Mjesec"]!.signIndex) % 3 == 0
-            let support = ["Venera","Merkur","Mjesec"].contains { (j.signIndex - positions[$0]!.signIndex) % 6 == 0 }
+            let support = benefics.filter { $0 != "Jupiter" }.contains { (j.signIndex - positions[$0]!.signIndex) % 6 == 0 }
             if (angular || moonAngular) && support && ![1,2,5,6,9].contains(j.signIndex)
                 && abs(Astro.signedDifference(j.longitude - positions["Sunce"]!.longitude)) > 11 {
                 expected.insert(Formation(familyID: "gajakesari", planets: ["Jupiter","Mjesec"], reference: angular ? "Lagna" : "Chandra Lagna"))
             }
+            let unchanged = actual.filter { !changed.contains($0.familyID) }
             let missing = expected.subtracting(actual).map { "\($0.familyID):\($0.planets):\($0.reference)" }.sorted()
-            let unexpected = actual.subtracting(expected).map { "\($0.familyID):\($0.planets):\($0.reference)" }.sorted()
-            XCTAssertEqual(actual, expected, "\(sample.id) missing=\(missing) unexpected=\(unexpected)")
+            let unexpected = unchanged.subtracting(expected).map { "\($0.familyID):\($0.planets):\($0.reference)" }.sorted()
+            XCTAssertEqual(unchanged, expected, "\(sample.id) missing=\(missing) unexpected=\(unexpected)")
         }
     }
 

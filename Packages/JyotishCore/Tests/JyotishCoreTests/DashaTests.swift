@@ -6,7 +6,7 @@ final class DashaTests: XCTestCase {
 
     func testFirstMahadashaIsWholeAndFiveLevelsPreserveBirthPhase() throws {
         let moon = (360.0 / 27) / 2
-        let periods = try Dasha.mahadashas(moonLongitude: moon, birthDate: birth)
+        let periods = try Dasha.mahadashas(moonLongitude: moon, birthDate: birth, elapsedFraction: 0.5)
         let first = try XCTUnwrap(periods.first)
         XCTAssertEqual(first.lord, "Ketu")
         XCTAssertLessThan(first.start, birth)
@@ -16,14 +16,14 @@ final class DashaTests: XCTestCase {
         let children = try Dasha.subperiods(parent: first)
         XCTAssertEqual(children[0].end.timeIntervalSince(children[0].start) / 86400 / Dasha.daysPerYear,
                        49.0 / 120, accuracy: 1e-12)
-        let levels = try Dasha.currentFiveLevels(moonLongitude: moon, birthDate: birth, at: birth)
+        let levels = try Dasha.currentFiveLevels(moonLongitude: moon, birthDate: birth, elapsedFraction: 0.5, at: birth)
         XCTAssertEqual(levels.count, 5)
         XCTAssertEqual(Array(levels.prefix(2)).map(\.lord), ["Ketu", "Rahu"])
         XCTAssertTrue(levels.allSatisfy { $0.contains(birth) })
     }
 
     func testSubperiodsCoverParentExactlyAndUseHalfOpenDates() throws {
-        var parent = try XCTUnwrap(Dasha.mahadashas(moonLongitude: 6, birthDate: birth).first)
+        var parent = try XCTUnwrap(Dasha.mahadashas(moonLongitude: 6, birthDate: birth, elapsedFraction: 0.45).first)
         for _ in 0..<4 {
             let children = try Dasha.subperiods(parent: parent)
             XCTAssertEqual(children.first?.start, parent.start)
@@ -43,7 +43,7 @@ final class DashaTests: XCTestCase {
         let originalBirth = Date(timeIntervalSince1970: 499911300) // 1985-11-04T00:15:00Z
         let reference = Date(timeIntervalSince1970: 1793491200) // 2026-11-01T00:00:00Z
         let levels = try Dasha.currentFiveLevels(moonLongitude: 103.212345,
-                                                 birthDate: originalBirth, at: reference)
+                                                 birthDate: originalBirth, elapsedFraction: (103.212345 - 280.0 / 3) / (40.0 / 3), at: reference)
         let expected: [(String, Double, Double)] = [
             ("Venera", 1412614352.814273, 2043753392.814273),
             ("Jupiter", 1733443364.814273, 1817595236.814273),
@@ -86,7 +86,7 @@ final class DashaTests: XCTestCase {
         XCTAssertTrue(periods.allSatisfy { $0.end >= $0.start })
         XCTAssertThrowsError(try Dasha.mudda(natalMoonLongitude: 1, completedYears: 1,
                                             start: birth, end: birth, elapsedFraction: 0))
-        XCTAssertThrowsError(try Dasha.mahadashas(moonLongitude: .nan, birthDate: birth))
-        XCTAssertThrowsError(try Dasha.mahadashas(moonLongitude: 0, birthDate: birth, yearsToCover: 0))
+        XCTAssertThrowsError(try Dasha.mahadashas(moonLongitude: .nan, birthDate: birth, elapsedFraction: 0))
+        XCTAssertThrowsError(try Dasha.mahadashas(moonLongitude: 0, birthDate: birth, elapsedFraction: 0, yearsToCover: 0))
     }
 }

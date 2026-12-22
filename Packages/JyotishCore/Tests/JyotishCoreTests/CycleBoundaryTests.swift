@@ -28,6 +28,31 @@ final class CycleBoundaryTests: XCTestCase {
         }
     }
 
+    // Bṛhat Jātaka IX.1–7, Iyer pp. 97–99. A, B and C stand for 10, 11 and 12.
+    func testDirectTranscriptionOfAllFiftySixLists() throws {
+        let verses = [
+            "124789AB 36AB 124789AB 3569ABC 569B 67C 124789AB 346ABC",
+            "3678AB 1367AB 23569AB 134578AB 1478ABC 34579AB 356B 36AB",
+            "356AB 36B 12478AB 356B 6ABC 68BC 14789AB 136AB",
+            "569BC 2468AB 124789AB 13569ABC 68BC 1234589B 124789AB 12468AB",
+            "1234789AB 2579B 12478AB 124569AB 123478AB 2569AB 356C 1245679AB",
+            "8BC 1234589BC 3569BC 3569B 589AB 1234589AB 34589AB 1234589B",
+            "12478AB 36B 356ABC 689ABC 56BC 6BC 356B 1346AB"
+        ]
+        let signs = Dictionary(uniqueKeysWithValues: Ashtakavarga.sourceOrder.map { ($0,0) })
+        for (index, line) in verses.enumerated() {
+            let places = line.split(separator: " ")
+            XCTAssertEqual(places.count, 8)
+            for (j, source) in Ashtakavarga.sourceOrder.enumerated() {
+                let set = places[j].compactMap { $0.hexDigitValue }
+                for sign in 0..<12 {
+                    XCTAssertEqual(try Ashtakavarga.isKakshyaActivated(planet: Ashtakavarga.planetOrder[index],
+                        signIndex: sign, kakshyaLord: source, sourceSigns: signs), set.contains(sign + 1))
+                }
+            }
+        }
+    }
+
     func testAllFiftySixContributorsReconstructEachUnreducedRow() throws {
         for shift in 0..<12 {
             let signs = Dictionary(uniqueKeysWithValues: Ashtakavarga.sourceOrder.enumerated().map {

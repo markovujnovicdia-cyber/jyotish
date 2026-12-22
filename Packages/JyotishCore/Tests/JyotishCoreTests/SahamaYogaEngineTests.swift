@@ -74,8 +74,18 @@ final class SahamaYogaEngineTests: XCTestCase {
         XCTAssertEqual(aid.found, true)
         XCTAssertTrue(aid.helpers.contains("Mars"))
         let unresolved = try row("Tambira", lord: "Sunce", other: "Saturn", context: example)
-        XCTAssertNil(unresolved.found)
-        XCTAssertEqual(unresolved.verification, .unverified)
+        XCTAssertEqual(unresolved.found, false)
+        XCTAssertEqual(unresolved.verification, .verified)
+    }
+
+    func testRaddaDirectionsAtExactContact() throws {
+        // HR 3.11 p.337. All three examples have Aries rising and degree ten.
+        for (mars, jupiter, reason) in [(160.0,160.0,"6. kući"),(340,280,"Odgoda"),(100,340,"Brži u kutnoj")] {
+            let c = context(["Mars":(mars,0.6),"Jupiter":(jupiter,0.08),"Sunce":(160,1),"Saturn":(160,0.03)],ascendant:0)
+            let result = try row("Radda",lord:"Mars",other:"Jupiter",context:c)
+            XCTAssertTrue(result.isConfirmedActive)
+            XCTAssertTrue(result.note?.contains(reason) == true)
+        }
     }
 
     func testAllSixteenRemainVisibleAndUnverifiedConditionsStayUnknown() {
@@ -87,5 +97,61 @@ final class SahamaYogaEngineTests: XCTestCase {
         let unavailable = SahamaYogaEngine.evaluate(context: missing, sahamaLord: "Mars")
         XCTAssertEqual(unavailable.count, 16)
         XCTAssertTrue(unavailable.allSatisfy { $0.found == nil })
+    }
+
+    func testDignityOfSlowerMarsAndUndignifiedMoon() throws {
+        for (mars,expected) in [(12.0,true),(72.0,false)] {
+            let c = context(["Mars":(mars,0.5),"Mjesec":(310,13)],ascendant:0)
+            XCTAssertEqual(try row("Duparikutha", lord:"Mjesec", other:"Mars", context:c).found,expected)
+        }
+    }
+
+    func testKhallasaraUsesBalabhadrasPriorApplication() throws {
+        for (moon, active) in [(179.5,true),(15.0,false)] {
+            let c = context(["Sunce":(8,1),"Mars":(312,0.6),"Mjesec":(moon,13)])
+            XCTAssertEqual(try row("Khallasara",lord:"Sunce",other:"Mars",context:c).isConfirmedActive,active)
+        }
+    }
+
+    func testLunarIngressReceiverAndMissingEphemeris() throws {
+        var c = context(["Sunce":(8,1),"Mars":(312,0.6),"Mjesec":(179.5,13),"Saturn":(186,0.03),
+                         "Venera":(135,1.2)],ascendant:120)
+        XCTAssertNil(try row("Gairi-Kambula",lord:"Sunce",other:"Mars",context:c).found)
+        var points = c.chart.positions
+        points["Mjesec"] = PlanetPosition(name:"Mjesec",longitude:180,speed:13)
+        c.lunarIngress = points
+        XCTAssertEqual(try row("Gairi-Kambula",lord:"Sunce",other:"Mars",context:c).helpers,["Saturn"])
+        points["Saturn"] = PlanetPosition(name:"Saturn",longitude:199,speed:0.03)
+        c.lunarIngress = points
+        XCTAssertEqual(try row("Gairi-Kambula",lord:"Sunce",other:"Mars",context:c).found,false)
+    }
+
+    func testRealIngressIncludingPiscesWrap() throws {
+        for day in stride(from: 0, to: 29, by: 2) {
+            let jd = 2451545 + Double(day)
+            let chart = Chart(julianDay:jd,ascendantLongitude:0,positions:try Ephemeris.positions(julianDay:jd))
+            let moon = try XCTUnwrap(Ephemeris.nextLunarIngress(chart:chart)["Mjesec"])
+            XCTAssertEqual(moon.signIndex, (chart.positions["Mjesec"]!.signIndex + 1) % 12)
+            XCTAssertLessThan(moon.degree,1e-6)
+        }
+    }
+
+    func testTambiraRequiresActualClosingSpeedAcrossSigns() throws {
+        for (speed,expected) in [(0.01,true),(0.08,false)] {
+            let c = context(["Saturn":(329,0.03),"Jupiter":(335,speed),"Venera":(92,1.1)],ascendant:180)
+            XCTAssertEqual(try row("Tambira",lord:"Venera",other:"Saturn",context:c).found,expected)
+        }
+    }
+
+    func testKuttaRequiresVisibilityAndExcludesMaleficAspect() throws {
+        for visible in [true,false] {
+            for mars in [64.0,95] {
+                let c = context(["Jupiter":(95,0.1),"Sunce":(62,1),"Mjesec":(108,13),"Venera":(99,1),
+                                 "Mars":(mars,0.6),"Saturn":(60,0.03)],ascendant:95)
+                let chart = SahamaChartContext(chart:c.chart,isDay:true,heliacalVisibility:["Jupiter":visible])
+                let rows = SahamaYogaEngine.evaluate(context:chart,sahamaLord:"Jupiter")
+                XCTAssertEqual(rows.first { $0.name == "Kutta" }?.found,visible && mars == 64)
+            }
+        }
     }
 }

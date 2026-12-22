@@ -48,44 +48,44 @@ enum NatalNabhasa {
         }
 
         let signTypes = Set(seven.map { positions[$0]!.signIndex % 3 })
-        add("rajju", "Rajju", "Kretanje i promjenjivost.", signTypes == [0])
-        add("musala", "Musala", "Postojanost i ustrajnost.", signTypes == [1])
-        add("nala", "Nala", "Prilagodljivost i raznolike vještine.", signTypes == [2])
+        add("rajju", "Rajju", "Tehnička konfiguracija planeta", signTypes == [0])
+        add("musala", "Musala", "Tehnička konfiguracija planeta", signTypes == [1])
+        add("nala", "Nala", "Tehnička konfiguracija planeta", signTypes == [2])
 
         // Dala patterns constrain only the occupied angles. The remaining
         // planets can occupy other houses, unlike the Akriti angle patterns.
         let anglePlanets = seven.filter { kendras.contains(houses[$0]!) }
         let mala = occupied.intersection(kendras).count >= 3 && anglePlanets.allSatisfy { benefics.contains($0) }
         let sarpa = occupied.intersection(kendras).count >= 3 && anglePlanets.allSatisfy { malefics.contains($0) }
-        add("mala_yoga", "Mala", "Podrška i ugodnije okolnosti.", mala, planets: anglePlanets)
-        add("sarpa_yoga", "Sarpa", "Pritisak i zahtjevne okolnosti.", sarpa, planets: anglePlanets)
+        add("mala_yoga", "Mala", "Tehnička konfiguracija planeta", mala, planets: anglePlanets)
+        add("sarpa_yoga", "Sarpa", "Tehnička konfiguracija planeta", sarpa, planets: anglePlanets)
 
         let vajra = fullKendras && onlyKendras && all(1, in: benefics)
             && all(7, in: benefics) && all(4, in: malefics) && all(10, in: malefics)
         let yava = !vajra && fullKendras && onlyKendras && all(1, in: malefics)
             && all(7, in: malefics) && all(4, in: benefics) && all(10, in: benefics)
-        add("vajra_yoga", "Vajra", "Hrabrost uz promjenjive okolnosti.", vajra)
-        add("yava_yoga", "Yava", "Ustrajnost i postupno sazrijevanje.", yava)
-        add("kamala_yoga", "Kamala", "Djelovanje i javna odgovornost.",
+        add("vajra_yoga", "Vajra", "Tehnička konfiguracija planeta", vajra)
+        add("yava_yoga", "Yava", "Tehnička konfiguracija planeta", yava)
+        add("kamala_yoga", "Kamala", "Tehnička konfiguracija planeta",
             fullKendras && onlyKendras && !vajra && !yava)
-        add("gada_yoga", "Gada", "Znanje i materijalna sredstva.",
+        add("gada_yoga", "Gada", "Tehnička konfiguracija planeta",
             exactly([[1, 4], [4, 7], [7, 10], [10, 1]]))
-        add("sakata_yoga", "Sakata", "Naglašeni odnosi i obveze.", exactly([[1, 7]]))
-        add("vihaga_yoga", "Vihaga", "Kretanje i promjenjivost.", exactly([[4, 10]]))
+        add("sakata_yoga", "Sakata", "Tehnička konfiguracija planeta", exactly([[1, 7]]))
+        add("vihaga_yoga", "Vihaga", "Tehnička konfiguracija planeta", exactly([[4, 10]]))
 
-        add("sringataka_yoga", "Sringataka", "Stvaralaštvo i životni smjer.", exactly([[1, 5, 9]]))
-        add("hala_yoga", "Hala", "Rad za životne potrebe.", exactly([[2, 6, 10], [3, 7, 11], [4, 8, 12]]))
-        add("vapi_yoga", "Vapi", "Prikupljanje i čuvanje resursa.", exactly([[2, 5, 8, 11], [3, 6, 9, 12]]))
-        add("yupa_yoga", "Yupa", "Posvećenost pravilima i vrijednostima.", exactly([consecutive(1, count: 4)]))
-        add("sara_yoga", "Sara", "Oštro i disciplinirano djelovanje.", exactly([consecutive(4, count: 4)]))
-        add("sakti_yoga", "Sakti", "Borba i usmjeravanje snage.", exactly([consecutive(7, count: 4)]))
-        add("danda_yoga", "Danda", "Obveze i ograničenja.", exactly([consecutive(10, count: 4)]))
+        add("sringataka_yoga", "Sringataka", "Tehnička konfiguracija planeta", exactly([[1, 5, 9]]))
+        add("hala_yoga", "Hala", "Tehnička konfiguracija planeta", exactly([[2, 6, 10], [3, 7, 11], [4, 8, 12]]))
+        add("vapi_yoga", "Vapi", "Tehnička konfiguracija planeta", exactly([[2, 5, 8, 11], [3, 6, 9, 12]]))
+        add("yupa_yoga", "Yupa", "Tehnička konfiguracija planeta", exactly([consecutive(1, count: 4)]))
+        add("sara_yoga", "Sara", "Tehnička konfiguracija planeta", exactly([consecutive(4, count: 4)]))
+        add("sakti_yoga", "Sakti", "Tehnička konfiguracija planeta", exactly([consecutive(7, count: 4)]))
+        add("danda_yoga", "Danda", "Tehnička konfiguracija planeta", exactly([consecutive(10, count: 4)]))
 
         let sevenPatterns: [(Int, String, String, String)] = [
-            (1, "nauka_yoga", "Nauka", "Kretanje i brojne želje."),
-            (4, "kuta_yoga", "Kuta", "Zaštićene ili zatvorenije okolnosti."),
-            (7, "chatra_yoga", "Chatra", "Zaštita i pomaganje drugima."),
-            (10, "chapa_yoga", "Chapa", "Kretanje i napetost ciljeva.")
+            (1, "nauka_yoga", "Nauka", "Tehnička konfiguracija planeta"),
+            (4, "kuta_yoga", "Kuta", "Tehnička konfiguracija planeta"),
+            (7, "chatra_yoga", "Chatra", "Tehnička konfiguracija planeta"),
+            (10, "chapa_yoga", "Chapa", "Tehnička konfiguracija planeta")
         ]
         var namedSeven = false
         for (start, id, name, meaning) in sevenPatterns {
@@ -95,21 +95,21 @@ enum NatalNabhasa {
         }
         let unnamedSeven = !namedSeven && [2, 3, 5, 6, 8, 9, 11, 12]
             .contains { exactly([consecutive($0, count: 7)]) }
-        add("ardhachandra_yoga", "Ardhachandra", "Organizacija i vodstvo.", unnamedSeven)
-        add("chakra_yoga", "Chakra", "Autoritet i široko djelovanje.", exactly([[1, 3, 5, 7, 9, 11]]))
-        add("samudra_yoga", "Samudra", "Resursi i stabilnost.", exactly([[2, 4, 6, 8, 10, 12]]))
+        add("ardhachandra_yoga", "Ardhachandra", "Tehnička konfiguracija planeta", unnamedSeven)
+        add("chakra_yoga", "Chakra", "Tehnička konfiguracija planeta", exactly([[1, 3, 5, 7, 9, 11]]))
+        add("samudra_yoga", "Samudra", "Tehnička konfiguracija planeta", exactly([[2, 4, 6, 8, 10, 12]]))
 
         // Exactly one Sankhya row is a base occupancy classification, not a
         // rare additional attainment. Preserve the Python formation flags;
         // the summary can distinguish these through sankhyaIDs.
         let sankhya: [(String, String, String)] = [
-            ("gola_yoga", "Gola", "Naglašeno jedno životno područje."),
-            ("yuga_yoga", "Yuga", "Usmjerenost na dva područja."),
-            ("sula_yoga", "Sula", "Intenzivna usmjerenost interesa."),
-            ("kedara_yoga", "Kedara", "Praktičan rad i izgradnja."),
-            ("pasha_yoga", "Pasha", "Obveze i povezani interesi."),
-            ("dama_yoga", "Dama", "Raznolike aktivnosti i resursi."),
-            ("vina_yoga", "Vina", "Raznolike sposobnosti i sklad.")
+            ("gola_yoga", "Gola", "Tehnička konfiguracija planeta"),
+            ("yuga_yoga", "Yuga", "Tehnička konfiguracija planeta"),
+            ("sula_yoga", "Sula", "Tehnička konfiguracija planeta"),
+            ("kedara_yoga", "Kedara", "Tehnička konfiguracija planeta"),
+            ("pasha_yoga", "Pasha", "Tehnička konfiguracija planeta"),
+            ("dama_yoga", "Dama", "Tehnička konfiguracija planeta"),
+            ("vina_yoga", "Vina", "Tehnička konfiguracija planeta")
         ]
         let base = sankhya[occupied.count - 1]
         add(base.0, base.1, base.2, result.isEmpty, isBaseClassification: true)

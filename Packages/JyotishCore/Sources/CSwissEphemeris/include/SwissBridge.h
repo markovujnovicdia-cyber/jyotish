@@ -1,5 +1,7 @@
 #ifndef JY_SWISS_BRIDGE_H
 #define JY_SWISS_BRIDGE_H
+int jy_motion_input(double jd, int body, double *mean, double *actual, char *error);
+int jy_equation_time(double jd, double *days, char *error);
 int jy_max_path_bytes(void);
 /* 0 success; -1 invalid/overlong path; -2 conflicting SE_EPHE_PATH override. */
 int jy_set_path(const char *path);

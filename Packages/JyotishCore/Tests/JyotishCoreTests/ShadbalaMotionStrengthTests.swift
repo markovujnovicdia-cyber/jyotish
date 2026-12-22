@@ -18,57 +18,37 @@ final class ShadbalaMotionStrengthTests: XCTestCase {
         ["Sunce": components(), "Mjesec": components()]
     }
 
-    func testAllSevenChestaValuesMatchIndependentUserPL9Report() throws {
-        let url = try XCTUnwrap(Bundle.module.url(forResource: "PL9Shadbala", withExtension: "json"))
-        let source = try JSONDecoder().decode(Source.self, from: Data(contentsOf: url))
-        let expected = try XCTUnwrap(source.rows["chesta"])
-        let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
-        let natal = try Ephemeris.chart(date: birth, latitude: 45.45, longitude: 16 + 22.0 / 60,
-                                       nodeConvention: .swissSidereal,
-                                       timeConvention: .currentSwiss)
-        // The external PDF is independent of the public compatibility spec.
-        // No supplied Chesta value is used as a calculation input.
-        let rows = try Shadbala.calculate(chart: natal, latitude: 45.45, longitude: 16 + 22.0 / 60,
-                                         timeConvention: .currentSwiss)
+    func testSwissJ2000MotionAnglesAndAllSevenStrengths() throws {
+        // Independent pyswisseph 2.10.03 get_orbital_elements[9] and calc, TT at J2000 UT.
+        let expected = ["Sunce": (280.463864237,280.378577879), "Merkur": (252.253728125,271.905874357),
+                        "Venera": (181.980297210,241.577602759), "Mars": (355.456278069,327.975457507),
+                        "Jupiter": (34.376182585,25.258045808), "Saturn": (50.004479727,40.398538501)]
+        let inputs = try Ephemeris.motionInputs(2451545)
+        let rows = try ShadbalaMotionStrength.calculate(chart: chart(), latitude: 0, longitude: 0,
+            timeConvention: .currentSwiss, timeStrength: timeValues)
         XCTAssertEqual(rows.count, 7)
-        XCTAssertEqual(expected.count, 7)
-        for (index, row) in rows.enumerated() {
-            XCTAssertEqual(row.chesta, expected[index], accuracy: 0.005 + 1e-9, row.planet)
+        for (name, pair) in expected {
+            let item = try XCTUnwrap(inputs[name])
+            XCTAssertEqual(item.mean, pair.0, accuracy: 1e-6)
+            XCTAssertEqual(item.actual, pair.1, accuracy: 1e-6)
+            if name == "Sunce" { continue }
+            let inner = ["Merkur", "Venera"].contains(name)
+            let sun = expected["Sunce"]!.0
+            let arc = abs((inner ? pair.0 : sun) - ((inner ? sun : pair.0) + pair.1) / 2)
+            XCTAssertEqual(try XCTUnwrap(rows[name]), min(arc, 360 - arc) / 3, accuracy: 1e-6)
         }
     }
 
-    func testDailyStationSearchUsesTheCorrectDirectionAndFirstChangedSignSample() throws {
-        let before = try ShadbalaMotionStrength.stationDate(top: 1000, beforeTop: true,
-                                                           initialDistance: 10) { $0 < 994 ? 1 : -1 }
-        XCTAssertEqual(before, 994)
-        let after = try ShadbalaMotionStrength.stationDate(top: 1000, beforeTop: false,
-                                                          initialDistance: 10) { $0 > 1007 ? 1 : -1 }
-        XCTAssertEqual(after, 1007)
-        var calls = 0
-        let bounded = try ShadbalaMotionStrength.stationDate(top: 1000, beforeTop: true,
-                                                            initialDistance: 10) { _ in calls += 1; return 1 }
-        XCTAssertEqual(calls, 12, "Twelve total daily speed observations")
-        XCTAssertEqual(bounded, 1001)
+    func testMotionMidpointAndCircularWrap() {
+        XCTAssertEqual(ShadbalaMotionStrength.strength(mean: 359, actual: 1, apogee: 180), 60)
+        XCTAssertEqual(ShadbalaMotionStrength.strength(mean: 1, actual: 359, apogee: 0), 0)
     }
 
-    func testOrientedArcsRetrogradeAndCircularWrapping() throws {
-        XCTAssertEqual(try ShadbalaMotionStrength.arcStrength(zero: 10, top: 100, station: 80, birth: 20,
-                                                             retrograde: false, zeroAfterTop: false),
-                       60 * 10.0 / 90, accuracy: 1e-10)
-        XCTAssertEqual(try ShadbalaMotionStrength.arcStrength(zero: 100, top: 10, station: 20, birth: 60,
-                                                             retrograde: false, zeroAfterTop: true),
-                       60 * 40.0 / 90, accuracy: 1e-10)
-        XCTAssertEqual(try ShadbalaMotionStrength.arcStrength(zero: 100, top: 10, station: 20, birth: 60,
-                                                             retrograde: true, zeroAfterTop: true),
-                       60, accuracy: 1e-10)
-        XCTAssertEqual(try ShadbalaMotionStrength.arcStrength(zero: 0, top: 100, station: 80, birth: 350,
-                                                             retrograde: false, zeroAfterTop: false),
-                       6, accuracy: 1e-10)
-        let original = try ShadbalaMotionStrength.arcStrength(zero: 350, top: 40, station: 20, birth: 10,
-                                                              retrograde: false, zeroAfterTop: false)
-        XCTAssertEqual(try ShadbalaMotionStrength.arcStrength(zero: -10, top: 400, station: 380, birth: 370,
-                                                             retrograde: false, zeroAfterTop: false),
-                       original, accuracy: 1e-10)
+    func testMotionHasNoStationTableCutoff() throws {
+        for jd in [2378497.0, 2500000.0, 2597639.5] {
+            let values = try Ephemeris.motionInputs(jd)
+            XCTAssertEqual(values.count, 6)
+        }
     }
 
     func testSunAndMoonReuseComputedComponentsAndLocationDoesNotChangeGeocentricMotion() throws {
@@ -84,15 +64,8 @@ final class ShadbalaMotionStrengthTests: XCTestCase {
     }
 
     func testInvalidInputsAndUnsupportedSeriesThrowRatherThanBecomingZero() throws {
-        XCTAssertThrowsError(try ShadbalaMotionStrength.cycleDates(planet: "Merkur", index: -1))
-        XCTAssertThrowsError(try ShadbalaMotionStrength.cycleDates(planet: "Merkur", index: 767))
-        XCTAssertThrowsError(try ShadbalaMotionStrength.motionCycle(planet: "Mars", birthJulianDay: 2378496.5))
-        XCTAssertThrowsError(try ShadbalaMotionStrength.motionCycle(planet: "Mars", birthJulianDay: 2500000))
-        XCTAssertThrowsError(try ShadbalaMotionStrength.motionCycle(planet: "Mars", birthJulianDay: .nan))
-        XCTAssertThrowsError(try ShadbalaMotionStrength.arcStrength(zero: 0, top: 0, station: 0, birth: 0,
-                                                                  retrograde: false, zeroAfterTop: false))
-        XCTAssertThrowsError(try ShadbalaMotionStrength.stationDate(top: 1000, beforeTop: true,
-                                                                   initialDistance: 10) { _ in .nan })
+        XCTAssertThrowsError(try Ephemeris.motionInputs(.nan))
+        XCTAssertThrowsError(try Ephemeris.motionInputs(0))
         XCTAssertThrowsError(try ShadbalaMotionStrength.calculate(chart: chart(), latitude: 90, longitude: 0,
                                                                  timeConvention: .currentSwiss, timeStrength: timeValues))
         XCTAssertThrowsError(try ShadbalaMotionStrength.calculate(chart: chart(), latitude: 0, longitude: 0,

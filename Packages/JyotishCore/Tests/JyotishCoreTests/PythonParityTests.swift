@@ -161,8 +161,8 @@ final class PythonParityTests: XCTestCase {
             assertAngle(a.bhriguBinduLongitude, e.bhriguBinduLongitude, c.id)
             try assertGulika(a.gulika, e.gulika, c.id + "/natal")
             let moon = try XCTUnwrap(n.chart.positions["Mjesec"]).longitude
-            assertPeriods(try Dasha.mahadashas(moonLongitude: moon, birthDate: birth), c.mahadashas, c.id + "/maha", epoch: c.utc)
-            assertPeriods(try Dasha.currentFiveLevels(moonLongitude: moon, birthDate: birth, at: Date(timeIntervalSince1970: c.utc + (c.dashaAt - c.utc) * 365.25 / 365.2425)), c.currentDasha, c.id + "/five", epoch: c.utc)
+            assertPeriods(try Dasha.mahadashas(moonLongitude: moon, birthDate: birth, elapsedFraction: Nakshatra.at(longitude: moon).fractionElapsed), c.mahadashas, c.id + "/maha", epoch: c.utc)
+            assertPeriods(try Dasha.currentFiveLevels(moonLongitude: moon, birthDate: birth, elapsedFraction: Nakshatra.at(longitude: moon).fractionElapsed, at: Date(timeIntervalSince1970: c.utc + (c.dashaAt - c.utc) * 365.25 / 365.2425)), c.currentDasha, c.id + "/five", epoch: c.utc)
         }
     }
 

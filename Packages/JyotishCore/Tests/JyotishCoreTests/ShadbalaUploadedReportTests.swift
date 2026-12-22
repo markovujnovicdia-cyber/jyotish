@@ -133,7 +133,7 @@ final class ShadbalaUploadedReportTests: XCTestCase {
         }
     }
 
-    func testNativeNatalUchchaMatchesAllSevenSourceValuesAtPrintedPrecision() throws {
+    func testNativeNatalUchchaUsesFullDistanceFromFall() throws {
         let value = try fixture()
         let input = value.chartIdentification
         XCTAssertEqual(input.context, "natal")
@@ -145,14 +145,15 @@ final class ShadbalaUploadedReportTests: XCTestCase {
         let day = try Ephemeris.isDaytime(julianDay: chart.julianDay, latitude: input.latitude,
                                          longitude: input.longitude, timeConvention: .currentSwiss)
         let rows = try PlanetaryStrength.calculate(chart: chart, isDaytime: day)
-        let expected = try row("uchcha", in: value)
+        let fall = [190.0,213,118,345,275,177,20]
         XCTAssertEqual(rows.map(\.planet), value.planetOrder)
         for (index, planet) in rows.enumerated() {
-            XCTAssertEqual(planet.uchchaBala, expected[index], accuracy: 0.005 + 1e-9, planet.planet)
+            let gap = abs(chart.positions[planet.planet]!.longitude - fall[index])
+            XCTAssertEqual(planet.uchchaBala, min(gap,360-gap)/3, accuracy:1e-10, planet.planet)
         }
     }
 
-    func testNativeCompleteSBMatchesAllPrintedStrengthsTotalsRatiosAndRanks() throws {
+    func testCompleteSBUsesUnroundedComponentsAndRequirements() throws {
         let value = try fixture()
         let input = value.chartIdentification
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: input.birthUTCFromEarlierConfirmedSettings))
@@ -162,19 +163,14 @@ final class ShadbalaUploadedReportTests: XCTestCase {
         let report = try Shadbala.calculate(chart: chart, latitude: input.latitude, longitude: input.longitude,
                                             timeConvention: .currentSwiss)
         XCTAssertEqual(report.map(\.planet), value.planetOrder)
-        let fields: [(String, KeyPath<ShadbalaRow, Double>)] = [
-            ("sthana", \.sthana), ("dig", \.dig), ("kaala", \.kaala),
-            ("chesta", \.chesta), ("naisargika", \.naisargika), ("drig", \.drig),
-            ("total", \.total), ("rupas", \.rupas), ("requiredRatio", \.requiredRatio)
-        ]
         for (index, planet) in report.enumerated() {
-            for (key, path) in fields {
-                let expected = try row(key, in: value)[index]
-                XCTAssertEqual(planet[keyPath: path], expected, accuracy: 0.005 + 1e-9,
-                               "\(planet.planet) \(key): independently transcribed sb.pdf")
-            }
-            XCTAssertEqual(planet.minimumRequired, try row("minimumRequired", in: value)[index])
-            XCTAssertEqual(planet.rank, Int(try row("rank", in: value)[index]))
+            let sum = [planet.sthana,planet.dig,planet.kaala,planet.chesta,planet.naisargika,planet.drig].reduce(0,+)
+            XCTAssertEqual(planet.total, sum)
+            XCTAssertEqual(planet.rupas, sum / 60)
+            // BPHS 27.32–33
+            XCTAssertEqual(planet.minimumRequired, [390.0,360,300,420,390,330,300][index])
+            XCTAssertEqual(planet.requiredRatio, sum / planet.minimumRequired)
+            XCTAssertEqual(planet.rank, report.filter { $0.requiredRatio > planet.requiredRatio }.count + 1)
         }
     }
 }

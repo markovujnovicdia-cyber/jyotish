@@ -179,7 +179,7 @@ public enum Annual {
             lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
             arudhaSign: arudha, bhriguBinduLongitude: bhrigu, gulika: gulika.result, gulikaError: gulika.error,
             relations: try Tajika.relations(positions: chart.positions),
-            varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay)
+            varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay, natalChart: natal)
         )
     }
 
@@ -237,7 +237,7 @@ public enum Annual {
                     annualAscendantSign: annualContext.chart.ascendantSign,
                     munthaSign: Int(progressed / 30), chart: chart,
                     isDaytime: Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude,
-                                                   timeConvention: timeConvention)
+                                                   timeConvention: timeConvention), annualChart: annualContext.chart
                 )
             } else {
                 monthlyMuntha = nil

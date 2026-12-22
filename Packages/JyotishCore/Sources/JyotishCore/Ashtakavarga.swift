@@ -13,7 +13,7 @@ public enum AshtakavargaError: Error, LocalizedError, Equatable {
     }
 }
 
-/// Unreduced Bhinna/Sarva tables from the unchanged Python reference.
+/// Bṛhat Jātaka IX.1–7, unreduced Bhinna/Sarva tables.
 /// Every row is ordered by zodiac sign (0 = Aries), not by natal house.
 public struct AshtakavargaResult: Codable, Equatable, Sendable {
     public let bhinna: [String: [Int]]
@@ -22,7 +22,7 @@ public struct AshtakavargaResult: Codable, Equatable, Sendable {
     public var total: Int { sarva.reduce(0, +) }
 }
 
-/// Exact port of OriginalPython/core/ashtakavarga.py. No predictive labels or
+/// Seven rows, each with eight contributors. No predictive labels or
 /// reductions are applied. Rahu/Ketu are not scoring planets or contributors.
 public enum Ashtakavarga {
     public static let planetOrder = ["Sunce", "Mjesec", "Mars", "Merkur", "Jupiter", "Venera", "Saturn"]

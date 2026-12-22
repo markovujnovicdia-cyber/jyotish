@@ -42,7 +42,7 @@ public enum Dasha {
         date.addingTimeInterval((seconds * 1_000_000).rounded(.toNearestOrEven) / 1_000_000)
     }
 
-    public static func mahadashas(moonLongitude: Double, birthDate: Date,
+    public static func mahadashas(moonLongitude: Double, birthDate: Date, elapsedFraction: Double,
                                   yearsToCover: Double = 120,
                                   yearConvention: VimshottariYearConvention = .julian) throws -> [DashaPeriod] {
         guard birthDate.timeIntervalSince1970.isFinite, yearsToCover.isFinite,
@@ -51,7 +51,8 @@ public enum Dasha {
         }
         let nakshatra = try Nakshatra.at(longitude: moonLongitude)
         let rotated = try order(from: nakshatra.lord)
-        let elapsedYears = lordYears[nakshatra.lord]! * nakshatra.fractionElapsed
+        guard (0..<1).contains(elapsedFraction) else { throw NatalCalculationError.invalidPeriod }
+        let elapsedYears = lordYears[nakshatra.lord]! * elapsedFraction
         let yearDays = yearConvention.daysPerYear
         var cursor = add(-elapsedYears * yearDays * 86400, to: birthDate)
         let horizon = add(yearsToCover * yearDays * 86400, to: birthDate)
@@ -93,12 +94,12 @@ public enum Dasha {
     }
 
     /// Ordered Maha, Antar, Pratyantar, Sookshma, Prana, with half-open boundaries.
-    public static func currentFiveLevels(moonLongitude: Double, birthDate: Date,
+    public static func currentFiveLevels(moonLongitude: Double, birthDate: Date, elapsedFraction: Double,
                                           at date: Date,
                                           yearConvention: VimshottariYearConvention = .julian) throws -> [DashaPeriod] {
         guard date.timeIntervalSince1970.isFinite else { throw NatalCalculationError.invalidDate }
         let years = max(120, date.timeIntervalSince(birthDate) / (86400 * yearConvention.daysPerYear) + 1)
-        let sequence = try mahadashas(moonLongitude: moonLongitude, birthDate: birthDate,
+        let sequence = try mahadashas(moonLongitude: moonLongitude, birthDate: birthDate, elapsedFraction: elapsedFraction,
                                      yearsToCover: years, yearConvention: yearConvention)
         var parent = try current(in: sequence, at: date)
         var result = [parent]
@@ -116,25 +117,26 @@ public enum Dasha {
         return muddaLordOrder[NatalMath.modulo(remainder - 1, 9)]
     }
 
-    /// Fraction of elapsed time between the two lunar crossings (Hāyanaratna 7.9).
+    static func lunarBoundary(target: Double, from: Double, to: Double) throws -> Double {
+        var lo = from, hi = to
+        for _ in 0..<40 {
+            try Task.checkCancellation()
+            let mid = (lo + hi) / 2
+            if mid == lo || mid == hi { break }
+            guard let point = try Ephemeris.positions(julianDay: mid)["Mjesec"] else {
+                throw NatalCalculationError.missingPlanet("Mjesec")
+            }
+            if Astro.signedDifference(point.longitude - target) < 0 { lo = mid } else { hi = mid }
+        }
+        return hi
+    }
+
+    /// Fraction of elapsed time between lunar crossings (BPHS 46.16 and Hāyanaratna 7.9).
     public static func lunarTimeFraction(chart: Chart) throws -> Double {
         guard let moon = chart.positions["Mjesec"] else { throw NatalCalculationError.missingPlanet("Mjesec") }
         let index = try Nakshatra.at(longitude: moon.longitude).index
-        func crossing(_ boundary: Int, from: Double, to: Double) throws -> Double {
-            let target = Double(boundary * 360) / 27
-            var lo = from, hi = to
-            for _ in 0..<40 {
-                let mid = (lo + hi) / 2
-                if mid == lo || mid == hi { break }
-                guard let point = try Ephemeris.positions(julianDay: mid)["Mjesec"] else {
-                    throw NatalCalculationError.missingPlanet("Mjesec")
-                }
-                if Astro.signedDifference(point.longitude - target) < 0 { lo = mid } else { hi = mid }
-            }
-            return hi
-        }
-        let entry = try crossing(index, from: chart.julianDay - 2, to: chart.julianDay)
-        let exit = try crossing(index + 1, from: chart.julianDay, to: chart.julianDay + 2)
+        let entry = try lunarBoundary(target: Double(index * 360) / 27, from: chart.julianDay - 2, to: chart.julianDay)
+        let exit = try lunarBoundary(target: Double((index + 1) * 360) / 27, from: chart.julianDay, to: chart.julianDay + 2)
         guard exit > entry else { throw NatalCalculationError.invalidPeriod }
         return (chart.julianDay - entry) / (exit - entry)
     }

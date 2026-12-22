@@ -70,9 +70,7 @@ public struct TithiPraveshaReport: Sendable {
 
 /// A single first-after-sign-ingress convention: the first exact recurrence of
 /// natal Moon−Sun elongation after the Sun enters its natal sidereal sign.
-/// This follows the documented search direction of the existing PL9
-/// reconstruction (ganaka, panchanga/tithiPravesh.ts), but solves the phase
-/// precisely instead of asserting parity with its three-step approximation.
+/// This astronomical grouping is a project convention.
 /// Annual selection uses the cycle containing the supplied review instant,
 /// never the system clock or a mean-age shortcut. Every intervening lunation
 /// is retained, including the thirteenth month when present.

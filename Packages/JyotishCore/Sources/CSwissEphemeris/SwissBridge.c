@@ -4,6 +4,22 @@
 #include <string.h>
 #include <math.h>
 
+int jy_equation_time(double jd, double *days, char *error) {
+    return swe_time_equ(jd, days, error);
+}
+int jy_motion_input(double jd, int body, double *mean, double *actual, char *error) {
+    // Both angles must use the orbital elements' J2000 ecliptic.
+    double orbital[50], position[6];
+    double tt = jd + swe_deltat_ex(jd, SEFLG_SWIEPH, error);
+    int flags = SEFLG_SWIEPH | SEFLG_J2000 | SEFLG_TRUEPOS | SEFLG_NONUT;
+    int status = swe_calc(tt, body, flags, position, error);
+    if (status < 0 || !(status & SEFLG_SWIEPH) ||
+        swe_get_orbital_elements(tt, body == SE_SUN ? SE_EARTH : body,
+            SEFLG_SWIEPH | SEFLG_HELCTR | SEFLG_J2000, orbital, error) < 0) return -1;
+    *mean = swe_degnorm(orbital[9] + (body == SE_SUN ? 180 : 0));
+    *actual = position[0];
+    return 0;
+}
 int jy_max_path_bytes(void) {
     /* Match swe_set_ephe_path's actual bound, including filename allowance. */
     return AS_MAXCH - 1 - 13;

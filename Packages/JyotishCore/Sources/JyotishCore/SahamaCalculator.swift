@@ -69,6 +69,7 @@ public struct SahamaCalculation: Codable, Hashable, Sendable, Identifiable {
     public let verification: SahamaVerification
     public let appliedCorrection: Double
     public var inputs: [Double] = []
+    public var appliedFormula: String = ""
     public let dependencies: [String]
     public let error: String?
     public let sourceReferences: [SahamaSourceReference]
@@ -257,11 +258,11 @@ public enum SahamaCalculator {
                 return failed(definition,id == "Ushtra" ? "Nerazjašnjen referentni stupanj Jarca (Hāyanaratna 4.3, str. 385, bilj. 33)." : "Formula nije verificirana.")
             }
             do {
-                let expression=context.isDay ? formula.dayExpression : formula.nightExpression
-                let (longitude,correction,inputs)=try evaluate(expression)
+                let selected = context.isDay ? formula.dayExpression : formula.nightExpression
+                let (longitude,correction,inputs,expression) = try evaluate(selected)
                 guard longitude.isFinite else { throw Failure.unavailable("Longituda nije konačan broj.") }
                 let result=SahamaCalculation(definition:definition,formula:formula,longitude:Astro.normalize(longitude),
-                    verification:formula.verification,appliedCorrection:correction,inputs:inputs,dependencies:expression.dependencies,
+                    verification:formula.verification,appliedCorrection:correction,inputs:inputs,appliedFormula:expression.notation,dependencies:expression.dependencies,
                     error:nil,sourceReferences:formula.sourceReferences)
                 cache[id]=result; return result
             } catch {
@@ -299,16 +300,18 @@ public enum SahamaCalculator {
             guard value.isFinite else { throw Failure.unavailable("Nekonačna koordinata.") }
             return Astro.normalize(value)
         }
-        func evaluate(_ expression: SahamaExpression) throws -> (Double,Double,[Double]) {
+        func evaluate(_ expression: SahamaExpression) throws -> (Double,Double,[Double],SahamaExpression) {
             switch expression {
             case .point(let value):
                 let x = try point(value)
-                return (x,0,[x])
+                return (x,0,[x],expression)
             case .arc(let a,let b,let c,let correction):
                 let first=try point(a),second=try point(b),reference=try point(c)
-                let inside=Astro.normalize(reference-second)<=Astro.normalize(first-second)
+                // Compare normalized endpoints directly to preserve adjacent floats across 0°.
+                let inside = second <= first ? (second...first).contains(reference)
+                    : reference >= second || reference <= first
                 let addition: Double=correction == .directedArc && !inside ? 30:0
-                return (Astro.normalize(first-second+reference+addition),addition,[first,second,reference])
+                return (Astro.normalize(first-second+reference+addition),addition,[first,second,reference],expression)
             case .ifHouseLord(let house,let planet,let yes,let no):
                 guard context.chart.ascendantLongitude.isFinite else { throw Failure.unavailable("Nevaljana lagna.") }
                 let name=Astro.signLords[(context.chart.ascendantSign+house-1)%12]

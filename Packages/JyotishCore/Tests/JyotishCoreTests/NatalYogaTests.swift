@@ -103,36 +103,24 @@ final class NatalYogaTests: XCTestCase {
         var isolated = Dictionary(uniqueKeysWithValues: PlanetaryStrength.planets.map { ($0, 125.0) })
         isolated["Mjesec"] = 65
         XCTAssertTrue(try ids(chart(isolated)).contains("kemadruma"))
-        // A planet in an angle from the Moon cancels the adverse formation.
-        var occupiedAngle = isolated
-        occupiedAngle["Sunce"] = 155
-        XCTAssertFalse(try ids(chart(occupiedAngle)).contains("kemadruma"))
-        // The Moon's angular placement from Lagna is another cancellation.
-        XCTAssertFalse(try ids(chart(isolated, ascendant: 65)).contains("kemadruma"))
-        // Jupiter's aspect also cancels it without an angular placement.
-        var jupiterAspect = isolated
-        jupiterAspect["Jupiter"] = 305
-        XCTAssertFalse(try ids(chart(jupiterAspect)).contains("kemadruma"))
+        isolated["Sunce"] = 155
+        XCTAssertTrue(try ids(chart(isolated)).contains("kemadruma"))
+        isolated["Mars"] = 95
+        XCTAssertFalse(try ids(chart(isolated)).contains("kemadruma"))
+        isolated["Mars"] = 65
+        XCTAssertFalse(try ids(chart(isolated)).contains("kemadruma"))
     }
 
-    func testNeechaBhangaDoesNotAutomaticallyClaimRajaStatus() throws {
-        // Moon in Scorpio, with its dispositor Mars angular in Aries.
-        let result = try NatalYoga.calculate(chart: chart(["Mjesec": 215, "Mars": 8]))
-        let cancellation = try XCTUnwrap(result.first { $0.familyID == "neecha_bhanga" && $0.planets == ["Mjesec"] })
-        XCTAssertEqual(cancellation.name, "Neecha Bhanga")
-        XCTAssertFalse(cancellation.name.contains("Raja"))
-        XCTAssertEqual(cancellation.meaning, "Ublažavanje planetarnog pada.")
+    func testNoUnsupportedCancellationOrWealthClaim() throws {
+        let result = try ids(chart(["Mjesec": 215, "Mars": 8]))
+        XCTAssertTrue(result.isDisjoint(with: NatalYoga.unconfirmed))
     }
 
-    func testRawRajaAndDhanaInstancesRemainDistinctWhileSummaryIsStable() throws {
+    func testDistinctInstancesAndStableSummary() throws {
         let together = Dictionary(uniqueKeysWithValues: PlanetaryStrength.planets.map { ($0, 125.0) })
         let raw = try NatalYoga.calculate(chart: chart(together))
         XCTAssertEqual(Set(raw.map(\.id)).count, raw.count)
-        for family in ["raja_yoga_sweep", "dhana_yoga_lords"] {
-            let formations = raw.filter { $0.familyID == family }
-            XCTAssertGreaterThan(formations.count, 1, family)
-            XCTAssertEqual(Set(formations.map(\.id)).count, formations.count, family)
-        }
+        XCTAssertTrue(raw.allSatisfy { NatalYoga.sources[$0.familyID] != nil })
         let summary = NatalYoga.summary(raw)
         XCTAssertEqual(NatalYoga.summary(raw), summary)
         XCTAssertEqual(Set(summary.map(\.familyID)).count, summary.count)

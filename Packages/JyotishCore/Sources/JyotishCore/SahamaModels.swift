@@ -42,6 +42,8 @@ public struct SahamaChartContext: Sendable {
     public let yearLord: String?
     public let munthaLord: String?
     /// Visibility cannot be inferred merely from lack of combustion.
+    /// Positions at the next forward lunar ingress, only when computed from the chart epoch.
+    public var lunarIngress: [String: PlanetPosition]? = nil
     public let heliacalVisibility: [String: Bool]
     public var ascendantLord: String { Astro.signLords[chart.ascendantSign] }
     public var date: Date { Ephemeris.date(julianDay: chart.julianDay) }

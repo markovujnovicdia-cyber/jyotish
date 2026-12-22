@@ -447,6 +447,9 @@ private struct NatalYogaCard: View {
                 }
                 .font(.body)
                 .accessibilityElement(children: .combine)
+                if let source = NatalYoga.sources[yoga.familyID] {
+                    Text(source + " · " + yoga.reference).font(.caption)
+                }
                 if yoga.id != yogas.last?.id { Divider() }
             }
         }
@@ -814,7 +817,8 @@ private struct DashaView: View {
     private let levels = ["Maha", "Antar", "Pratyantar", "Sookshma", "Prana"]
     var body: some View {
         DataCard {
-            Text("Vimshottari · 5 razina").font(.headline)
+            Text("Vimšottari").font(.headline)
+            Text("BPHS 46.12–16 · Početni udio odgovara proteklom vremenu Mjeseca u nakšatri. Godina traje 365,25 dana.").font(.caption)
             Text(BirthMoment.display(referenceDate, zoneID: zoneID, seconds: true)).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
             ForEach(Array(current.prefix(3).enumerated()), id: \.offset) { index, period in
                 PeriodRow(period: period, title: "\(levels[min(index, levels.count - 1)]) · \(period.lord)", zoneID: zoneID)
@@ -950,6 +954,7 @@ private struct AnnualView: View {
         DataCard {
             Text("Varshesha · godišnji vladar").font(.headline)
             LabeledContent("Odabir", value: annual.varsheshwara.winner?.planet ?? "Nema kvalificiranog kandidata")
+            Text("Hāyanaratna 5.8 · " + annual.varsheshwara.reason).font(.caption)
             ForEach(Array(annual.varsheshwara.candidates.enumerated()), id: \.offset) { _, candidate in
                 VStack(alignment: .leading, spacing: 4) {
                     Text("\(candidate.role) · \(candidate.planet)").font(.subheadline.weight(.semibold))
@@ -1022,6 +1027,7 @@ private struct MasaView: View {
                 Text(reportZoneID).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                 if let lord = month.monthLord {
                     LabeledContent("Vladar mjeseca", value: lord.winner?.planet ?? "Nema kvalificiranog kandidata")
+                    Text("Hāyanaratna 8.4 · " + lord.reason).font(.caption)
                     DisclosureGroup("Kandidati za vladara mjeseca") {
                         ForEach(lord.candidates) { candidate in
                             VStack(alignment: .leading, spacing: 4) {
@@ -1103,7 +1109,7 @@ private struct PersonEditor: View {
                     TextField("Naziv mjesta (opcionalno)", text: Binding(
                         get: { birthPlace },
                         set: { value in
-                            if let person, person.birthPlace == birthPlace && value != birthPlace {
+                            if value != birthPlace && (!birthPlace.isEmpty || person != nil) {
                                 latitude = ""
                                 longitude = ""
                                 zone = ""

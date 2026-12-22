@@ -3,16 +3,6 @@ import XCTest
 @testable import JyotishCore
 
 final class ShadbalaTests: XCTestCase {
-    private struct Fixture: Decodable {
-        let planetOrder: [String]
-        let rows: [String: [Double]]
-    }
-
-    private func fixture() throws -> Fixture {
-        let url = try XCTUnwrap(Bundle.module.url(forResource: "PL9Shadbala", withExtension: "json"))
-        return try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: url))
-    }
-
     private func chart() throws -> Chart {
         let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
         return try Ephemeris.chart(date: date, latitude: 45.45, longitude: 16.0 + 22.0 / 60,
@@ -20,60 +10,56 @@ final class ShadbalaTests: XCTestCase {
                                     timeConvention: .currentSwiss)
     }
 
-    func testAllFiveSthanaComponentsAndTotalsAgainstIndependentPL9Sheet() throws {
-        let reference = try fixture()
-        let actual = try Shadbala.sthana(chart: chart())
-        XCTAssertEqual(actual.count, 7)
-        for (index, name) in reference.planetOrder.enumerated() {
+    func testFiveSthanaComponentsFromFirstTwoDegreesOfAries() throws {
+        // BPHS 6, 27.1–6. Six Mars divisions and one solar hora.
+        // All temporary relations are inimical. Mars has mulatrikona in D1.
+        let positions = Dictionary(uniqueKeysWithValues: Shadbala.planets.map {
+            ($0, PlanetPosition(name:$0, longitude:2, speed:1))
+        })
+        let actual = try Shadbala.sthana(chart:Chart(julianDay:2451545, ascendantLongitude:0, positions:positions))
+        let sapta = [75.0,30,202.5,30,52.5,24.375,13.125]
+        let distances = [172.0,149,116,17,87,175,18]
+        for (i,name) in Shadbala.planets.enumerated() {
             let value = try XCTUnwrap(actual[name])
-            let pairs = [("uchcha", value.uchcha), ("saptavargaja", value.saptaVargaja),
-                         ("ojhayugma", value.ojhayugma), ("kendradi", value.kendradi),
-                         ("drekkana", value.drekkana), ("sthana", value.total)]
-            for (component, result) in pairs {
-                XCTAssertEqual(result, try XCTUnwrap(reference.rows[component])[index],
-                               accuracy: 0.0051, "\(name)/\(component)")
-            }
+            let parity = [1,5].contains(i) ? 0.0 : 30
+            let decan = [0,2,4].contains(i) ? 15.0 : 0
+            XCTAssertEqual(value.uchcha, distances[i]/3, accuracy:1e-10)
+            XCTAssertEqual(value.saptaVargaja, sapta[i],name)
+            XCTAssertEqual(value.ojhayugma, parity)
+            XCTAssertEqual(value.kendradi, 60)
+            XCTAssertEqual(value.drekkana, decan)
+            XCTAssertEqual(value.total, distances[i]/3 + sapta[i] + parity + 60 + decan, accuracy:1e-10)
         }
     }
 
-    func testDigUsesActualCardinalsAndMatchesAllSevenExternalValues() throws {
-        let reference = try fixture()
+    func testDigUsesActualCardinalsAndShortestArc() throws {
         let chart = try chart()
         let cusps = try Ephemeris.sripatiCusps(julianDay: chart.julianDay, latitude: 45.45,
                                                longitude: 16.0 + 22.0 / 60,
                                                timeConvention: .currentSwiss)
         let actual = try Shadbala.dig(chart: chart, houseCusps: cusps)
-        for (index, name) in reference.planetOrder.enumerated() {
-            XCTAssertEqual(try XCTUnwrap(actual[name]), try XCTUnwrap(reference.rows["dig"])[index],
-                           accuracy: 0.0051, name)
+        for (i,name) in Shadbala.planets.enumerated() {
+            let zero = [4,10,4,7,7,10,1][i]
+            let delta = abs(chart.positions[name]!.longitude - cusps[zero-1])
+            XCTAssertEqual(try XCTUnwrap(actual[name]), min(delta,360-delta)/3, accuracy:1e-10)
         }
         let equalCusps = (0..<12).map { Astro.normalize(chart.ascendantLongitude + Double($0) * 30) }
         let wrongHouseSystem = try Shadbala.dig(chart: chart, houseCusps: equalCusps)
         XCTAssertGreaterThan(abs(try XCTUnwrap(actual["Sunce"]) - XCTUnwrap(wrongHouseSystem["Sunce"])), 1)
     }
 
-    func testNaisargikaUsesTheConfirmedRoundedPercentageConvention() throws {
-        let reference = try fixture()
-        for (index, name) in reference.planetOrder.enumerated() {
-            XCTAssertEqual(try XCTUnwrap(Shadbala.naisargika[name]),
-                           try XCTUnwrap(reference.rows["naisargika"])[index], accuracy: 1e-12)
+    func testNaisargikaIsExactSevenths() throws {
+        for (i,name) in ["Saturn","Mars","Merkur","Jupiter","Venera","Mjesec","Sunce"].enumerated() {
+            XCTAssertEqual(try XCTUnwrap(Shadbala.naisargika[name]), 60 * Double(i + 1) / 7)
         }
-        XCTAssertEqual(try XCTUnwrap(Shadbala.naisargika["Mars"]), 17.16, accuracy: 1e-12)
-        XCTAssertNotEqual(try XCTUnwrap(Shadbala.naisargika["Mars"]), 120.0 / 7)
     }
 
-    func testDrigMatchesSignedExternalValuesWithConfirmedMercuryAndWeightSettings() throws {
-        let reference = try fixture()
-        let chart = try chart()
-        XCTAssertTrue(try ShadbalaTimeStrength.isMercuryMalefic(positions: chart.positions))
-        let actual = try Shadbala.drig(positions: chart.positions)
-        for (index, name) in reference.planetOrder.enumerated() {
-            XCTAssertEqual(try XCTUnwrap(actual[name]), try XCTUnwrap(reference.rows["drig"])[index],
-                           accuracy: 0.0051, name)
+    func testDrigWeightsOnOpposition() throws {
+        for (source, expected) in ["Mars": -15.0,"Saturn": -15,"Jupiter": 60,"Venera": 15,"Merkur": 60] {
+            var positions = syntheticPositions()
+            positions[source] = PlanetPosition(name: source, longitude: 30, speed: 1)
+            XCTAssertEqual(try Shadbala.drig(positions: positions)["Sunce"], expected, source)
         }
-        XCTAssertLessThan(try XCTUnwrap(actual["Mjesec"]), 0)
-        XCTAssertLessThan(try XCTUnwrap(actual["Jupiter"]), 0)
-        XCTAssertLessThan(try XCTUnwrap(actual["Saturn"]), 0)
     }
 
     func testHoraAndParashariDrekkanaAtSegmentBoundaries() {
@@ -113,12 +99,11 @@ final class ShadbalaTests: XCTestCase {
                 XCTAssertEqual(Shadbala.directedAspectStrength(planet: planet, angle: angle), 60)
             }
         }
-        // Published PL9 graded-aspect convention: Jupiter's special peaks
-        // decline by one per degree for thirty degrees, endpoints included.
+        XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 105), 22.5)
         XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 135), 45)
-        XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 150), 30)
+        XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 150), 0)
         XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 150.000001), 0.000002, accuracy: 1e-10)
-        XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 270), 30)
+        XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 270), 15)
         XCTAssertEqual(Shadbala.directedAspectStrength(planet: "Jupiter", angle: 270.000001), 14.9999995, accuracy: 1e-10)
         for name in Shadbala.planets {
             for step in 0..<1440 {
@@ -141,7 +126,7 @@ final class ShadbalaTests: XCTestCase {
     }
 
     func testMoolatrikonaIncludesStart() {
-        // This is specifically PL9 Saptavargaja, not general dignity/status.
+        // This is specifically D1 Saptavargaja, not general dignity/status.
         let intervals: [(String, Double, Double)] = [
             ("Sunce", 120, 140), ("Mars", 0, 12), ("Merkur", 165, 170),
             ("Jupiter", 240, 250), ("Venera", 180, 195), ("Saturn", 300, 320)
@@ -167,7 +152,7 @@ final class ShadbalaTests: XCTestCase {
         }
     }
 
-    func testPL9CompatibilityDrigWaxingMoonExcludesExactOpposition() throws {
+    func testDrigWaxingMoonExcludesExactOpposition() throws {
         var positions = syntheticPositions()
         positions["Sunce"] = PlanetPosition(name: "Sunce", longitude: 0, speed: 1)
         positions["Mjesec"] = PlanetPosition(name: "Mjesec", longitude: 179.999999, speed: 1)
@@ -181,7 +166,7 @@ final class ShadbalaTests: XCTestCase {
         XCTAssertEqual(exactly, after, accuracy: 0.000001)
     }
 
-    func testPL9PrintedRankRoundsOnlyTheRankingKeyAndPreservesSelectionSwaps() {
+    func testRankKeepsFullPrecisionAndStableTies() {
         XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [1.491, 1.494, 1.50]), [3, 2, 1])
         XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [1.00, 1.00, 2.00]), [2, 3, 1])
         XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [2.00, 1.491, 1.494]), [1, 3, 2])

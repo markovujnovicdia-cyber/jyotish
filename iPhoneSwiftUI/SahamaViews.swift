@@ -53,12 +53,12 @@ struct SahamaPageView: View {
                         Image(systemName: favorites.contains(row.id) ? "star.fill" : "star")
                     }.accessibilityLabel("Favorit · " + row.id)
                     DisclosureGroup {
-                        if let formula = row.formula {
-                            Text(output.sahamaDay ? formula.dayFormula : formula.nightFormula)
+                        if row.verification.permitsStrictAssessment && row.longitude != nil {
+                            Text(row.appliedFormula)
                             Text(row.inputs.map { String(format: "%.6f°", $0) }.joined(separator: " · "))
                             Text("Korekcija \(row.appliedCorrection, specifier: "%.0f")°")
-                            ForEach(row.sourceReferences) { source in Text(source.citation) }
                         }
+                        ForEach(row.sourceReferences) { source in Text(source.citation) }
                     } label: {
                         VStack(alignment: .leading) {
                             Text(row.definition.displayName).bold()

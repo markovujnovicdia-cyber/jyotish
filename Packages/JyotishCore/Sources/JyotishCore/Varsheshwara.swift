@@ -61,6 +61,7 @@ public struct VarsheshwaraCandidate: Codable, Equatable, Sendable, Identifiable 
 public struct VarsheshwaraResult: Codable, Equatable, Sendable {
     public let candidates: [VarsheshwaraCandidate]
     public let winner: VarsheshwaraCandidate?
+    public let reason: String
     public var anyQualified: Bool { winner != nil }
 }
 
@@ -69,7 +70,7 @@ public enum Varsheshwara {
     public static let triplicityNight = ["Jupiter", "Mjesec", "Merkur", "Mars", "Sunce", "Venera", "Saturn", "Venera", "Saturn", "Mars", "Jupiter", "Mjesec"]
 
     public static func calculate(natalAscendantSign: Int, munthaSign: Int,
-                                  chart: Chart, isDaytime: Bool) throws -> VarsheshwaraResult {
+                                  chart: Chart, isDaytime: Bool, natalChart: Chart? = nil) throws -> VarsheshwaraResult {
         guard [natalAscendantSign, munthaSign].allSatisfy({ (0..<12).contains($0) }) else {
             throw TajikaError.invalidSign
         }
@@ -82,7 +83,7 @@ public enum Varsheshwara {
             ("Dina-Ratri Pati", Astro.signLords[dayPlanet.signIndex]),
             ("Tri-Rashi Pati", (isDaytime ? triplicityDay : triplicityNight)[chart.ascendantSign])
         ]
-        return try evaluate(definitions: definitions, chart: chart)
+        return try evaluate(definitions: definitions, chart: chart, prior: natalChart)
     }
 
     private static func validate(chart: Chart) throws {
@@ -100,7 +101,7 @@ public enum Varsheshwara {
 
     /// Shared numerical election for callers with independently defined annual
     /// or monthly roles. This does not infer monthly candidate definitions.
-    static func evaluate(definitions: [(String, String)], chart: Chart) throws -> VarsheshwaraResult {
+    static func evaluate(definitions: [(String, String)], chart: Chart, prior: Chart? = nil) throws -> VarsheshwaraResult {
         try validate(chart: chart)
         var candidates: [VarsheshwaraCandidate] = []
         for (role, planet) in definitions {
@@ -112,7 +113,62 @@ public enum Varsheshwara {
             candidates.append(VarsheshwaraCandidate(role: role, planet: planet, strengthScore: strength.total,
                                                     aspectsAscendant: qualifies, bala: strength))
         }
-        let winner = candidates.filter(\.aspectsAscendant).max { $0.bala.total < $1.bala.total }
-        return VarsheshwaraResult(candidates: candidates, winner: winner)
+        // HR 5.8, pp. 461–465. Count offices, but compare each planet only once.
+        func result(_ winner: VarsheshwaraCandidate?, _ reason: String) -> VarsheshwaraResult {
+            VarsheshwaraResult(candidates: candidates, winner: winner, reason: reason)
+        }
+        let claims = Dictionary(grouping: candidates, by: \.planet)
+        var seen = Set<String>()
+        var finalists = candidates.filter { $0.aspectsAscendant && seen.insert($0.planet).inserted }
+        guard !finalists.isEmpty else {
+            guard let prior else { return result(nil, "Nema aspekta na lagnu. Nedostaje prethodna karta.") }
+            try validate(chart: prior)
+            let options = candidates.filter { c in
+                c.role == "Muntha Pati" || c.role == definitions.dropFirst(2).first?.0 ||
+                    Tajika.aspect(signA: prior.positions[c.planet]!.signIndex, signB: chart.ascendantSign) != nil
+            }
+            let names = Set(options.map(\.planet)).sorted()
+            if names.count == 1 { return result(options.first, "Bez aspekta na lagnu svi prijedlozi daju isti planet.") }
+            return result(nil, "Bez aspekta na lagnu. Za izbor između kandidata (\(names.joined(separator: ", "))) nedostaje potvrđena šesterostruka snaga prema Hāyanaratni 2.6.")
+        }
+        func retainStrongest(_ score: (VarsheshwaraCandidate) -> Double) {
+            guard let best = finalists.map(score).max() else { return }
+            finalists = finalists.filter { score($0) == best }
+        }
+        retainStrongest { $0.strengthScore }
+        if finalists.count == 1 { return result(finalists.first, "Najveća pančavargija bala među planetima koji aspektiraju lagnu.") }
+        retainStrongest { candidate in
+            let sign = chart.positions[candidate.planet]!.signIndex
+            return aspectWeight(from: sign, to: chart.ascendantSign)
+        }
+        if finalists.count == 1 { return result(finalists.first, "Pri jednakoj snazi odlučuje jači aspekt na lagnu.") }
+        retainStrongest { Double(claims[$0.planet]!.count) }
+        if finalists.count == 1 { return result(finalists.first, "Pri jednakom aspektu odlučuje veći broj uloga.") }
+        for role in ["Dina-Ratri Pati", "Tri-Rashi Pati"] {
+            if let office = candidates.first(where: { $0.role == role }),
+               finalists.contains(where: { $0.planet == office.planet }) {
+                return result(office, "Jednak broj uloga. Odlučuje \(role).")
+            }
+        }
+        let contacts = try finalists.filter {
+            $0.planet == "Mjesec" ? false : try Tajika.relation(chart.positions[$0.planet]!,chart.positions["Mjesec"]!).ithasala
+        }
+        if contacts.count == 1 { return result(contacts.first, "Odlučuje Ithasala s Mjesecom.") }
+        if contacts.isEmpty, let asc = finalists.first(where: { $0.planet == Astro.signLords[chart.ascendantSign] }) {
+            return result(asc, "Bez veze s Mjesecom odlučuje vladar lagne.")
+        }
+        return result(nil, "Nema jednoznačnog izbora među izjednačenim kandidatima.")
+    }
+
+    /// Samarasiṃha, HR 2.1. The direction is from the planet to the ascendant.
+    static func aspectWeight(from: Int, to: Int) -> Double {
+        switch (to - from + 12) % 12 {
+        case 0,6: return 1
+        case 4,8: return 0.75
+        case 2: return 2.0 / 3
+        case 10: return 1.0 / 6
+        case 3,9: return 0.25
+        default: return 0
+        }
     }
 }

@@ -4,7 +4,7 @@ import Foundation
 public enum MasaLord {
     public static func calculate(annualAscendantSign: Int,
                                   munthaSign: Int, chart: Chart,
-                                  isDaytime: Bool) throws -> VarsheshwaraResult {
+                                  isDaytime: Bool, annualChart: Chart? = nil) throws -> VarsheshwaraResult {
         guard (0..<12).contains(annualAscendantSign), (0..<12).contains(munthaSign) else {
             throw TajikaError.invalidSign
         }
@@ -25,6 +25,6 @@ public enum MasaLord {
             ("Dina-Ratri Pati", Astro.signLords[luminary.signIndex]),
             ("Tri-Rashi Pati", (isDaytime ? Varsheshwara.triplicityDay : Varsheshwara.triplicityNight)[chart.ascendantSign])
         ]
-        return try Varsheshwara.evaluate(definitions: definitions, chart: chart)
+        return try Varsheshwara.evaluate(definitions: definitions, chart: chart, prior: annualChart)
     }
 }

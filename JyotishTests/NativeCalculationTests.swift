@@ -229,6 +229,9 @@ final class BirthInputTests: XCTestCase {
         XCTAssertEqual(output.vimshottariYear, .julian)
         let first = try XCTUnwrap(output.mahaDashas.first)
         let years = try XCTUnwrap(Dasha.lordYears[first.lord])
+        let phase = try Dasha.lunarTimeFraction(chart: output.natal)
+        XCTAssertEqual(birth.timeIntervalSince(first.start) / first.end.timeIntervalSince(first.start), phase, accuracy: 1e-10)
+        XCTAssertNotEqual(phase, try Nakshatra.at(longitude: output.natal.positions["Mjesec"]!.longitude).fractionElapsed)
         XCTAssertEqual(first.end.timeIntervalSince(first.start) / 86400, years * 365.25, accuracy: 1e-8)
     }
 

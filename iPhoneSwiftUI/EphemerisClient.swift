@@ -178,7 +178,9 @@ struct TajikaChartReport: Equatable, Sendable {
     let global: [String]
 
     init(chart: Chart, isDay: Bool) throws {
-        let context = SahamaChartContext(chart: chart, isDay: isDay)
+        var context = SahamaChartContext(chart: chart, isDay: isDay)
+        context.lunarIngress = try? Ephemeris.nextLunarIngress(chart: chart)
+        try Task.checkCancellation()
         var rows: [Pair] = []
         var general: [String] = []
         func description(_ p: PlanetPosition) -> String {
@@ -188,11 +190,14 @@ struct TajikaChartReport: Equatable, Sendable {
         for (i, name) in Tajika.planets.enumerated() {
             let checks = SahamaYogaEngine.evaluate(context: context, sahamaLord: name)
             if i == 0 { general = checks.filter { $0.counterpart == nil && $0.isConfirmedActive && $0.participants.count == 7 }.map(\.name) }
+            for check in checks where check.counterpart == nil && check.isConfirmedActive && check.participants.count == 1 {
+                general.append(name + " · " + check.name + " · " + (check.note ?? ""))
+            }
             guard let a = chart.positions[name] else { throw TajikaError.missingPlanet(name) }
             for other in Tajika.planets.dropFirst(i + 1) {
                 guard let b = chart.positions[other] else { throw TajikaError.missingPlanet(other) }
                 let r = try Tajika.relation(a, b)
-                let active = checks.filter { $0.counterpart == other && $0.found == true }
+                let active = checks.filter { $0.counterpart == other && $0.isConfirmedActive }
                 guard r.aspect != nil || !active.isEmpty else { continue }
                 var details = [description(a), description(b)]
                 details.append(r.isExact ? "Egzaktno" : r.isApplying ? "Približavanje" : r.isSeparating ? "Udaljavanje" : "Bez relativnog gibanja prema aspektu")
@@ -281,8 +286,9 @@ enum NativeCalculations {
             }
             guard let moon = natal.positions["Mjesec"] else { throw InputError.message("Nedostaje položaj Mjeseca.") }
             let years = max(120, request.referenceDate.timeIntervalSince(person.birthDate) / (86400 * vimshottariYear.daysPerYear) + 1)
-            major = try Dasha.mahadashas(moonLongitude: moon.longitude, birthDate: person.birthDate, yearsToCover: years, yearConvention: vimshottariYear)
-            current = try Dasha.currentFiveLevels(moonLongitude: moon.longitude, birthDate: person.birthDate, at: request.referenceDate, yearConvention: vimshottariYear)
+            let elapsed = try Dasha.lunarTimeFraction(chart: natal)
+            major = try Dasha.mahadashas(moonLongitude: moon.longitude, birthDate: person.birthDate, elapsedFraction: elapsed, yearsToCover: years, yearConvention: vimshottariYear)
+            current = try Dasha.currentFiveLevels(moonLongitude: moon.longitude, birthDate: person.birthDate, elapsedFraction: elapsed, at: request.referenceDate, yearConvention: vimshottariYear)
         case .annual, .masa:
             annual = try Annual.calculate(
                 birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,

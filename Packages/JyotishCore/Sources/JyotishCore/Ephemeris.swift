@@ -148,6 +148,43 @@ public enum Ephemeris {
         }
         return result
     }
+    static func equationOfTime(_ jd: Double) throws -> Double {
+        lock.lock(); defer { lock.unlock() }
+        try configure(julianDay: jd)
+        var days = 0.0, error = [CChar](repeating: 0, count: 256)
+        guard jy_equation_time(jd, &days, &error) == 0, days.isFinite else {
+            throw EphemerisError.calculation(String(cString: error))
+        }
+        return days
+    }
+
+    static func motionInputs(_ jd: Double) throws -> [String: (mean: Double, actual: Double)] {
+        lock.lock(); defer { lock.unlock() }
+        try configure(julianDay: jd)
+        var result: [String: (Double, Double)] = [:]
+        for (name, code) in codes where code != 10 && code != 1 {
+            var mean = 0.0, actual = 0.0, error = [CChar](repeating: 0, count: 256)
+            guard jy_motion_input(jd, code, &mean, &actual, &error) == 0, mean.isFinite, actual.isFinite else {
+                throw EphemerisError.calculation(String(cString: error))
+            }
+            result[name] = (mean, actual)
+        }
+        return result
+    }
+
+    public static func nextLunarIngress(chart: Chart) throws -> [String: PlanetPosition] {
+        guard let moon = chart.positions["Mjesec"], moon.longitude.isFinite else {
+            throw NatalCalculationError.missingPlanet("Mjesec")
+        }
+        let edge = try Dasha.lunarBoundary(target: Double(moon.signIndex + 1) * 30,
+            from: chart.julianDay, to: chart.julianDay + 3.5)
+        let points = try positions(julianDay: edge)
+        guard points["Mjesec"]?.signIndex == (moon.signIndex + 1) % 12 else {
+            throw NatalCalculationError.invalidPeriod
+        }
+        return points
+    }
+
     public static func tropicalPositions(julianDay: Double,
                                          timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> [String: TropicalPosition] {
         lock.lock(); defer { lock.unlock() }

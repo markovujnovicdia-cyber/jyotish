@@ -25,9 +25,7 @@ public struct ShadbalaSthana: Codable, Equatable, Sendable {
     public var total: Double { uchcha + saptaVargaja + ojhayugma + kendradi + drekkana }
 }
 
-/// Strengths are in virupas. Totals and ratios retain their precision. Rank
-/// follows the PL9 printed-page convention, including its rounded-ratio ties.
-/// This is distinct from Tajika Panchavargiya and Harsha strength.
+/// Rank by unrounded ratio to required strength.
 public struct ShadbalaRow: Codable, Equatable, Sendable, Identifiable {
     public let planet: String
     public let sthanaDetails: ShadbalaSthana
@@ -53,13 +51,11 @@ public enum Shadbala {
         "Jupiter": 390, "Venera": 330, "Saturn": 300
     ]
 
-    /// The confirmed PL9 convention rounds the natural percentages to one
-    /// decimal before converting them to virupas: e.g. Mars 28.6% = 17.16.
+    /// BPHS 27.14.
     public static let naisargika: [String: Double] = {
         let sevenths: [Double] = [7, 6, 2, 3, 4, 5, 1]
         return Dictionary(uniqueKeysWithValues: zip(planets, sevenths).map { name, weight in
-            let percentage = (weight / 7 * 1000).rounded() / 10
-            return (name, percentage * 60 / 100)
+            (name, weight * 60 / 7)
         })
     }()
 
@@ -211,7 +207,7 @@ public enum Shadbala {
         })
     }
 
-    /// Confirmed PL9 preferences: Mercury is malefic when associated with a
+    /// BPHS 3 and 27.19. Mercury is malefic when associated with a
     /// malefic; Jupiter and Mercury have full weight, the other planets 1/4.
     public static func drig(positions: [String: PlanetPosition]) throws -> [String: Double] {
         try validatePositions(positions)
@@ -325,8 +321,7 @@ public enum Shadbala {
 
     /// Directed Parashari sphuta-drishti in virupas, including Mars/Jupiter/
     /// Saturn special intervals. Angles are normalized before this internal call.
-    /// The special-peak slopes and closed endpoints follow the PL9 comparison
-    /// description (ganaka 08589fa0, docs/spec/strengths/aspects.md).
+    /// BPHS 26.6–12.
     static func directedAspectStrength(planet: String, angle: Double) -> Double {
         var value: Double
         switch angle {
@@ -346,10 +341,10 @@ public enum Shadbala {
             else if (180..<210).contains(angle) { value = 60 }
             else if (210..<240).contains(angle) { value = 270 - angle }
         case "Jupiter":
-            if (90..<120).contains(angle) { value = 45 + (angle - 90) / 2 }
-            else if (120...150).contains(angle) { value = 180 - angle }
-            else if (210..<240).contains(angle) { value = 45 + (angle - 210) / 2 }
-            else if (240...270).contains(angle) { value = 300 - angle }
+            if (90..<120).contains(angle) { value = 15 + (angle - 90) / 2 }
+            else if (120..<150).contains(angle) { value = 180 - angle }
+            else if (210..<240).contains(angle) { value = 15 + (angle - 210) / 2 }
+            else if (240..<270).contains(angle) { value = 300 - angle }
         case "Saturn":
             if (30..<60).contains(angle) { value = 2 * (angle - 30) }
             else if (60..<90).contains(angle) { value = 90 - angle / 2 }

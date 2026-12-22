@@ -131,21 +131,49 @@ public enum SahamaYogaEngine {
                 case "Khallasara":
                     // Balabhadra explicitly argues for a pre-existing L/K
                     // Ithasala. His cited Jirnatajika contradicts him (fn45).
-                    if applying, !pair.contains("Mjesec") {
-                        let moon = positions["Mjesec"]!
-                        if !signAspect(moon, principal) && !signAspect(moon, other) { found = true }
-                    }
-                    verification = .documentedVariant
-                    note = "Balabhadrin izbor: postojeća glavna Ithasala i Mjesec bez veze s obama planetima; spor u izvoru, bilješka 45."
+                    let moon = positions["Mjesec"]!
+                    found = applying && !pair.contains("Mjesec") && !signAspect(moon, principal) && !signAspect(moon, other)
+                    note = "Balabhadra, bilj. 45 · postojeća Ithasala i Mjesec bez aspekta na oba planeta."
                 case "Gairi-Kambula":
-                    verification = .unverified
-                    note = "Buduća Mjesečeva promjena znaka i dostojanstvo primatelja zahtijevaju potvrđenu vremensku provjeru; problem izvornog primjera, bilješka 41."
+                    let moon = positions["Mjesec"]!
+                    if !applying || pair.contains("Mjesec") || signAspect(moon, principal) || signAspect(moon, other) {
+                        found = false
+                    } else if let future = context.lunarIngress, let incoming = future["Mjesec"],
+                              incoming.signIndex == (moon.signIndex + 1) % 12 {
+                        helpers = Tajika.planets.filter { name in
+                            guard name != "Mjesec", let receiver = future[name] else { return false }
+                            let sign = incoming.signIndex
+                            return (Astro.signLords[sign] == name || PlanetDignity.exaltation[name]?.0 == sign)
+                                && currentRelation(incoming, receiver).ithasala == true
+                        }
+                        found = !helpers.isEmpty
+                    }
+                    note = "Mjesec bez aspekta na par u Ithasali. Nakon ulaska u novi znak provjerava se veza s njegovim vladarom ili planetom egzaltacije."
                 case "Duparikutha":
-                    verification = .unverified
-                    note = "Potrebna je cjelovita potvrda odsutnosti dostojanstava bržeg i dostojanstva sporijeg, uključujući triplicitet; numerički PVB prag nije zamjena."
+                    if !applying { found = false }
+                    else if let fast = relation.faster {
+                        let slow = fast.name == principal.name ? other : principal
+                        let triplicity = context.isDay ? Varsheshwara.triplicityDay : Varsheshwara.triplicityNight
+                        found = (ownOrExalted(slow) || triplicity[slow.signIndex] == slow.name)
+                            && !hasDignity(fast) && triplicity[fast.signIndex] != fast.name
+                        note = "Sporiji planet (\(slow.name)) u vlastitom znaku, egzaltaciji ili triplicitetu. Brži (\(fast.name)) bez dostojanstva."
+                    }
                 case "Tambira":
-                    verification = .unverified
-                    note = "Snaga i buduća veza preko granice znaka nisu određene; problem izvornog primjera, bilješka 48."
+                    if applying { found = false }
+                    else {
+                        for donor in [principal, other] where donor.degree >= 29 && donor.speed > 0 && hasDignity(donor) {
+                            for name in Tajika.planets where !pair.contains(name) {
+                                let receiver = positions[name]!
+                                let gap = Astro.normalize(receiver.longitude - donor.longitude)
+                                guard receiver.signIndex == (donor.signIndex + 1) % 12,
+                                      hasDignity(receiver), donor.speed > abs(receiver.speed),
+                                      gap <= min(Tajika.deeptamsha[donor.name]!, Tajika.deeptamsha[name]!) else { continue }
+                                helpers.append(name)
+                            }
+                        }
+                        found = !helpers.isEmpty
+                    }
+                    note = "Bez izravne Ithasale. Planet s dostojanstvom u posljednjem stupnju približava se trećem planetu s dostojanstvom u idućem znaku unutar oba orbisa."
                 default:
                     verification = .unverified
                 }
@@ -155,9 +183,10 @@ public enum SahamaYogaEngine {
                                    participants: pair, verification: verification, note: note))
             }
         }
-        result.append(make("Kutta", lord: sahamaLord, found: nil,
-                           verification: .unverified,
-                           note: "Za cjelovitu konjunkciju uvjeta potrebni su potvrđena helijakalna vidljivost, snaga vremena, dostojanstva i svi benefički/malefički kontakti."))
+        let kutta = kuttaCondition(principal, context: context)
+        result.append(make("Kutta", lord: sahamaLord, found: kutta, verification: .verified,
+            note: kutta == nil ? "Nedostaje podatak o helijakalnom izlasku." :
+                "Dostojanstvo, kutna kuća, aspekt lagne, dobročinitelji bez štetnika, izravno gibanje, izlazak i vremenska snaga."))
         let weakLord = principal.isRetrograde || [6, 8, 12].contains(houses[sahamaLord]!)
             || context.heliacalVisibility[sahamaLord] == false
         result.append(make("Durupha", lord: sahamaLord, found: weakLord ? true : nil,
@@ -229,6 +258,35 @@ public enum SahamaYogaEngine {
             }
         }
         return (helpers, helpers.isEmpty ? (undecided ? nil : false) : true)
+    }
+
+    /// HR 2.5. Musallaha uses ninth-parts, separately from the day/night triplicity.
+    private static func hasDignity(_ p: PlanetPosition) -> Bool {
+        if ownOrExalted(p) || PlanetaryStrength.huddaLord(sign: p.signIndex, degree: p.degree) == p.name
+            || PlanetaryStrength.decanLord(sign: p.signIndex, degree: p.degree) == p.name { return true }
+        guard let ninth = try? Varga.d9.signIndex(longitude: p.longitude) else { return false }
+        return Astro.signLords[ninth] == p.name
+    }
+
+    private static func kuttaCondition(_ p: PlanetPosition, context: SahamaChartContext) -> Bool? {
+        let chart = context.chart, points = chart.positions
+        let sun = points["Sunce"]!, moon = points["Mjesec"]!
+        let arc = Astro.normalize(chart.ascendantLongitude - sun.longitude)
+        let masculine = ["Sunce","Mars","Jupiter"].contains(p.name)
+        let hasTime = masculine ? (arc > 0 && arc < 180) : (arc > 180 && arc < 360)
+        guard hasDignity(p), hasTime, p.speed > 0,
+              (p.signIndex - chart.ascendantSign) % 3 == 0,
+              Tajika.aspect(signA: p.signIndex, signB: chart.ascendantSign) != nil else { return false }
+        var harmful = ["Sunce","Mars","Saturn","Rahu"]
+        if Astro.normalize(moon.longitude - sun.longitude) >= 180 { harmful.append("Mjesec") }
+        if harmful.contains(where: { points[$0]?.signIndex == points["Merkur"]?.signIndex }) { harmful.append("Merkur") }
+        func contacts(_ name: String) -> Bool {
+            guard name != p.name, let other = points[name] else { return false }
+            return signAspect(other, p)
+        }
+        guard !harmful.contains(where: contacts),
+              Tajika.planets.contains(where: { !harmful.contains($0) && contacts($0) }) else { return false }
+        return context.heliacalVisibility[p.name]
     }
 
     private static func ownOrExalted(_ point: PlanetPosition) -> Bool {
