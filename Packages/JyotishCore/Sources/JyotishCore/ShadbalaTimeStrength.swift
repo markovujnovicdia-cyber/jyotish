@@ -96,8 +96,10 @@ public enum ShadbalaTimeStrength {
         guard tropicalLongitude.isFinite else { throw ShadbalaTimeError.invalidInput }
         let angle = Astro.normalize(tropicalLongitude)
         let arc = abs(90 - abs(angle.truncatingRemainder(dividingBy: 180) - 90))
-        let magnitude = (45 * min(30, arc) + 33 * min(30, max(0, arc - 30))
-                         + 12 * max(0, arc - 60)) / 90
+        let first: Double = min(30, arc)
+        let second: Double = min(30, max(0, arc - 30))
+        let third: Double = max(0, arc - 60)
+        let magnitude: Double = (45 * first + 33 * second + 12 * third) / 90
         let north = angle < 180
         let add = planet == "Merkur" || (north != ["Mjesec","Saturn"].contains(planet))
         return 30 + (add ? magnitude : -magnitude)

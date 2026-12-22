@@ -22,15 +22,15 @@ concurrency:
 
 jobs:
   mac-catalyst:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and test Mac Catalyst app
         run: bash scripts/validate-mac.sh
       - name: Preserve Mac build log and test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mac-catalyst-validation
           path: |
@@ -39,15 +39,15 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
   simulator:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build core and run iPhone simulator tests
         run: bash scripts/validate-ios.sh
       - name: Preserve current-run logs and xcresult bundles
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-validation
           path: |

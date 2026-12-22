@@ -28,7 +28,7 @@ final class ShadbalaTimeStrengthTests: XCTestCase {
     }
 
     func testAyanaByKhandas() throws {
-        for (angle, strength) in [(0.0,30.0),(30,45),(60,56),(90,60),(120,56),(180,30),(270,0)] {
+        for (angle, strength) in [(0.0,30.0),(15,37.5),(30,45),(45,50.5),(60,56),(75,58),(90,60),(120,56),(180,30),(270,0)] {
             XCTAssertEqual(try ShadbalaTimeStrength.ayana(planet: "Sunce", tropicalLongitude: angle), strength)
             XCTAssertEqual(try ShadbalaTimeStrength.ayana(planet: "Mjesec", tropicalLongitude: angle), 60 - strength)
             XCTAssertEqual(try ShadbalaTimeStrength.ayana(planet: "Merkur", tropicalLongitude: angle), 30 + abs(strength - 30))
