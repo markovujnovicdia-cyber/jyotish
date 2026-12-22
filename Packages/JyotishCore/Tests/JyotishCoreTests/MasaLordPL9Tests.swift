@@ -92,16 +92,14 @@ final class MasaLordPL9Tests: XCTestCase {
         XCTAssertTrue(try Varsheshwara.parasharaLightDaytime(chart: wrapped))
     }
 
-    func testPL9ChangedHuddaRowsAndInclusiveEndpoints() {
-        // Independent table facts from ganaka 08589fa0, describing PL9's
-        // actual Hudda. The changes affect Gemini, Sagittarius and Aquarius.
+    func testTermBoundariesFromHayanaratna() {
         let cases: [(Int, Double, String)] = [
-            (2, 6, "Merkur"), (2, 6.000001, "Venera"), (2, 12, "Venera"),
-            (2, 12.000001, "Jupiter"), (2, 17, "Jupiter"), (2, 17.000001, "Mars"),
-            (8, 21, "Merkur"), (8, 21.000001, "Mars"), (8, 26, "Mars"), (8, 26.000001, "Saturn"),
-            (10, 0, "Venera"), (10, 7, "Venera"), (10, 7.000001, "Merkur"),
-            (10, 13, "Merkur"), (10, 13.000001, "Jupiter"),
-            (0, 6, "Jupiter"), (0, 6.000001, "Venera"), (11, 28, "Mars"), (11, 28.000001, "Saturn")
+            (2, 6, "Venera"), (2, 6.nextDown, "Merkur"), (2, 12, "Jupiter"),
+            (2, 12.nextDown, "Venera"), (2, 17, "Mars"), (2, 17.nextDown, "Jupiter"),
+            (8, 21, "Mars"), (8, 21.nextDown, "Merkur"), (8, 26, "Saturn"), (8, 26.nextDown, "Mars"),
+            (10, 0, "Merkur"), (10, 7, "Venera"), (10, 7.nextDown, "Merkur"),
+            (10, 13, "Jupiter"), (10, 13.nextDown, "Venera"),
+            (0, 6, "Venera"), (0, 6.nextDown, "Jupiter"), (11, 28, "Saturn"), (11, 28.nextDown, "Mars")
         ]
         for (sign, degree, expected) in cases {
             XCTAssertEqual(PlanetaryStrength.huddaLord(sign: sign, degree: degree), expected,
@@ -110,7 +108,7 @@ final class MasaLordPL9Tests: XCTestCase {
     }
 
     func testPL9HuddaOwnLordScoresAndHistoricalPythonTableRemainSeparate() throws {
-        for (planet, longitude) in [("Venera", 305.0), ("Venera", 68.0), ("Mars", 263.0), ("Saturn", 267.0)] {
+        for (planet, longitude) in [("Merkur", 305.0), ("Venera", 68.0), ("Mars", 263.0), ("Saturn", 267.0)] {
             let source = chart([planet: longitude])
             XCTAssertEqual(try PlanetaryStrength.panchavargiya(planet: planet, positions: source.positions).hadda, 15)
         }

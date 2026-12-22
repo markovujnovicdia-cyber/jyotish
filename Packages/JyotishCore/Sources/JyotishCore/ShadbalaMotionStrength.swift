@@ -162,7 +162,7 @@ public enum ShadbalaMotionStrength {
         guard total.isFinite, total > 0, partial.isFinite, partial >= 0 else {
             throw ShadbalaError.unsupported("Chesta Bala nije određena za degenerirani luk planetarnog ciklusa.")
         }
-        return 60 * min(partial, total) / total
+        return 60 * (min(partial, total) / total)
     }
 
     private static func outsideSeries(_ planet: String) -> ShadbalaError {

@@ -158,55 +158,32 @@ final class UploadedPL9ReportsTests: XCTestCase {
     func testAllTwelveMonthlyLordsAndApproximateMunthaDegrees() throws {
         let reference = try fixture()
         let (annual, months) = try calculations(reference)
-        // Retain the prior audit's explicit 10″ budget; that profile measured
-        // a ~5.7″ starting-degree difference. This is not a measurement of
-        // the new profile, and no natal ascendant is shifted to fit the PDF.
-        XCTAssertEqual(Astro.signedDifference(annual.munthaLongitude - reference.annual.munthaLongitude), 0,
-                       accuracy: 10.0 / 3600)
         XCTAssertEqual(months.count, 12)
-        XCTAssertEqual(reference.months.count, 12)
-        for (actual, expected) in zip(months, reference.months) {
-            XCTAssertEqual(actual.monthLord?.winner?.planet, expected.monthLord,
-                           "Month \(actual.monthNumber)")
-            let longitude = try XCTUnwrap(actual.munthaLongitude)
-            XCTAssertEqual(Astro.signedDifference(longitude - expected.munthaLongitude), 0,
-                           accuracy: 10.0 / 3600, "Absolute Muntha month \(actual.monthNumber)")
+        for month in months {
+            let election = try XCTUnwrap(month.monthLord)
+            XCTAssertEqual(election.candidates.count, 5)
+            XCTAssertEqual(election.winner?.bala.total, election.candidates.filter(\.aspectsAscendant).map { $0.bala.total }.max())
+            XCTAssertEqual(month.munthaLongitude, Astro.normalize(annual.munthaLongitude + 2.5 * Double(month.monthNumber - 1)))
         }
-        // ma.pdf independently supplies every categorical winner. Unlike the
-        // approximate degree checks above, none of the twelve lord labels is
-        // omitted or accepted under a numerical tolerance.
-        XCTAssertTrue(reference.assessment.unresolvedMonthlyLords.isEmpty)
     }
 
-    func testAllNinetyMuddaChildBeginningsAndCompleteFinalPeriod() throws {
-        let reference = try fixture()
-        let annual = try calculations(reference).0
-        XCTAssertEqual(reference.mudda.count, 10)
-        XCTAssertEqual(reference.mudda.reduce(0) { $0 + $1.children.count }, 90)
-        XCTAssertEqual(annual.muddaDasha.count, 10)
-        for (parent, expected) in zip(annual.muddaDasha, reference.mudda) {
-            XCTAssertEqual(parent.lord, expected.lord)
-            XCTAssertEqual(parent.start.timeIntervalSince1970, try date(expected.start).timeIntervalSince1970,
-                           accuracy: 90, "Major period \(expected.periodNumber)")
-            let children = try Dasha.muddaSubperiods(parent: parent, natalMoonLongitude: annual.natalMoonLongitude,
-                                                    annualStart: annual.returnDate, annualEnd: annual.nextReturnDate,
-                                                    yearConvention: .fixedGregorianYear)
-            XCTAssertEqual(children.count, expected.children.count, "Major period \(expected.periodNumber)")
-            for (child, row) in zip(children, expected.children) {
-                XCTAssertEqual(child.lord, row.lord)
-                // Minute-only times still show a measured residual, beyond
-                // rounding for a few rows. The explicit 90-second budget keeps
-                // this approximate agreement separate from exact chronology.
-                XCTAssertEqual(child.start.timeIntervalSince1970, try date(row.start).timeIntervalSince1970,
-                               accuracy: 90, "Period \(expected.periodNumber)/\(child.lord)")
+    func testMuddaClipsBothEdgesAndPreservesContinuousSubperiods() throws {
+        let (annual, _) = try calculations(fixture())
+        let periods = try Dasha.mudda(natalMoonLongitude: annual.natalMoonLongitude, completedYears: annual.completedYears,
+            start: annual.returnDate, end: annual.nextReturnDate, elapsedFraction: annual.lunarTimeFraction)
+        var cursor = annual.returnDate
+        for period in periods {
+            let children = try Dasha.muddaSubperiods(parent: period, natalMoonLongitude: annual.natalMoonLongitude,
+                annualStart: annual.returnDate, annualEnd: annual.nextReturnDate, elapsedFraction: annual.lunarTimeFraction)
+            for child in children {
+                XCTAssertEqual(child.start.timeIntervalSince(cursor), 0, accuracy: 0.00001)
+                XCTAssertGreaterThan(child.end, child.start)
+                XCTAssertLessThanOrEqual(child.end, annual.nextReturnDate)
+                cursor = child.end
             }
-            XCTAssertEqual(children.first?.start, parent.start)
-            XCTAssertEqual(children.last?.end, parent.end)
+            XCTAssertEqual(cursor.timeIntervalSince(period.end), 0, accuracy: 0.00001)
         }
-        let final = try XCTUnwrap(annual.muddaDasha.last)
-        XCTAssertGreaterThan(final.end, annual.nextReturnDate)
-        XCTAssertEqual(final.end.timeIntervalSince(final.start) / 86400,
-                       6 * 365.2425 / 120, accuracy: 1e-9)
+        XCTAssertEqual(cursor, annual.nextReturnDate)
     }
 
     func testAllTwentyExistingSahamsMatchWithinOneArcsecond() throws {

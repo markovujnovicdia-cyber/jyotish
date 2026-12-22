@@ -2,9 +2,7 @@ import XCTest
 @testable import JyotishCore
 
 final class NatalTests: XCTestCase {
-    /// Values independently evaluated from the unchanged Python modules,
-    /// including boundaries where Python's float // differs from floor(x / y).
-    func testPythonNakshatraAndVargaBoundaryReferences() throws {
+    func testHalfOpenNakshatraAndVargaBoundaries() throws {
         let rows: [(Double, Int, Int, [Int])] = [
             (-360.1, 26, 4, [11,11,11,4,10]),
             (-0.1, 26, 4, [11,11,11,4,10]),
@@ -13,14 +11,14 @@ final class NatalTests: XCTestCase {
             (6.666666666666667, 0, 3, [0,1,2,2,2]),
             (13.333333333333334, 1, 1, [0,3,4,4,5]),
             (26.666666666666668, 2, 1, [0,6,8,8,10]),
-            (30, 2, 1, [1,7,9,9,1]),
-            (40, 2, 4, [1,9,0,0,5]),
-            (60, 4, 2, [2,2,6,2,2]),
-            (80, 5, 4, [2,6,0,8,10]),
-            (120, 8, 4, [4,4,0,4,4]),
-            (160, 11, 4, [5,1,0,4,9]),
-            (240, 17, 4, [8,8,0,8,8]),
-            (280, 20, 4, [9,5,0,8,1]),
+            (30, 2, 2, [1,7,9,9,1]),
+            (40, 3, 1, [1,9,0,0,5]),
+            (60, 4, 3, [2,2,6,2,2]),
+            (80, 6, 1, [2,6,0,8,10]),
+            (120, 9, 1, [4,4,0,4,4]),
+            (160, 12, 1, [5,1,0,4,9]),
+            (240, 18, 1, [8,8,0,8,8]),
+            (280, 21, 1, [9,5,0,8,1]),
             (359.999999, 26, 4, [11,11,11,4,10]),
             (360, 0, 1, [0,0,0,0,0]),
             (720.5, 0, 1, [0,0,0,0,0])

@@ -16,7 +16,7 @@ public struct SolarPeriodSelection: Sendable, Equatable {
 public enum SolarPeriod {
     public static func resolve(referenceDate: Date, birthDate: Date,
                                latitude: Double, longitude: Double, birthTimeZone: TimeZone,
-                               timeConvention: EphemerisTimeConvention = .parasharaLight2000) throws -> SolarPeriodSelection {
+                               timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> SolarPeriodSelection {
         let birth = try birthData(birthDate: birthDate, latitude: latitude, longitude: longitude,
                                   birthTimeZone: birthTimeZone, timeConvention: timeConvention)
         guard referenceDate.timeIntervalSince1970.isFinite,
@@ -53,7 +53,7 @@ public enum SolarPeriod {
     /// while changing the year; no calendar-day approximation is introduced.
     public static func select(year: Int, monthNumber: Int, birthDate: Date,
                               latitude: Double, longitude: Double, birthTimeZone: TimeZone,
-                              timeConvention: EphemerisTimeConvention = .parasharaLight2000) throws -> SolarPeriodSelection {
+                              timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> SolarPeriodSelection {
         let birth = try birthData(birthDate: birthDate, latitude: latitude, longitude: longitude,
                                   birthTimeZone: birthTimeZone, timeConvention: timeConvention)
         guard (birth.year...2398).contains(year), (1...12).contains(monthNumber) else {

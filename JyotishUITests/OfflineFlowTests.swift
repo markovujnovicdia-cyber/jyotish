@@ -133,7 +133,7 @@ final class OfflineFlowTests: XCTestCase {
 
         revealScreen("annual", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)
-        let annualYogas = app.descendants(matching: .any).matching(identifier: "annual-active-yogas").firstMatch
+        let annualYogas = app.descendants(matching: .any).matching(identifier: "annual-tajika-aspects").firstMatch
         let annualAspects = app.descendants(matching: .any).matching(identifier: "annual-tajika-aspects").firstMatch
         revealResult(annualYogas, in: app)
         XCTAssertFalse(annualYogas.staticTexts["Nije primjenjivo"].exists)
@@ -143,7 +143,7 @@ final class OfflineFlowTests: XCTestCase {
 
         revealScreen("masa", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "monthly-planet-strength").firstMatch, in: app)
-        let monthlyYogas = app.descendants(matching: .any).matching(identifier: "monthly-active-yogas").firstMatch
+        let monthlyYogas = app.descendants(matching: .any).matching(identifier: "monthly-tajika-aspects").firstMatch
         let monthlyAspects = app.descendants(matching: .any).matching(identifier: "monthly-tajika-aspects").firstMatch
         revealResult(monthlyYogas, in: app)
         XCTAssertFalse(monthlyYogas.staticTexts["Nije primjenjivo"].exists)
@@ -180,6 +180,11 @@ final class OfflineFlowTests: XCTestCase {
 
     private func revealScreen(_ kind: String, in app: XCUIApplication) {
         let button = app.buttons["screen-\(kind)"]
+        if ["dasha", "ashtakavarga", "tithi", "sahamas"].contains(kind), app.buttons["screen-more"].exists {
+            let more = app.buttons["screen-more"]
+            if !more.isHittable { app.scrollViews["screen-picker"].swipeLeft() }
+            more.tap()
+        }
         for _ in 0..<6 {
             if button.isHittable { button.tap(); return }
             let tabs = app.scrollViews["screen-picker"].firstMatch

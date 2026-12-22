@@ -18,7 +18,7 @@ final class NatalNabhasaTests: XCTestCase {
     func testNodesDoNotChangeAshrayaOrSankhyaClassification() {
         var points = positions(houses: [3, 3, 3, 3, 3, 3, 3])
         let expected = ids(NatalNabhasa.evaluate(positions: points, ascendantSign: 0))
-        XCTAssertEqual(expected, ["nala", "gola_yoga"])
+        XCTAssertEqual(expected, ["nala"])
         points["Rahu"] = PlanetPosition(name: "Rahu", longitude: 5, speed: -0.05)
         points["Ketu"] = PlanetPosition(name: "Ketu", longitude: 185, speed: -0.05)
         XCTAssertEqual(ids(NatalNabhasa.evaluate(positions: points, ascendantSign: 0)), expected)
@@ -97,10 +97,10 @@ final class NatalNabhasaTests: XCTestCase {
         XCTAssertFalse(missingOddHouse.contains("chakra_yoga"))
     }
 
-    func testSankhyaIsExactlyOneBaseClassificationAndMeaningsStayBrief() {
+    func testSankhyaIsExclusiveAndMeaningsStayBrief() {
         for distinct in 1...7 {
             let found = results(houses: (0..<7).map { $0 % distinct + 1 })
-            XCTAssertEqual(found.filter(\.isBaseClassification).count, 1)
+            XCTAssertEqual(found.filter(\.isBaseClassification).count, found.contains(where: { !$0.isBaseClassification }) ? 0 : 1)
             XCTAssertEqual(Set(found.map(\.id)).count, found.count)
             for result in found {
                 XCTAssertTrue((2...6).contains(result.meaning.split(separator: " ").count), result.id)

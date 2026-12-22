@@ -14,6 +14,7 @@ public enum AnnualError: LocalizedError, Equatable {
 }
 
 public struct AnnualResult: Sendable {
+    public let timeZone: TimeZone
     public let year: Int
     public let returnDate: Date
     public let nextReturnDate: Date
@@ -28,6 +29,7 @@ public struct AnnualResult: Sendable {
     public let isDay: Bool
     public let tajikaConvention: TajikaAspectConvention
     public let sahams: [String: Double]
+    public let lunarTimeFraction: Double
     public let muddaDasha: [DashaPeriod]
     public let natalMoonLongitude: Double
     public let muddaYearConvention: MuddaYearConvention
@@ -73,10 +75,7 @@ public enum Annual {
         return calendar
     }
 
-    /// Retains the Python ±3-day bisection when its endpoints bracket the root.
-    /// If the day-28 guess excludes a late-month return, expands the *search*
-    /// window. Legacy tolerances remain unchanged; the explicit PL9 precision
-    /// profile uses a tighter root so house angles do not inherit time error.
+    /// Bracket the sidereal solar return, expanding when needed.
     public static func solarReturn(natalSunLongitude: Double, targetYear: Int, birthMonth: Int, birthDay: Int,
                                    timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Double {
         guard natalSunLongitude.isFinite, (1800...2399).contains(targetYear),
@@ -92,7 +91,7 @@ public enum Annual {
 
     private static func findSolarLongitude(targetLongitude: Double, guess: Double, initialWindow: Double, timeConvention: EphemerisTimeConvention) throws -> Double {
         guard targetLongitude.isFinite, guess.isFinite else { throw AnnualError.invalidInput("Nevaljana dužina ili Julijanski dan.") }
-        let tolerance = timeConvention == .parasharaLight2000 ? 1e-9 : 1e-6
+        let tolerance = 1e-9
         func difference(_ jd: Double) throws -> Double {
             Astro.signedDifference(try Ephemeris.sunLongitude(julianDay: jd, timeConvention: timeConvention) - targetLongitude)
         }
@@ -183,16 +182,17 @@ public enum Annual {
         }
         let arudha = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
         let bhrigu = try SpecialPoints.bhriguBindu(moonLongitude: chart.positions["Mjesec"]!.longitude, rahuLongitude: chart.positions["Rahu"]!.longitude)
-        let gulika = optionalGulika(julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
+        let gulika = optionalGulika(timeZone: birthTimeZone, julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         let cusps = (sahamsConvention == .tajikaSripati || sahamsConvention == .parasharaLight)
             ? try Ephemeris.sripatiCusps(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
             : nil
-        return AnnualResult(
+        let fraction = try Dasha.lunarTimeFraction(chart: natal)
+        return AnnualResult(timeZone: birthTimeZone,
             year: year, returnDate: start, nextReturnDate: end, completedYears: age,
             chart: chart, natalAscendantLongitude: natal.ascendantLongitude,
             munthaLongitude: annualMuntha, munthaSignIndex: munthaSign, isDay: isDay, tajikaConvention: tajikaConvention,
             sahams: try Sahams.calculate(ascendant: chart.ascendantLongitude, positions: chart.positions, isDay: isDay, convention: sahamsConvention, houseCusps: cusps),
-            muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, yearConvention: muddaYearConvention, coverage: muddaCoverage),
+            lunarTimeFraction: fraction, muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, yearConvention: muddaYearConvention, coverage: muddaCoverage, elapsedFraction: fraction),
             natalMoonLongitude: moon.longitude, muddaYearConvention: muddaYearConvention, muddaCoverage: muddaCoverage,
             sahamsConvention: sahamsConvention, lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
             arudhaSign: arudha, bhriguBinduLongitude: bhrigu, gulika: gulika.result, gulikaError: gulika.error,
@@ -246,23 +246,20 @@ public enum Annual {
         return try entries.enumerated().map { index, jd in
             let date = Ephemeris.date(julianDay: jd)
             let chart = try Ephemeris.chart(date: date, latitude: latitude, longitude: longitude, nodeConvention: nodeConvention, timeConvention: timeConvention)
-            let gulika = optionalGulika(julianDay: jd, date: date, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
+            let gulika = optionalGulika(timeZone: annualContext?.timeZone ?? BirthMoment.utc, julianDay: jd, date: date, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
             let monthlyMuntha: Double?
             let monthlyLord: VarsheshwaraResult?
             if let annualContext {
-                let progressed = try Muntha.progressedLongitude(
-                    annualLongitude: annualContext.munthaLongitude,
-                    annualStart: annualContext.returnDate, at: date
-                )
+                let progressed = try Muntha.monthlyLongitude(annualLongitude: annualContext.munthaLongitude, completedMonths: index)
                 monthlyMuntha = progressed
                 monthlyLord = try MasaLord.calculate(
-                    natalAscendantSign: Int(annualContext.natalAscendantLongitude / 30),
-                    annualLord: annualContext.varsheshwara.winner?.planet,
+                    natalAscendantSign: annualContext.chart.ascendantSign,
+                    annualLord: nil,
                     munthaSign: Int(progressed / 30), chart: chart,
                     isDaytime: Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude,
                                                    timeConvention: timeConvention),
-                    convention: annualContext.varsheshwaraConvention == .parasharaLight ? .parasharaLight : .signAspect,
-                    panchavargiyaConvention: annualContext.panchavargiyaConvention
+                    convention: .signAspect,
+                    panchavargiyaConvention: .tajika
                 )
             } else {
                 monthlyMuntha = nil
@@ -278,10 +275,10 @@ public enum Annual {
         }
     }
 
-    private static func optionalGulika(julianDay: Double, date: Date, latitude: Double, longitude: Double,
+    private static func optionalGulika(timeZone: TimeZone, julianDay: Double, date: Date, latitude: Double, longitude: Double,
                                       timeConvention: EphemerisTimeConvention) -> (result: GulikaResult?, error: String?) {
         do {
-            return (try SpecialPoints.gulika(julianDay: julianDay, localDate: dateString(date), latitude: latitude, longitude: longitude, timeConvention: timeConvention), nil)
+            return (try SpecialPoints.gulika(julianDay: julianDay, localDate: BirthMoment.localDateString(date, zoneID: timeZone.identifier), latitude: latitude, longitude: longitude, timeZone: timeZone, timeConvention: timeConvention), nil)
         } catch { return (nil, error.localizedDescription) }
     }
 

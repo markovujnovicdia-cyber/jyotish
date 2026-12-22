@@ -140,12 +140,35 @@ public enum Dasha {
         return muddaLordOrder[NatalMath.modulo(remainder - 1, 9)]
     }
 
+    /// Fraction of elapsed time between the two lunar crossings (Hāyanaratna 7.9).
+    public static func lunarTimeFraction(chart: Chart) throws -> Double {
+        guard let moon = chart.positions["Mjesec"] else { throw NatalCalculationError.missingPlanet("Mjesec") }
+        let index = try Nakshatra.at(longitude: moon.longitude).index
+        func crossing(_ boundary: Int, from: Double, to: Double) throws -> Double {
+            let target = Double(boundary * 360) / 27
+            var lo = from, hi = to
+            for _ in 0..<40 {
+                let mid = (lo + hi) / 2
+                if mid == lo || mid == hi { break }
+                guard let point = try Ephemeris.positions(julianDay: mid)["Mjesec"] else {
+                    throw NatalCalculationError.missingPlanet("Mjesec")
+                }
+                if Astro.signedDifference(point.longitude - target) < 0 { lo = mid } else { hi = mid }
+            }
+            return hi
+        }
+        let entry = try crossing(index, from: chart.julianDay - 2, to: chart.julianDay)
+        let exit = try crossing(index + 1, from: chart.julianDay, to: chart.julianDay + 2)
+        guard exit > entry else { throw NatalCalculationError.invalidPeriod }
+        return (chart.julianDay - entry) / (exit - entry)
+    }
+
     /// Without end, preserve the legacy 360 civil-day convention. Supplying the
     /// next solar return proportionally scales the same 360 parts to that date.
     public static func mudda(natalMoonLongitude: Double, completedYears: Int,
                              start: Date, end: Date? = nil,
                              yearConvention: MuddaYearConvention = .solarReturnInterval,
-                             coverage: MuddaCoverage = .yearInterval) throws -> [DashaPeriod] {
+                             coverage: MuddaCoverage = .yearInterval, elapsedFraction: Double? = nil) throws -> [DashaPeriod] {
         guard start.timeIntervalSince1970.isFinite,
               end == nil || (end!.timeIntervalSince1970.isFinite && end! > start) else {
             throw NatalCalculationError.invalidPeriod
@@ -154,7 +177,9 @@ public enum Dasha {
         let scale = annualDays / 360
         let startingLord = try muddaStartingLord(natalMoonLongitude: natalMoonLongitude,
                                                  completedYears: completedYears)
-        let remainingFraction = 1 - (try Nakshatra.at(longitude: natalMoonLongitude)).fractionElapsed
+        let elapsed = try elapsedFraction ?? Nakshatra.at(longitude: natalMoonLongitude).fractionElapsed
+        guard (0..<1).contains(elapsed) else { throw NatalCalculationError.invalidPeriod }
+        let remainingFraction = 1 - elapsed
         let rotated = try order(from: startingLord)
         var periods: [DashaPeriod] = []
         var cursor = start
@@ -182,7 +207,7 @@ public enum Dasha {
     /// The final, truncated major period is likewise clipped without rescaling.
     public static func muddaSubperiods(parent: DashaPeriod, natalMoonLongitude: Double,
                                        annualStart: Date, annualEnd: Date? = nil,
-                                       yearConvention: MuddaYearConvention = .solarReturnInterval) throws -> [DashaPeriod] {
+                                       yearConvention: MuddaYearConvention = .solarReturnInterval, elapsedFraction: Double? = nil) throws -> [DashaPeriod] {
         guard annualStart.timeIntervalSince1970.isFinite,
               annualEnd == nil || (annualEnd!.timeIntervalSince1970.isFinite && annualEnd! > annualStart),
               parent.start.timeIntervalSince1970.isFinite,
@@ -191,17 +216,24 @@ public enum Dasha {
               let years = lordYears[parent.lord] else {
             throw NatalCalculationError.invalidPeriod
         }
-        let phase = try Nakshatra.at(longitude: natalMoonLongitude).fractionElapsed
+        let phase = try elapsedFraction ?? Nakshatra.at(longitude: natalMoonLongitude).fractionElapsed
+        guard (0..<1).contains(phase) else { throw NatalCalculationError.invalidPeriod }
         let days = muddaYearDays(start: annualStart, end: annualEnd, convention: yearConvention)
         let fullSeconds = years * 3 * days / 360 * 86400
         let fullStart = parent.start == annualStart ? add(-fullSeconds * phase, to: annualStart) : parent.start
         let fullEnd = add(fullSeconds, to: fullStart)
-        let full = DashaPeriod(lord: parent.lord, start: fullStart, end: fullEnd)
-        return try subperiods(parent: full).compactMap { child in
-            let start = max(parent.start, child.start)
-            let end = min(parent.end, child.end)
-            return end > start ? DashaPeriod(lord: child.lord, start: start, end: end) : nil
+        let weights = Dictionary(uniqueKeysWithValues: zip(muddaLordOrder, [4,8,5,7,10,6,9,5,6]))
+        var cursor = fullStart
+        var result: [DashaPeriod] = []
+        let sequence = try order(from: parent.lord)
+        for lord in sequence {
+            let next = lord == sequence.last ? fullEnd : cursor.addingTimeInterval(fullSeconds * Double(weights[lord]!) / 60)
+            let start = max(parent.start, cursor)
+            let end = min(parent.end, next, annualEnd ?? parent.end)
+            if end > start { result.append(DashaPeriod(lord: lord, start: start, end: end)) }
+            cursor = next
         }
+        return result
     }
 
     private static func muddaYearDays(start: Date, end: Date?, convention: MuddaYearConvention) -> Double {

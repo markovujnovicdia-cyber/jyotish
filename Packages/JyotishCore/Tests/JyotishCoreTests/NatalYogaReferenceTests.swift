@@ -47,7 +47,30 @@ final class NatalYogaReferenceTests: XCTestCase {
             let actual = Set(try NatalYoga.calculate(chart: chart).map {
                 Formation(familyID: $0.familyID, planets: Set($0.planets).sorted(), reference: $0.reference)
             })
-            let expected = Set(sample.active)
+            // BPHS 35–36 supersedes the original Python flag for these families.
+            let revised = NatalNabhasa.sankhyaIDs.union(["gajakesari", "sarpa_yoga", "mala_yoga"])
+            var expected = Set(sample.active.filter { !revised.contains($0.familyID) })
+            let seven = PlanetaryStrength.planets
+            let angles = seven.filter { (positions[$0]!.signIndex - chart.ascendantSign) % 3 == 0 }
+            let occupied = Set(angles.map { positions[$0]!.signIndex })
+            if occupied.count >= 3 {
+                let malefics = Set(["Sunce","Mars","Saturn"])
+                if Set(angles).isSubset(of: malefics) || Set(angles).isDisjoint(with: malefics) {
+                    expected.insert(Formation(familyID: malefics.contains(angles[0]) ? "sarpa_yoga" : "mala_yoga", planets: angles.sorted(), reference: "Lagna"))
+                }
+            }
+            let nabhasa = Set(NatalNabhasa.evaluate(positions: positions, ascendantSign: chart.ascendantSign).map(\.id))
+            if nabhasa.subtracting(NatalNabhasa.sankhyaIDs).isEmpty {
+                expected.formUnion(sample.active.filter { NatalNabhasa.sankhyaIDs.contains($0.familyID) })
+            }
+            let j = positions["Jupiter"]!
+            let angular = (j.signIndex - chart.ascendantSign) % 3 == 0
+            let moonAngular = (j.signIndex - positions["Mjesec"]!.signIndex) % 3 == 0
+            let support = ["Venera","Merkur","Mjesec"].contains { (j.signIndex - positions[$0]!.signIndex) % 6 == 0 }
+            if (angular || moonAngular) && support && ![1,2,5,6,9].contains(j.signIndex)
+                && abs(Astro.signedDifference(j.longitude - positions["Sunce"]!.longitude)) > 11 {
+                expected.insert(Formation(familyID: "gajakesari", planets: ["Jupiter","Mjesec"], reference: angular ? "Lagna" : "Chandra Lagna"))
+            }
             let missing = expected.subtracting(actual).map { "\($0.familyID):\($0.planets):\($0.reference)" }.sorted()
             let unexpected = actual.subtracting(expected).map { "\($0.familyID):\($0.planets):\($0.reference)" }.sorted()
             XCTAssertEqual(actual, expected, "\(sample.id) missing=\(missing) unexpected=\(unexpected)")

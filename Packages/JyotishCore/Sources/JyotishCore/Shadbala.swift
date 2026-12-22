@@ -110,11 +110,13 @@ public enum Shadbala {
             }
             initial.append(row)
         }
-        let ranks = printedRanks(requiredRatios: initial.map(\.requiredRatio))
         let tropical = try Ephemeris.tropicalPositions(julianDay: chart.julianDay, timeConvention: timeConvention)
         let warValues = try yuddha(positions: chart.positions,
                                   tropicalLatitudes: tropical.mapValues(\.latitude),
                                   totals: Dictionary(uniqueKeysWithValues: initial.map { ($0.planet, $0.total) }))
+        let ranks = printedRanks(requiredRatios: initial.map {
+            ($0.total + warValues[$0.planet]!) / $0.minimumRequired
+        })
         return initial.enumerated().map { index, row in
             let time = row.kaalaDetails
             let finalTime = ShadbalaTimeComponents(
@@ -128,28 +130,16 @@ public enum Shadbala {
         }
     }
 
-    /// PL9's printed SB pages rank ratios rounded to two decimal places by
-    /// selecting the first remaining maximum and swapping it into place.
-    /// The swap can reverse later ties; a stable sort would differ. This
-    /// changes rank only, never the ratio or any strength calculation.
     static func printedRanks(requiredRatios: [Double]) -> [Int] {
-        var remaining = requiredRatios.enumerated().map { (index: $0.offset, value: ($0.element * 100).rounded() / 100) }
-        var result = [Int](repeating: 0, count: remaining.count)
-        for place in remaining.indices {
-            var strongest = place
-            for candidate in remaining.indices.dropFirst(place + 1) {
-                if remaining[candidate].value > remaining[strongest].value { strongest = candidate }
-            }
-            remaining.swapAt(place, strongest)
-            result[remaining[place].index] = place + 1
+        let order = requiredRatios.indices.sorted {
+            requiredRatios[$0] == requiredRatios[$1] ? $0 < $1 : requiredRatios[$0] > requiredRatios[$1]
         }
-        return result
+        var ranks = Array(repeating: 0, count: order.count)
+        for (index, planet) in order.enumerated() { ranks[planet] = index + 1 }
+        return ranks
     }
 
-    /// PL9's Yuddha row is a second pass over full, unmodified SB totals.
-    /// It is displayed with Kaala details but excluded from Kaala and total.
-    /// The last opponent in canonical Mars...Saturn order within strictly
-    /// one degree is used. Venus wins; otherwise the northern planet wins.
+    /// BPHS 27.20. Each encounter transfers the initial difference exactly once.
     static func yuddha(
         positions: [String: PlanetPosition], tropicalLatitudes: [String: Double], totals: [String: Double]
     ) throws -> [String: Double] {
@@ -162,19 +152,18 @@ public enum Shadbala {
             }
         }
         var values = Dictionary(uniqueKeysWithValues: planets.map { ($0, 0.0) })
-        for name in eligible {
-            let opponents = eligible.filter {
-                $0 != name && abs(Astro.signedDifference(positions[name]!.longitude - positions[$0]!.longitude)) < 1
+        for (index, name) in eligible.enumerated() {
+            for other in eligible.dropFirst(index + 1) {
+                guard abs(Astro.signedDifference(positions[name]!.longitude - positions[other]!.longitude)) < 1 else { continue }
+                let delta = abs(totals[name]! - totals[other]!)
+                let north = tropicalLatitudes[name]! - tropicalLatitudes[other]!
+                if north == 0 && ![name, other].contains("Venera") {
+                    throw ShadbalaError.unsupported("Jednake širine planeta \(name) i \(other).")
+                }
+                let won = name == "Venera" || (other != "Venera" && north > 0)
+                values[name]! += won ? delta : -delta
+                values[other]! += won ? -delta : delta
             }
-            guard let opponent = opponents.last else { continue }
-            let magnitude = abs(totals[name]! - totals[opponent]!)
-            let sign: Double
-            if name == "Venera" { sign = 1 }
-            else if opponent == "Venera" { sign = -1 }
-            else if tropicalLatitudes[name]! == tropicalLatitudes[opponent]! {
-                throw ShadbalaError.unsupported("Yuddha Bala nije potvrđena za točno jednake ekliptičke širine planeta \(name) i \(opponent).")
-            } else { sign = tropicalLatitudes[name]! > tropicalLatitudes[opponent]! ? 1 : -1 }
-            values[name] = sign * magnitude
         }
         return values
     }
@@ -269,11 +258,6 @@ public enum Shadbala {
         }
     }
 
-    /// PL9 compatibility follows the published algorithm description in
-    /// rhuan28/ganaka, commit 08589fa0, docs/spec/strengths/shadbala.md and
-    /// docs/spec/corrections.md (19). In particular, the zero award for the
-    /// Moon at 0...3 degrees Taurus is a reproduced PL9 defect, not a general
-    /// rule of planetary dignity. Inputs have already been validated by sthana.
     static func saptaVargajaContribution(
         planet: String, positions: [String: PlanetPosition], division: Int
     ) -> Double {
@@ -281,7 +265,6 @@ public enum Shadbala {
         let sign = vargaSign(longitude: longitude, division: division)
         if division == 1 {
             if isMoolatrikona(planet: planet, longitude: longitude) { return 45 }
-            if planet == "Mjesec", sign == 1 { return 0 }
         }
         let lord = Astro.signLords[sign]
         if lord == planet { return 30 }
@@ -300,34 +283,27 @@ public enum Shadbala {
         }
     }
 
-    /// Private PL9 Shadbala divisions; D3 is Parashari, not Tajika faces.
-    /// The documented PL9 endpoint rules are intentional: D2 at exactly 15
-    /// degrees of an odd sign yields Virgo, and D30 endpoints close the
-    /// preceding segment (ganaka 08589fa0, docs/spec/vargas.md).
     static func vargaSign(longitude: Double, division: Int) -> Int {
         let sign = Int(longitude / 30)
         let degree = longitude - Double(sign) * 30
         switch division {
         case 1: return sign
         case 2:
-            if sign % 2 == 0, degree == 15 { return 5 }
             return sign % 2 == 0 ? (degree < 15 ? 4 : 3) : (degree < 15 ? 3 : 4)
         case 3: return (sign + min(Int(degree / 10), 2) * 4) % 12
-        case 7: return (sign + (sign % 2 == 0 ? 0 : 6) + min(Int(degree / (30.0 / 7)), 6)) % 12
-        case 9: return Int(longitude / (30.0 / 9)) % 12
-        case 12: return (sign + min(Int(degree / 2.5), 11)) % 12
+        case 7, 9, 12: return try! Varga(rawValue: division)!.signIndex(longitude: longitude)
         case 30:
             if sign % 2 == 0 {
-                if degree <= 5 { return 0 }
-                if degree <= 10 { return 10 }
-                if degree <= 18 { return 8 }
-                if degree <= 25 { return 2 }
+                if degree < 5 { return 0 }
+                if degree < 10 { return 10 }
+                if degree < 18 { return 8 }
+                if degree < 25 { return 2 }
                 return 6
             }
-            if degree <= 5 { return 1 }
-            if degree <= 12 { return 5 }
-            if degree <= 20 { return 11 }
-            if degree <= 25 { return 9 }
+            if degree < 5 { return 1 }
+            if degree < 12 { return 5 }
+            if degree < 20 { return 11 }
+            if degree < 25 { return 9 }
             return 7
         default: preconditionFailure("Unsupported internal Shadbala division")
         }
@@ -336,13 +312,13 @@ public enum Shadbala {
     private static func isMoolatrikona(planet: String, longitude: Double) -> Bool {
         let sign = Int(longitude / 30), degree = longitude.truncatingRemainder(dividingBy: 30)
         switch planet {
-        case "Sunce": return sign == 4 && degree > 0 && degree < 20
-        case "Mjesec": return sign == 1 && degree > 3 && degree < 30
-        case "Mars": return sign == 0 && degree > 0 && degree < 12
-        case "Merkur": return sign == 5 && degree > 15 && degree < 20
-        case "Jupiter": return sign == 8 && degree > 0 && degree < 10
-        case "Venera": return sign == 6 && degree > 0 && degree < 15
-        case "Saturn": return sign == 10 && degree > 0 && degree < 20
+        case "Sunce": return sign == 4 && degree >= 0 && degree < 20
+        case "Mjesec": return sign == 1 && degree >= 3 && degree < 30
+        case "Mars": return sign == 0 && degree >= 0 && degree < 12
+        case "Merkur": return sign == 5 && degree >= 15 && degree < 20
+        case "Jupiter": return sign == 8 && degree >= 0 && degree < 10
+        case "Venera": return sign == 6 && degree >= 0 && degree < 15
+        case "Saturn": return sign == 10 && degree >= 0 && degree < 20
         default: return false
         }
     }

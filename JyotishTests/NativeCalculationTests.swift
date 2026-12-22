@@ -113,32 +113,48 @@ final class BirthInputTests: XCTestCase {
                             latitude: 45.45, longitude: 16.0 + 22.0 / 60.0, timeZone: "Europe/Zagreb")
         let request = CalculationRequest(person: person, kind: .annual, year: 2026, referenceDate: birth)
         let result = try XCTUnwrap(NativeCalculations.calculate(request).annual)
-        XCTAssertEqual(result.tajikaConvention, .parasharaLight)
-        XCTAssertEqual(result.muddaYearConvention, .fixedGregorianYear)
-        XCTAssertEqual(result.sahamsConvention, .parasharaLight)
-        XCTAssertEqual(result.lunarNodeConvention, .meanTropicalTrueAyanamsa)
-        XCTAssertEqual(result.timeConvention, .parasharaLight2000)
-        XCTAssertEqual(result.varsheshwaraConvention, .parasharaLight)
+        XCTAssertEqual(result.lunarNodeConvention, .swissSidereal)
+        XCTAssertEqual(result.timeConvention, .currentSwiss)
         XCTAssertEqual(result.panchavargiyaConvention, .tajika)
-        XCTAssertEqual(result.muddaCoverage, .completeFinalPeriod)
-        XCTAssertEqual(result.varsheshwara.winner?.planet, "Jupiter")
-        XCTAssertEqual(result.munthaSignIndex, 1)
-        XCTAssertEqual(result.munthaLord, "Venera")
-        let printedReturn = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-12-27T06:43:23Z"))
-        XCTAssertEqual(result.returnDate.timeIntervalSince1970, printedReturn.timeIntervalSince1970, accuracy: 0.5)
-        let rahu = try XCTUnwrap(result.chart.positions["Rahu"])
-        XCTAssertEqual(rahu.longitude, 298 + 51.0 / 60 + 15.0 / 3600, accuracy: 1.0 / 3600)
-        XCTAssertEqual(result.ithasala.count, 6)
-        XCTAssertEqual(result.isarapha.count, 3)
-        let finalPeriod = try XCTUnwrap(result.muddaDasha.last)
-        XCTAssertEqual(finalPeriod.lord, "Sunce")
-        XCTAssertEqual(finalPeriod.end.timeIntervalSince(finalPeriod.start) / 86400,
-                       365.2425 * 6 / 120, accuracy: 1e-8)
-        XCTAssertGreaterThan(finalPeriod.end.timeIntervalSince(result.returnDate) / 86400, 365.2425)
+        XCTAssertEqual(result.muddaDasha.first?.start, result.returnDate)
+        XCTAssertEqual(result.muddaDasha.last?.end, result.nextReturnDate)
+        let sun = try Ephemeris.sunLongitude(julianDay: Ephemeris.julianDay(date: birth))
+        XCTAssertEqual(Astro.signedDifference(result.chart.positions["Sunce"]!.longitude - sun), 0, accuracy: 2e-9)
+        XCTAssertEqual(Astro.normalize(result.chart.positions["Ketu"]!.longitude - result.chart.positions["Rahu"]!.longitude), 180, accuracy: 1e-10)
     }
 
+    @MainActor
+    func testDamagedRecordIsIsolatedAndRecoverySurvivesRestart() async throws {
+        let suite = "JyotishTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let person = Person(name: "Test", birthDate: Date(timeIntervalSince1970: 12345),
+            latitude: 45.44, longitude: 16.28, timeZone: "Europe/Zagreb", birthPlace: "Test")
+        let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(person))
+        let bytes = try JSONSerialization.data(withJSONObject: [object, ["invalid": true], NSNull()])
+        defaults.set(bytes, forKey: "people.v2")
+        let store = PersonStore(defaults: defaults)
+        XCTAssertEqual(store.people, [person])
+        XCTAssertThrowsError(try store.save(person))
+        XCTAssertThrowsError(try store.delete(person.id))
+        XCTAssertEqual(try JSONDecoder().decode([Person].self, from: store.exportValid()), [person])
+        try store.recover()
+        for _ in 0..<2 {
+            let restored = PersonStore(defaults: defaults)
+            XCTAssertEqual(restored.people, [person])
+            XCTAssertNil(restored.storageError)
+            XCTAssertEqual(defaults.data(forKey: "people.v2"), bytes)
+        }
+    }
 
-    func testPL9OnlyPipelineUsesTheSameReportForAnnualAndFirstMonth() throws {
+    func testNatalAtEndOfRangeDoesNotRequireAnnualReturn() throws {
+        let person = Person(name: "Test", birthDate: BirthMoment.supportedDates.upperBound, latitude: 45, longitude: 16, timeZone: "Europe/Zagreb")
+        let result = try NativeCalculations.calculate(.init(person: person, kind: .natal, year: 2398, referenceDate: person.birthDate))
+        XCTAssertEqual(result.natal.positions.count, 9)
+        XCTAssertNil(result.annual)
+    }
+
+    func testClassicalPipelineUsesTheSameReportForAnnualAndFirstMonth() throws {
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
         let person = Person(name: "Annual and monthly reference", birthDate: birth,
                             latitude: 45.45, longitude: 16.0 + 22.0 / 60.0, timeZone: "Europe/Zagreb")
@@ -150,9 +166,9 @@ final class BirthInputTests: XCTestCase {
         ))
         let annual = try XCTUnwrap(annualOutput.annual)
         let monthlyAnnual = try XCTUnwrap(monthlyOutput.annual)
-        XCTAssertEqual(annual.timeConvention, .parasharaLight2000)
-        XCTAssertEqual(monthlyAnnual.timeConvention, .parasharaLight2000)
-        XCTAssertEqual(annual.timeConvention, NativeCalculations.pl9TimeConvention)
+        XCTAssertEqual(annual.timeConvention, .currentSwiss)
+        XCTAssertEqual(monthlyAnnual.timeConvention, .currentSwiss)
+        XCTAssertEqual(annual.timeConvention, NativeCalculations.timeModel)
         XCTAssertEqual(monthlyOutput.months.first?.returnDate, annual.returnDate)
         let annualReport = try XCTUnwrap(annualOutput.annualTajika)
         let firstMonthReport = try XCTUnwrap(monthlyOutput.monthlyTajika[1])
@@ -162,10 +178,12 @@ final class BirthInputTests: XCTestCase {
         XCTAssertNotEqual(annualReport, secondMonthReport,
                           "Monthly reports must be calculated from their own chart, not copied from the annual report")
         XCTAssertEqual(monthlyOutput.monthlyTajika.count, monthlyOutput.months.count)
-        XCTAssertFalse(annualReport.activeYogas.isEmpty)
-        XCTAssertTrue(annualReport.activeYogas.allSatisfy { !$0.formations.isEmpty })
-        XCTAssertEqual(annualReport.ithasala, annual.ithasala)
-        XCTAssertEqual(annualReport.isarapha, annual.isarapha)
+        XCTAssertFalse(annualReport.pairs.isEmpty)
+        XCTAssertEqual(Set(annualReport.pairs.map(\.id)).count, annualReport.pairs.count)
+        for pair in annualReport.pairs {
+            XCTAssertEqual(pair.labels.contains("Ithasala"), pair.relation.ithasala)
+            XCTAssertEqual(pair.labels.contains("Isarapha"), pair.relation.isarapha)
+        }
         XCTAssertEqual(annualOutput.annualStrength.count, 7)
         XCTAssertEqual(annualOutput.annualStrength, monthlyOutput.monthlyStrength[1])
         XCTAssertNotEqual(monthlyOutput.monthlyStrength[1], monthlyOutput.monthlyStrength[2])
@@ -176,7 +194,7 @@ final class BirthInputTests: XCTestCase {
         for candidate in annual.varsheshwara.candidates {
             let row = try XCTUnwrap(annualOutput.annualStrength.first { $0.planet == candidate.planet })
             XCTAssertEqual(candidate.bala, row.panchavargiya,
-                           "Lord election and displayed strength must use the same PL9 calculation")
+                           "Lord election and displayed strength must use the same calculation")
         }
         let natalOutput = try NativeCalculations.calculate(CalculationRequest(
             person: person, kind: .natal, year: 2026, referenceDate: birth
@@ -198,7 +216,7 @@ final class BirthInputTests: XCTestCase {
     }
 
 
-    func testVimshottariYearMatchesConfirmedPLSettings() throws {
+    func testVimshottariUsesJulianYear() throws {
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
         let person = Person(name: "Dasha reference", birthDate: birth,
                             latitude: 45.45, longitude: 16.0 + 22.0 / 60.0, timeZone: "Europe/Zagreb")
@@ -219,12 +237,10 @@ final class BirthInputTests: XCTestCase {
         let output = try NativeCalculations.calculate(request)
         let annual = try XCTUnwrap(output.annual)
         XCTAssertEqual(output.months.count, 12)
-        let expected = ["Jupiter", "Venera", "Jupiter", "Venera", "Venera", "Venera",
-                        "Merkur", "Merkur", "Mars", "Merkur", "Merkur", "Jupiter"]
-        XCTAssertEqual(annual.varsheshwaraConvention, .parasharaLight)
-        for (month, lord) in zip(output.months, expected) {
-            XCTAssertEqual(month.monthLord?.winner?.planet, lord, "Month \(month.monthNumber)")
+        for month in output.months {
             XCTAssertEqual(month.monthLord?.candidates.count, 5)
+            XCTAssertEqual(month.monthLord?.candidates.first?.planet, Astro.signLords[annual.chart.ascendantSign])
+            XCTAssertEqual(month.munthaLongitude, Astro.normalize(annual.munthaLongitude + 2.5 * Double(month.monthNumber - 1)))
         }
         XCTAssertEqual(output.months.first?.munthaLongitude, annual.munthaLongitude)
         XCTAssertTrue(output.months.allSatisfy { $0.munthaLongitude != nil && $0.monthLord != nil })
@@ -245,42 +261,23 @@ final class SahamaNativeIntegrationTests: XCTestCase {
                latitude: 45.45, longitude: 16 + 22.0 / 60, timeZone: "Europe/Zagreb")
     }
 
-    func testNativeSahamasHaveAllRequestedLongitudesAndTwoWordNameCells() throws {
-        let output = try NativeCalculations.calculate(CalculationRequest(person: person, kind: .natal,
-            year: 2026, referenceDate: person.birthDate))
-        let report = try XCTUnwrap(output.natalSahamas)
-        XCTAssertEqual(report.rows.count, 75)
-        XCTAssertEqual(report.rows.filter { $0.calculation.definition.category == .classical }.count, 75)
-        for row in report.rows {
-            XCTAssertNotNil(row.calculation.longitude, row.id)
-            XCTAssertNotNil(row.strength?.panchavargiya, row.id)
-            XCTAssertNotNil(row.manifestation, row.id)
-            XCTAssertNotEqual(row.manifestation?.classification, .insufficientData, row.id)
-            XCTAssertEqual(row.calculation.definition.croatianMeaning.split(separator: " ").count, 2, row.id)
-            XCTAssertTrue(row.calculation.definition.displayName.contains(" – "))
-        }
-        XCTAssertNotNil(output.specialPoints?.gulika)
+    func testSahamasOnlyOnRequest() throws {
+        var request = CalculationRequest(person: person, kind: .natal, year: 2026, referenceDate: person.birthDate)
+        XCTAssertTrue(try NativeCalculations.calculate(request).sahamas.isEmpty)
+        request.sahamaMonth = 1
+        let rows = try NativeCalculations.calculate(request).sahamas
+        XCTAssertEqual(rows.count, 75)
+        XCTAssertTrue(rows.allSatisfy { $0.longitude != nil && !$0.sourceReferences.isEmpty })
     }
 
-    func testEveryMasaSeparatesAnnualAndMonthlySahamasAndAllTransitDomains() throws {
-        let output = try NativeCalculations.calculate(CalculationRequest(person: person, kind: .masa,
-            year: 2026, referenceDate: person.birthDate))
-        let annual = try XCTUnwrap(output.annualSahamas)
-        XCTAssertEqual(output.monthlySahamas.count, 12)
-        for row in annual.rows {
-            XCTAssertNotNil(row.mainActivationDate, row.id)
-            XCTAssertNotEqual(row.manifestation?.classification, .insufficientData, row.id)
-            XCTAssertEqual(annual.monthlyActivations[row.id]?.count, 12, row.id)
-        }
-        for (number, report) in output.monthlySahamas {
-            XCTAssertEqual(report.rows.count, 75, "Masa \(number)")
-            XCTAssertEqual(report.fixedAnnualRows.count, 75)
-            for row in report.rows {
-                XCTAssertNotNil(row.calculation.longitude, row.id)
-                XCTAssertNotEqual(row.manifestation?.classification, .insufficientData, row.id)
-                XCTAssertEqual(row.aspects.count, 7, row.id)
-                XCTAssertEqual(Set(row.transitTargets.map(\.kind)), Set(SahamaTransitTargetKind.allCases), row.id)
-            }
+    func testMonthlySahamasUseOnlySelectedChart() throws {
+        for index in 1...12 {
+            let output = try NativeCalculations.calculate(.init(person: person, kind: .masa, year: 2026,
+                referenceDate: person.birthDate, sahamaMonth: index))
+            XCTAssertEqual(output.sahamas.count, 75)
+            let chart = output.months[index - 1].chart
+            let expected = SahamaCalculator.calculate(id: "Vivaha", context: .init(chart: chart, isDay: output.sahamaDay))
+            XCTAssertEqual(output.sahamas.first { $0.id == "Vivaha" }, expected)
         }
     }
 }
@@ -379,9 +376,14 @@ final class ReviewPeriodModelTests: XCTestCase {
         XCTAssertEqual(model.selection?.referenceDate, subject.birthDate)
 
         await model.selectDate(BirthMoment.supportedDates.upperBound.addingTimeInterval(3600), for: subject)
-        XCTAssertNil(model.error)
-        XCTAssertTrue(model.isReady(for: subject))
         XCTAssertEqual(model.referenceDate, BirthMoment.supportedDates.upperBound)
+        // The next sidereal return for this late December birth falls beyond the files.
+        XCTAssertNil(model.selection)
+        XCTAssertNotNil(model.error)
+        var earlier = subject
+        earlier.birthDate = try date("1976-06-26T10:55:00Z")
+        await model.selectDate(BirthMoment.supportedDates.upperBound, for: earlier)
+        XCTAssertTrue(model.isReady(for: earlier))
         XCTAssertEqual(model.selection?.referenceDate, model.referenceDate)
     }
 

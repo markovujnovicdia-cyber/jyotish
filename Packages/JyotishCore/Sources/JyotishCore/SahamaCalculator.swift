@@ -68,6 +68,7 @@ public struct SahamaCalculation: Codable, Hashable, Sendable, Identifiable {
     public let longitude: Double?
     public let verification: SahamaVerification
     public let appliedCorrection: Double
+    public var inputs: [Double] = []
     public let dependencies: [String]
     public let error: String?
     public let sourceReferences: [SahamaSourceReference]
@@ -76,8 +77,7 @@ public struct SahamaCalculation: Codable, Hashable, Sendable, Identifiable {
     public var permitsStrictAssessment: Bool { longitude != nil && verification.permitsStrictAssessment }
 }
 
-/// One canonical Balabhadra calculation per name. The old Sahams.calculate API
-/// is preserved unchanged; no silent conversion of saved charts occurs here.
+/// Balabhadra, Hāyanaratna 4.2–4.3.
 public enum SahamaCalculator {
     private static let asc = SahamaPoint.ascendant
     private static func p(_ name: String) -> SahamaPoint { .planet(name) }
@@ -221,19 +221,18 @@ public enum SahamaCalculator {
 
     /// Only one canonical formula is available to the app. Alternative textual
     /// readings remain bibliography, not switchable user-facing models.
-    public static func formulas(for id: String, method: SahamaMethod = .balabhadra) -> [SahamaFormula] {
-        guard method == .balabhadra, let canonical = SahamaCatalog.definition(id:id)?.id,
+    public static func formulas(for id: String) -> [SahamaFormula] {
+        guard let canonical = SahamaCatalog.definition(id:id)?.id,
               let formula = canonicalFormulas[canonical] else { return [] }
         return [formula]
     }
 
-    public static func calculate(context: SahamaChartContext, method: SahamaMethod = .balabhadra) -> [SahamaCalculation] {
-        let solver = Solver(context:context,method:method)
+    public static func calculate(context: SahamaChartContext) -> [SahamaCalculation] {
+        let solver = Solver(context:context)
         return SahamaCatalog.classical.map { solver.solve($0.id) }
     }
-    public static func calculate(id: String, context: SahamaChartContext,
-                                 method: SahamaMethod = .balabhadra) -> SahamaCalculation {
-        Solver(context:context,method:method).solve(id)
+    public static func calculate(id: String, context: SahamaChartContext) -> SahamaCalculation {
+        Solver(context:context).solve(id)
     }
     private enum Failure: Error {
         case unavailable(String)
@@ -241,10 +240,9 @@ public enum SahamaCalculator {
     }
     private final class Solver {
         let context: SahamaChartContext
-        let method: SahamaMethod
         var cache: [String:SahamaCalculation] = [:]
         var visiting = Set<String>()
-        init(context: SahamaChartContext, method: SahamaMethod) { self.context=context; self.method=method }
+        init(context: SahamaChartContext) { self.context=context }
         func solve(_ requested: String) -> SahamaCalculation {
             guard let definition=SahamaCatalog.definition(id:requested) else {
                 let unknown=SahamaDefinition(id:requested,sanskritName:requested,aliases:[],croatianMeaning:"Sahama",
@@ -255,17 +253,15 @@ public enum SahamaCalculator {
             if let result=cache[id] { return result }
             guard !visiting.contains(id) else { return failed(definition,"Kružna ovisnost: \(id).") }
             visiting.insert(id); defer { visiting.remove(id) }
-            if method == .compatibility { return compatibility(definition) }
-            guard method == .balabhadra else { return failed(definition,"Aktivna je jedinstvena Balabhadrina metoda.") }
             guard let formula=canonicalFormulas[id] else {
                 return failed(definition,id == "Ushtra" ? "Nerazjašnjen referentni stupanj Jarca (Hāyanaratna 4.3, str. 385, bilj. 33)." : "Formula nije verificirana.")
             }
             do {
                 let expression=context.isDay ? formula.dayExpression : formula.nightExpression
-                let (longitude,correction)=try evaluate(expression)
+                let (longitude,correction,inputs)=try evaluate(expression)
                 guard longitude.isFinite else { throw Failure.unavailable("Longituda nije konačan broj.") }
                 let result=SahamaCalculation(definition:definition,formula:formula,longitude:Astro.normalize(longitude),
-                    verification:formula.verification,appliedCorrection:correction,dependencies:expression.dependencies,
+                    verification:formula.verification,appliedCorrection:correction,inputs:inputs,dependencies:expression.dependencies,
                     error:nil,sourceReferences:formula.sourceReferences)
                 cache[id]=result; return result
             } catch {
@@ -277,27 +273,6 @@ public enum SahamaCalculator {
                 appliedCorrection:0,dependencies:formula?.dependencies ?? [],error:error,
                 sourceReferences:formula?.sourceReferences ?? definition.sourceReferences)
             cache[definition.id]=result; return result
-        }
-        func compatibility(_ definition: SahamaDefinition) -> SahamaCalculation {
-            let oldID: String
-            switch definition.id {
-            case "Yashas":oldID="Yasha"
-            case "Suta":oldID="Putra"
-            case "Shastra":oldID="Sastra"
-            case "Shraddha":oldID="Sraddha"
-            case "Prapti":oldID="Labha"
-            default:oldID=definition.id
-            }
-            guard Sahams.order.contains(oldID) else { return failed(definition,"Postojeća metoda ne definira ovu sahamu.") }
-            do {
-                let values=try Sahams.calculate(ascendant:context.chart.ascendantLongitude,positions:context.chart.positions,
-                    isDay:context.isDay,convention:.parasharaLight,houseCusps:context.houseCusps)
-                let source=SahamaSourceReference(id:"app-pl9-existing20",work:"Postojeća aplikacija / PL9",author:"Jyotish",
-                    chapter:"Sahams.parasharaLight",passage:"Postojećih 20 formula")
-                let result=SahamaCalculation(definition:definition,formula:nil,longitude:values[oldID],verification:.documentedVariant,
-                    appliedCorrection:0,dependencies:[],error:nil,sourceReferences:[source])
-                cache[definition.id]=result; return result
-            } catch { return failed(definition,error.localizedDescription) }
         }
         func point(_ point: SahamaPoint) throws -> Double {
             let value: Double
@@ -324,14 +299,16 @@ public enum SahamaCalculator {
             guard value.isFinite else { throw Failure.unavailable("Nekonačna koordinata.") }
             return Astro.normalize(value)
         }
-        func evaluate(_ expression: SahamaExpression) throws -> (Double,Double) {
+        func evaluate(_ expression: SahamaExpression) throws -> (Double,Double,[Double]) {
             switch expression {
-            case .point(let value):return (try point(value),0)
+            case .point(let value):
+                let x = try point(value)
+                return (x,0,[x])
             case .arc(let a,let b,let c,let correction):
                 let first=try point(a),second=try point(b),reference=try point(c)
                 let inside=Astro.normalize(reference-second)<=Astro.normalize(first-second)
                 let addition: Double=correction == .directedArc && !inside ? 30:0
-                return (Astro.normalize(first-second+reference+addition),addition)
+                return (Astro.normalize(first-second+reference+addition),addition,[first,second,reference])
             case .ifHouseLord(let house,let planet,let yes,let no):
                 guard context.chart.ascendantLongitude.isFinite else { throw Failure.unavailable("Nevaljana lagna.") }
                 let name=Astro.signLords[(context.chart.ascendantSign+house-1)%12]

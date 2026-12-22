@@ -50,7 +50,7 @@ public enum PlanetaryStrength {
         [(7,"Mars"),(11,"Venera"),(19,"Merkur"),(24,"Jupiter"),(30,"Saturn")],
         [(12,"Jupiter"),(17,"Venera"),(21,"Merkur"),(26,"Mars"),(30,"Saturn")],
         [(7,"Merkur"),(14,"Jupiter"),(22,"Venera"),(26,"Saturn"),(30,"Mars")],
-        [(7,"Venera"),(13,"Merkur"),(20,"Jupiter"),(25,"Mars"),(30,"Saturn")],
+        [(7,"Merkur"),(13,"Venera"),(20,"Jupiter"),(25,"Mars"),(30,"Saturn")],
         [(12,"Venera"),(16,"Jupiter"),(19,"Merkur"),(28,"Mars"),(30,"Saturn")]
     ]
     // Aries starts with Mars; the Chaldean sequence continues through all 36
@@ -59,7 +59,7 @@ public enum PlanetaryStrength {
     private static let masculine: Set<String> = ["Sunce", "Mars", "Jupiter"]
     private static let feminineHouses: Set<Int> = [1, 2, 3, 7, 8, 9]
     private static let joyHouse = ["Sunce": 9, "Mjesec": 3, "Mars": 6, "Merkur": 1,
-                                  "Jupiter": 11, "Venera": 12, "Saturn": 12]
+                                  "Jupiter": 11, "Venera": 5, "Saturn": 12]
 
     /// All seven classical planets in a fixed display order. Nodes have no
     /// Panchavargiya/Harsha scores. Chart positions may contain the nodes, but
@@ -122,10 +122,9 @@ public enum PlanetaryStrength {
         )
     }
 
-    /// Validated callers supply a Rashi sign and a degree in 0..<30. PL9
-    /// assigns the exact end of a Hudda to the preceding term.
+    // Hāyanaratna 2.5, half-open terms.
     static func huddaLord(sign: Int, degree: Double) -> String {
-        bounds[sign].first(where: { degree <= $0.0 })!.1
+        bounds[sign].first(where: { degree < $0.0 })!.1
     }
 
     /// Validated callers supply a sign and a degree in 0..<30. These are

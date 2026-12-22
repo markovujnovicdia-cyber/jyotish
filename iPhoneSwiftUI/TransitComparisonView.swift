@@ -8,7 +8,7 @@ public struct TransitComparisonView: View {
     private let date: Date
     private let zoneID: String
     private let comparison: Result<[TransitRow], Error>
-    @State private var reference: TransitReference = .lagna
+    @State private var reference: TransitReference = .moon
     @State private var importantOnly = false
 
     public init(natal: Chart, transit: Chart, date: Date, zoneID: String) {
@@ -60,7 +60,7 @@ public struct TransitComparisonView: View {
                 }
             }
             .font(.subheadline.weight(.semibold))
-            TransitOverlayChart(natal: natal, rows: rows, referenceSign: referenceSign(), reference: reference)
+            TransitOverlayChart(natal: natal, rows: rows.filter { !importantOnly || $0.highlighted }, referenceSign: referenceSign(), reference: reference)
                 .frame(maxWidth: 440)
                 .frame(maxWidth: .infinity)
                 .accessibilityIdentifier("transit-overlay-chart")

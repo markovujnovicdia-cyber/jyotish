@@ -77,16 +77,14 @@ final class ShadbalaTests: XCTestCase {
     }
 
     func testHoraAndParashariDrekkanaAtSegmentBoundaries() {
-        for (longitude, sign) in [(0.0, 4), (14.999999, 4), (15.0, 5), (15.000001, 3), (29.999999, 3),
+        for (longitude, sign) in [(0.0, 4), (14.999999, 4), (15.0, 3), (15.000001, 3), (29.999999, 3),
                                   (30.0, 3), (44.999999, 3), (45.0, 4), (59.999999, 4)] {
             XCTAssertEqual(Shadbala.vargaSign(longitude: longitude, division: 2), sign)
         }
-        // Documented PL9 endpoint defect, not a conventional Hora rule:
-        // exactly 15 degrees of every odd sign maps to Virgo.
         for sign in stride(from: 0, to: 12, by: 2) {
             let endpoint = Double(sign) * 30 + 15
             XCTAssertEqual(Shadbala.vargaSign(longitude: endpoint - 0.000001, division: 2), 4)
-            XCTAssertEqual(Shadbala.vargaSign(longitude: endpoint, division: 2), 5)
+            XCTAssertEqual(Shadbala.vargaSign(longitude: endpoint, division: 2), 3)
             XCTAssertEqual(Shadbala.vargaSign(longitude: endpoint + 0.000001, division: 2), 3)
         }
         for (longitude, sign) in [(0.0, 0), (9.999999, 0), (10.0, 4), (20.0, 8),
@@ -95,12 +93,12 @@ final class ShadbalaTests: XCTestCase {
         }
     }
 
-    func testPL9CompatibilityTrimsamsaEndpointsCloseThePrecedingSegment() {
-        for (longitude, sign) in [(0.0, 0), (4.999999, 0), (5.0, 0), (5.000001, 10),
-                                  (10.0, 10), (10.000001, 8), (18.0, 8), (18.000001, 2),
-                                  (25.0, 2), (25.000001, 6), (29.999999, 6), (30.0, 1),
-                                  (35.0, 1), (35.000001, 5), (42.0, 5), (42.000001, 11),
-                                  (50.0, 11), (50.000001, 9), (55.0, 9), (55.000001, 7),
+    func testTrimsamsaEndpointsOpenNextSegment() {
+        for (longitude, sign) in [(0.0, 0), (4.999999, 0), (5.0, 10), (5.000001, 10),
+                                  (10.0, 8), (10.000001, 8), (18.0, 2), (18.000001, 2),
+                                  (25.0, 6), (25.000001, 6), (29.999999, 6), (30.0, 1),
+                                  (35.0, 5), (35.000001, 5), (42.0, 11), (42.000001, 11),
+                                  (50.0, 9), (50.000001, 9), (55.0, 7), (55.000001, 7),
                                   (59.999999, 7)] {
             XCTAssertEqual(Shadbala.vargaSign(longitude: longitude, division: 30), sign)
         }
@@ -142,14 +140,14 @@ final class ShadbalaTests: XCTestCase {
         XCTAssertEqual(value.saptaVargaja, 180)
     }
 
-    func testPL9CompatibilityMoolatrikonaUsesStrictOpenLimits() {
+    func testMoolatrikonaIncludesStart() {
         // This is specifically PL9 Saptavargaja, not general dignity/status.
         let intervals: [(String, Double, Double)] = [
             ("Sunce", 120, 140), ("Mars", 0, 12), ("Merkur", 165, 170),
             ("Jupiter", 240, 250), ("Venera", 180, 195), ("Saturn", 300, 320)
         ]
         for (planet, lower, upper) in intervals {
-            for (longitude, expected) in [(lower, 30.0), (lower + 0.000001, 45.0),
+            for (longitude, expected) in [(lower, 45.0), (lower + 0.000001, 45.0),
                                            (upper - 0.000001, 45.0), (upper, 30.0)] {
                 var positions = syntheticPositions()
                 positions[planet] = PlanetPosition(name: planet, longitude: longitude, speed: 1)
@@ -159,10 +157,8 @@ final class ShadbalaTests: XCTestCase {
         }
     }
 
-    func testPL9CompatibilityMoonTaurusFirstThreeDegreesHaveZeroD1AwardOnly() {
-        // The comparison spec explicitly identifies this as a PL9 defect.
-        // It must remain visible in tests rather than masquerade as dignity.
-        for (longitude, expected) in [(30.0, 0.0), (32.999999, 0.0), (33.0, 0.0),
+    func testMoonInTaurusUsesNormalDignities() {
+        for (longitude, expected) in [(30.0, 3.75), (32.999999, 3.75), (33.0, 45.0),
                                        (33.000001, 45.0), (59.999999, 45.0)] {
             var positions = syntheticPositions()
             positions["Mjesec"] = PlanetPosition(name: "Mjesec", longitude: longitude, speed: 1)
@@ -186,13 +182,9 @@ final class ShadbalaTests: XCTestCase {
     }
 
     func testPL9PrintedRankRoundsOnlyTheRankingKeyAndPreservesSelectionSwaps() {
-        // Unequal precise ratios can tie once rounded. The first remaining
-        // planet wins, even if its precise ratio is slightly lower.
         XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [1.491, 1.494, 1.50]), [3, 2, 1])
-        // Moving the maximum to first place also moves the first tied planet
-        // behind its peer: selection swaps are deliberately not a stable sort.
-        XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [1.00, 1.00, 2.00]), [3, 2, 1])
-        XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [2.00, 1.491, 1.494]), [1, 2, 3])
+        XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [1.00, 1.00, 2.00]), [2, 3, 1])
+        XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [2.00, 1.491, 1.494]), [1, 3, 2])
         XCTAssertEqual(Shadbala.printedRanks(requiredRatios: [1.00, 1.00, 1.00]), [1, 2, 3])
     }
 

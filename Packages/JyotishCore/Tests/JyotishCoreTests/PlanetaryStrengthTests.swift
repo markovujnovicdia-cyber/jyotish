@@ -112,16 +112,16 @@ final class PlanetaryStrengthTests: XCTestCase {
         XCTAssertEqual(try Varsheshwara.bala(planet: "Merkur", longitude: 248).kshetra, 15)
     }
 
-    func testPL9HuddaBoundsKeepTheirOwnerAtTheExactUpperBoundary() throws {
+    func testHaddaBoundaryStartsNewTerm() throws {
         let base = ["Jupiter": 122.0, "Saturn": 342.0]
-        for (longitude, expected) in [(115.999999, 7.5), (116.0, 7.5), (116.000001, 11.25)] {
+        for (longitude, expected) in [(115.999999, 7.5), (116.0, 11.25), (116.000001, 11.25)] {
             var values = base
             values["Mjesec"] = longitude
             let chart = synthetic(values)
             XCTAssertEqual(try PlanetaryStrength.panchavargiya(planet: "Mjesec", positions: chart.positions).hadda, expected)
         }
-        for (longitude, expected) in [(43.999999, 15.0), (44.0, 15.0), (44.000001, 3.75),
-                                       (65.999999, 15.0), (66.0, 15.0), (66.000001, 3.75)] {
+        for (longitude, expected) in [(43.999999, 15.0), (44.0, 3.75), (44.000001, 3.75),
+                                       (65.999999, 15.0), (66.0, 3.75), (66.000001, 3.75)] {
             var values = base
             values["Merkur"] = longitude
             let chart = synthetic(values)
@@ -139,7 +139,7 @@ final class PlanetaryStrengthTests: XCTestCase {
 
     func testHarshaJoyHousesGenderAndDayNightComponents() throws {
         let chart = synthetic(["Sunce": 240, "Mjesec": 60, "Mars": 150, "Merkur": 0,
-                               "Jupiter": 300, "Venera": 330, "Saturn": 330])
+                               "Jupiter": 300, "Venera": 120, "Saturn": 330])
         let day = try PlanetaryStrength.calculate(chart: chart, isDaytime: true)
         let night = try PlanetaryStrength.calculate(chart: chart, isDaytime: false)
         XCTAssertEqual(day.map { $0.harsha.first }, [5,5,5,5,5,5,5])

@@ -138,18 +138,16 @@ final class SahamaCalculatorTests: XCTestCase {
         XCTAssertEqual(SahamaCalculator.calculate(context: context()).count, 75)
     }
 
-    func testCompatibilityBoundaryPreservesEveryExistingValueWithoutFillingUnknowns() throws {
-        let c=context()
-        let old=try Sahams.calculate(ascendant:c.chart.ascendantLongitude,positions:c.chart.positions,isDay:true,
-            convention:.parasharaLight,houseCusps:c.houseCusps)
-        let names=["Punya":"Punya","Vidya":"Vidya","Yashas":"Yasha","Mitra":"Mitra","Vivaha":"Vivaha",
-                   "Preeti":"Preeti","Suta":"Putra","Karma":"Karma","Vyapara":"Vyapara","Artha":"Artha",
-                   "Roga":"Roga","Matri":"Matri","Pitri":"Pitri","Bandhu":"Bandhu","Bhratri":"Bhratri",
-                   "Rajya":"Rajya","Shastra":"Sastra","Shraddha":"Sraddha","Paradesa":"Paradesa","Prapti":"Labha"]
-        for (canonical,legacy) in names {
-            let result=SahamaCalculator.calculate(id:canonical,context:c,method:.compatibility)
-            XCTAssertEqual(result.longitude,old[legacy],canonical)
+    func testEachResolvedArcCanBeReproducedFromDisplayedInputs() throws {
+        for day in [true, false] {
+            let chart = context(day: day)
+            for row in SahamaCalculator.calculate(context: chart) {
+                XCTAssertEqual(row, SahamaCalculator.calculate(id: row.id, context: chart))
+                if row.inputs.count == 1 { XCTAssertEqual(row.longitude, row.inputs.first); continue }
+                XCTAssertEqual(row.inputs.count, 3)
+                let x = row.inputs
+                XCTAssertEqual(row.longitude, Astro.normalize(x[0] - x[1] + x[2] + row.appliedCorrection))
+            }
         }
-        XCTAssertNil(SahamaCalculator.calculate(id:"Guru",context:c,method:.compatibility).longitude)
     }
 }

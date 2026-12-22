@@ -41,18 +41,64 @@ final class PersonStore: ObservableObject {
     @Published private(set) var people: [Person] = []
     @Published var storageError: String?
     private let defaults: UserDefaults
-    private let key = "people.v2"
+    private var key = "people.v3"
+    private var blocked = false
+    private var sourceKey: String?
+    private var original: Data?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        guard let data = defaults.data(forKey: key) ?? defaults.data(forKey: "people") else { return }
-        do {
-            let decoded = try JSONDecoder().decode([Person].self, from: data)
-            for person in decoded { try person.validate() }
-            people = decoded
-        } catch {
-            storageError = "Spremljene podatke nije moguće otvoriti. Izvorni zapis je sačuvan: \(error.localizedDescription)"
+        if let active = defaults.string(forKey: "people.active"), active.hasPrefix("people.recovered.") {
+            key = active
         }
+        guard let source = [key, "people.v2", "people"].first(where: { defaults.object(forKey: $0) != nil }) else { return }
+        sourceKey = source
+        original = defaults.data(forKey: source)
+        guard let data = original, let rows = try? JSONSerialization.jsonObject(with: data) as? [Any] else {
+            blocked = true
+            storageError = "Zapis osoba nije čitljiv. Spremanje je zaključano. Sačuvan je izvornik."
+            return
+        }
+        var ids = Set<UUID>()
+        for row in rows {
+            guard let p = try? Self.decode(row), ids.insert(p.id).inserted else { continue }
+            people.append(p)
+        }
+        blocked = people.count != rows.count
+        if blocked {
+            storageError = "Izdvojeno je \(people.count) od \(rows.count) osoba. Izvornik je zaključan."
+        } else if source != key {
+            do { try persist(people) } catch { storageError = error.localizedDescription }
+        }
+    }
+
+    private static func decode(_ row: Any) throws -> Person {
+        guard let object = row as? [String: Any] else { throw InputError.message("Nečitljiva osoba.") }
+        let person = try JSONDecoder().decode(Person.self, from: JSONSerialization.data(withJSONObject: object))
+        try person.validate()
+        return person
+    }
+
+    var recoveryData: Data? { blocked ? original : nil }
+    func exportValid() throws -> Data { try JSONEncoder().encode(people) }
+
+    func recover() throws {
+        guard blocked, !people.isEmpty, let data = original, let sourceKey,
+              defaults.data(forKey: sourceKey) == data else { throw InputError.message("Oporavak nije moguć.") }
+        let backup = "people.backup." + UUID().uuidString
+        defaults.set(data, forKey: backup)
+        guard defaults.data(forKey: backup) == data else { throw InputError.message("Kopija nije potvrđena.") }
+        // Never overwrite the damaged key, including damaged v3 data.
+        let destination = "people.recovered." + UUID().uuidString
+        let valid = try exportValid()
+        defaults.set(valid, forKey: destination)
+        guard defaults.data(forKey: destination) == valid else { throw InputError.message("Provjera oporavka nije uspjela.") }
+        defaults.set(destination, forKey: "people.active")
+        key = destination
+        self.sourceKey = destination
+        original = valid
+        blocked = false
+        storageError = nil
     }
 
     func save(_ person: Person) throws {
@@ -71,7 +117,12 @@ final class PersonStore: ObservableObject {
     }
 
     private func persist(_ updated: [Person]) throws {
+        guard !blocked, defaults.data(forKey: key) == (sourceKey == key ? original : nil) else {
+            throw InputError.message("Spremanje je zaključano radi zaštite izvornih podataka.")
+        }
         let data = try JSONEncoder().encode(updated)
+        sourceKey = key
+        original = data
         defaults.set(data, forKey: key)
         people = updated
         storageError = nil
@@ -87,20 +138,49 @@ struct CalculationRequest: Hashable, Sendable {
     let kind: CalculationKind
     let year: Int
     let referenceDate: Date
+    var sahamaMonth: Int? = nil
 }
 
-/// One chart's PL9-profile presentation, computed off the UI thread. A monthly
-/// chart gets its own report rather than reusing the annual chart's formations.
 struct TajikaChartReport: Equatable, Sendable {
-    let activeYogas: [TajikaYogaGroup]
-    let ithasala: [TajikaRelation]
-    let isarapha: [TajikaRelation]
+    struct Pair: Identifiable, Equatable, Sendable {
+        let relation: TajikaRelation
+        let details: [String]
+        let labels: [String]
+        var id: String { relation.id }
+    }
+    let pairs: [Pair]
+    let global: [String]
 
-    init(chart: Chart) throws {
-        activeYogas = try Tajika.activeYogas(positions: chart.positions, ascendantSign: chart.ascendantSign,
-                                            speedConvention: .ephemeris, aspectConvention: .parasharaLight)
-        ithasala = try Tajika.ithasala(positions: chart.positions, aspectConvention: .parasharaLight)
-        isarapha = try Tajika.isarapha(positions: chart.positions, aspectConvention: .parasharaLight)
+    init(chart: Chart, isDay: Bool) throws {
+        let context = SahamaChartContext(chart: chart, isDay: isDay)
+        var rows: [Pair] = []
+        var general: [String] = []
+        func description(_ p: PlanetPosition) -> String {
+            let houses = (1...12).filter { Astro.signLords[(chart.ascendantSign + $0 - 1) % 12] == p.name }
+            return "\(p.name) · \(AstroMath.position(p.longitude)) · \(String(format: "%.5f", p.speed))°/dan · vlada kućama " + houses.map(String.init).joined(separator: ", ")
+        }
+        for (i, name) in Tajika.planets.enumerated() {
+            let checks = SahamaYogaEngine.evaluate(context: context, sahamaLord: name)
+            if i == 0 { general = checks.filter { $0.counterpart == nil && $0.isConfirmedActive && $0.participants.count == 7 }.map(\.name) }
+            guard let a = chart.positions[name] else { throw TajikaError.missingPlanet(name) }
+            for other in Tajika.planets.dropFirst(i + 1) {
+                guard let b = chart.positions[other] else { throw TajikaError.missingPlanet(other) }
+                let r = try Tajika.relation(a, b)
+                let active = checks.filter { $0.counterpart == other && $0.found == true }
+                guard r.aspect != nil || !active.isEmpty else { continue }
+                var details = [description(a), description(b)]
+                details.append(r.isExact ? "Egzaktno" : r.isApplying ? "Približavanje" : r.isSeparating ? "Udaljavanje" : "Bez relativnog gibanja prema aspektu")
+                if r.aspect != nil && !r.withinOrb { details.append("Izvan zajedničkog orbisa") }
+                for check in active {
+                    let source = check.sourceReferences.first?.chapter ?? "3"
+                    let helper = check.helpers.joined(separator: ", ")
+                    details.append("\(check.name) \(helper) · Hāyanaratna \(source)\n" + (check.note ?? ""))
+                }
+                rows.append(Pair(relation: r, details: details, labels: active.map(\.name)))
+            }
+        }
+        pairs = rows
+        global = general
     }
 }
 
@@ -121,32 +201,29 @@ struct CalculationOutput: Sendable {
     let annualStrength: [PlanetaryStrengthRow]
     let monthlyStrength: [Int: [PlanetaryStrengthRow]]
     let usesSwissGeometry: Bool
-    var natalSahamas: SahamaAnalysisReport? = nil
-    var annualSahamas: SahamaAnalysisReport? = nil
-    var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
+    var sahamas: [SahamaCalculation] = []
+    var sahamaDay = false
     var natalYogas: [NatalYogaResult] = []
     var tithiPravesha: TithiPraveshaReport? = nil
 }
 
 enum NativeCalculations {
-    // The existing ephemeris and PL9 return calculations stay fixed. The
-    // expanded Sahama pipeline uses one Balabhadra method, without selectors.
-    static let pl9TimeConvention = EphemerisTimeConvention.parasharaLight2000
+    static let timeModel = EphemerisTimeConvention.currentSwiss
     static func calculate(_ request: CalculationRequest) throws -> CalculationOutput {
         try Task.checkCancellation()
         let person = request.person
-        let timeConvention = pl9TimeConvention
+        let timeConvention = timeModel
         let vimshottariYear = VimshottariYearConvention.julian
         try person.validate()
         let usesSwissGeometry = abs(person.latitude) > 65
         let natal: Chart
         if usesSwissGeometry {
             natal = try Ephemeris.chartWithSwissGeometry(date: person.birthDate, latitude: person.latitude,
-                                                        longitude: person.longitude, nodeConvention: .meanTropicalTrueAyanamsa,
+                                                        longitude: person.longitude, nodeConvention: .swissSidereal,
                                                         timeConvention: timeConvention)
         } else {
             natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude,
-                                       nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+                                       nodeConvention: .swissSidereal, timeConvention: timeConvention)
         }
         try Task.checkCancellation()
         var special: NatalSpecialPoints?
@@ -162,21 +239,20 @@ enum NativeCalculations {
         var shadbalaError: String?
         var annualStrength: [PlanetaryStrengthRow] = []
         var monthlyStrength: [Int: [PlanetaryStrengthRow]] = [:]
-        var natalSahamas: SahamaAnalysisReport?
-        var annualSahamas: SahamaAnalysisReport?
-        var monthlySahamas: [Int: SahamaAnalysisReport] = [:]
+        var sahamas: [SahamaCalculation] = []
+        var sahamaDay = false
         var natalYogas: [NatalYogaResult] = []
         var tithiPravesha: TithiPraveshaReport?
-        let needsSahamas = [.natal, .annual, .masa].contains(request.kind)
-        let natalSahamaContext = needsSahamas ? try sahamaContext(chart: natal, person: person) : nil
+        func lots(_ chart: Chart) throws {
+            let context = try sahamaContext(chart: chart, person: person)
+            sahamaDay = context.isDay
+            sahamas = SahamaCalculator.calculate(context: context)
+        }
         switch request.kind {
         case .natal:
             natalYogas = try NatalYoga.calculate(chart: natal)
-            if let context = natalSahamaContext {
-                natalSahamas = try SahamaAnalysisEngine.analyze(context: context, natalContext: context,
-                                                               frame: .natal, calculateTiming: false)
-            }
-            special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeConvention: timeConvention)
+            if request.sahamaMonth != nil { try lots(natal) }
+            special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeZone: TimeZone(identifier: person.timeZone), timeConvention: timeConvention)
             do {
                 natalShadbala = try Shadbala.calculate(chart: natal, latitude: person.latitude,
                                                       longitude: person.longitude, timeConvention: timeConvention)
@@ -195,76 +271,36 @@ enum NativeCalculations {
             annual = try Annual.calculate(
                 birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
                 year: request.year, birthTimeZone: TimeZone(identifier: person.timeZone)!,
-                tajikaConvention: .parasharaLight, muddaYearConvention: .fixedGregorianYear,
-                sahamsConvention: .parasharaLight, nodeConvention: .meanTropicalTrueAyanamsa,
-                timeConvention: timeConvention, varsheshwaraConvention: .parasharaLight,
-                panchavargiyaConvention: .tajika, muddaCoverage: .completeFinalPeriod
+                timeConvention: timeConvention, varsheshwaraConvention: .signAspect,
+                panchavargiyaConvention: .tajika
             )
             try Task.checkCancellation()
             if let annual {
-                annualTajika = try TajikaChartReport(chart: annual.chart)
+                annualTajika = try TajikaChartReport(chart: annual.chart, isDay: annual.isDay)
                 annualStrength = try PlanetaryStrength.calculate(chart: annual.chart, isDaytime: annual.isDay)
-                let context = try sahamaContext(chart: annual.chart, person: person,
-                    yearLord: annual.varsheshwara.winner?.planet, munthaLord: annual.munthaLord,
-                    isDay: annual.isDay)
-                annualSahamas = try SahamaAnalysisEngine.analyze(context: context,
-                    natalContext: natalSahamaContext, frame: .annual, periodEnd: annual.nextReturnDate,
-                    periods: annual.muddaDasha)
+                if request.kind == .annual && request.sahamaMonth != nil { try lots(annual.chart) }
             }
-            if let annual, let sun = natal.positions["Sunce"] {
+            if request.kind == .masa, let annual, let sun = natal.positions["Sunce"] {
                 let allMonths = try Annual.masa(natalSunLongitude: sun.longitude, annualJulianDay: annual.chart.julianDay, latitude: person.latitude, longitude: person.longitude,
-                                         nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention,
+                                         nodeConvention: .swissSidereal, timeConvention: timeConvention,
                                          annualContext: annual)
-                var activations: [String: [SahamaMonthlyActivation]] = [:]
-                for month in allMonths {
+                months = allMonths
+                for month in months {
                     try Task.checkCancellation()
-                    let context = try sahamaContext(chart: month.chart, person: person,
-                        yearLord: annual.varsheshwara.winner?.planet, munthaLord: month.munthaLord)
-                    let monthlyValues = SahamaCalculator.calculate(context: context)
-                    let annualValues = Dictionary(uniqueKeysWithValues: (annualSahamas?.rows ?? []).map { ($0.id, $0) })
-                    for value in monthlyValues {
-                        guard let monthlyLongitude = value.longitude,
-                              let annualRow = annualValues[value.id], let annualLongitude = annualRow.calculation.longitude,
-                              let annualLord = annualRow.lord else { continue }
-                        let monthlyLord = Astro.signLords[Int(monthlyLongitude / 30)]
-                        guard let yearLordPoint = month.chart.positions[annualLord],
-                              let monthLordPoint = month.chart.positions[monthlyLord] else { continue }
-                        activations[value.id, default: []].append(SahamaMonthlyActivation(
-                            monthNumber: month.monthNumber, date: month.returnDate,
-                            monthlyLongitude: monthlyLongitude, annualLongitude: annualLongitude,
-                            annualLord: annualLord, monthlyLord: monthlyLord,
-                            annualLordHouse: Astro.house(sign: yearLordPoint.signIndex, ascendantSign: month.chart.ascendantSign),
-                            monthlyLordHouse: Astro.house(sign: monthLordPoint.signIndex, ascendantSign: month.chart.ascendantSign),
-                            annualLordLongitude: yearLordPoint.longitude, monthlyLordLongitude: monthLordPoint.longitude,
-                            annualPointAspects: try SahamaAspectEngine.analyze(positions: month.chart.positions,
-                                targetLongitude: annualLongitude, targetLord: annualLord)))
-                    }
-                }
-                annualSahamas?.monthlyActivations = activations
-                if request.kind == .masa { months = allMonths }
-                for (index, month) in months.enumerated() {
-                    try Task.checkCancellation()
-                    monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart)
-                    monthlyStrength[month.monthNumber] = try PlanetaryStrength.calculate(
-                        chart: month.chart, isDaytime: Varsheshwara.parasharaLightDaytime(chart: month.chart))
-                    let context = try sahamaContext(chart: month.chart, person: person,
-                        yearLord: annual.varsheshwara.winner?.planet, munthaLord: month.munthaLord)
-                    var report = try SahamaAnalysisEngine.analyze(context: context,
-                        natalContext: natalSahamaContext, frame: .monthly,
-                        periodEnd: index + 1 < months.count ? months[index + 1].returnDate : annual.nextReturnDate,
-                        annualReport: annualSahamas, calculateTiming: false)
-                    report.monthlyActivations = activations
-                    monthlySahamas[month.monthNumber] = report
+                    let day = try Ephemeris.isDaytime(julianDay: month.chart.julianDay, latitude: person.latitude, longitude: person.longitude)
+                    monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart, isDay: day)
+                    monthlyStrength[month.monthNumber] = try PlanetaryStrength.calculate(chart: month.chart, isDaytime: day)
+                    if request.sahamaMonth == month.monthNumber { try lots(month.chart) }
                 }
             }
         case .transit:
             if usesSwissGeometry {
                 transit = try Ephemeris.chartWithSwissGeometry(date: request.referenceDate, latitude: person.latitude,
-                                                              longitude: person.longitude, nodeConvention: .meanTropicalTrueAyanamsa,
+                                                              longitude: person.longitude, nodeConvention: .swissSidereal,
                                                               timeConvention: timeConvention)
             } else {
                 transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude,
-                                              nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+                                              nodeConvention: .swissSidereal, timeConvention: timeConvention)
             }
         case .ashtakavarga:
             ashtakavarga = try Ashtakavarga.calculate(chart: natal)
@@ -272,7 +308,7 @@ enum NativeCalculations {
             tithiPravesha = try TithiPravesha.calculate(birthDate: person.birthDate,
                 latitude: person.latitude, longitude: person.longitude,
                 referenceDate: request.referenceDate, birthTimeZone: TimeZone(identifier: person.timeZone)!,
-                timeConvention: timeConvention, nodeConvention: .meanTropicalTrueAyanamsa)
+                timeConvention: timeConvention, nodeConvention: .swissSidereal)
         }
         try Task.checkCancellation()
         return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
@@ -280,7 +316,7 @@ enum NativeCalculations {
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,
                                  usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind),
-                                 natalSahamas: natalSahamas, annualSahamas: annualSahamas, monthlySahamas: monthlySahamas,
+                                 sahamas: sahamas, sahamaDay: sahamaDay,
                                  natalYogas: natalYogas, tithiPravesha: tithiPravesha)
     }
 
@@ -288,11 +324,11 @@ enum NativeCalculations {
                                       munthaLord: String? = nil, isDay: Bool? = nil) throws -> SahamaChartContext {
         let cusps = try abs(person.latitude) > 65
             ? Ephemeris.sripatiCuspsWithSwissGeometry(julianDay: chart.julianDay, latitude: person.latitude,
-                                                     longitude: person.longitude, timeConvention: pl9TimeConvention)
+                                                     longitude: person.longitude, timeConvention: timeModel)
             : Ephemeris.sripatiCusps(julianDay: chart.julianDay, latitude: person.latitude,
-                                     longitude: person.longitude, timeConvention: pl9TimeConvention)
+                                     longitude: person.longitude, timeConvention: timeModel)
         return try SahamaChartContext(chart: chart,
-            isDay: isDay ?? Varsheshwara.parasharaLightDaytime(chart: chart),
+            isDay: isDay ?? Ephemeris.isDaytime(julianDay: chart.julianDay, latitude: person.latitude, longitude: person.longitude),
             latitude: person.latitude, longitude: person.longitude, houseCusps: cusps,
             yearLord: yearLord, munthaLord: munthaLord)
     }
@@ -392,7 +428,7 @@ final class ReviewPeriodModel: ObservableObject {
             func resolve(_ date: Date) throws -> SolarPeriodSelection {
                 try SolarPeriod.resolve(referenceDate: clamped(date), birthDate: person.birthDate,
                     latitude: person.latitude, longitude: person.longitude, birthTimeZone: zone,
-                    timeConvention: NativeCalculations.pl9TimeConvention)
+                    timeConvention: NativeCalculations.timeModel)
             }
             let result: SolarPeriodSelection
             switch change {
@@ -402,12 +438,12 @@ final class ReviewPeriodModel: ObservableObject {
                 let current = try previous ?? resolve(anchor)
                 result = try SolarPeriod.select(year: year, monthNumber: current.monthNumber,
                     birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
-                    birthTimeZone: zone, timeConvention: NativeCalculations.pl9TimeConvention)
+                    birthTimeZone: zone, timeConvention: NativeCalculations.timeModel)
             case .month(let month):
                 let current = try previous ?? resolve(anchor)
                 result = try SolarPeriod.select(year: current.year, monthNumber: month,
                     birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
-                    birthTimeZone: zone, timeConvention: NativeCalculations.pl9TimeConvention)
+                    birthTimeZone: zone, timeConvention: NativeCalculations.timeModel)
             }
             try Task.checkCancellation()
             return result
@@ -432,7 +468,12 @@ final class ReviewPeriodModel: ObservableObject {
             // A newer change owns the visible selection and loading state.
         } catch {
             guard !Task.isCancelled, generation == token else { return }
-            self.error = error.localizedDescription
+            if case .date(let date) = change, date.timeIntervalSince1970.isFinite {
+                referenceDate = min(max(date, person.birthDate), BirthMoment.supportedDates.upperBound)
+                selection = nil
+                committedPerson = nil
+            }
+            self.error = "Solarno razdoblje · " + error.localizedDescription
         }
     }
 }

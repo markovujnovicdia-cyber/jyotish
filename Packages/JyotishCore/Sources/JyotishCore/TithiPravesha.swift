@@ -86,8 +86,8 @@ public enum TithiPravesha {
     public static func calculate(
         birthDate: Date, latitude: Double, longitude: Double, referenceDate: Date,
         birthTimeZone: TimeZone = TimeZone(secondsFromGMT: 0)!,
-        timeConvention: EphemerisTimeConvention = .parasharaLight2000,
-        nodeConvention: LunarNodeConvention = .meanTropicalTrueAyanamsa
+        timeConvention: EphemerisTimeConvention = .currentSwiss,
+        nodeConvention: LunarNodeConvention = .swissSidereal
     ) throws -> TithiPraveshaReport {
         guard birthDate.timeIntervalSince1970.isFinite, referenceDate.timeIntervalSince1970.isFinite,
               BirthMoment.supportedDates.contains(birthDate),

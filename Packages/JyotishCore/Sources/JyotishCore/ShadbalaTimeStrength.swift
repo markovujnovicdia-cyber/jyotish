@@ -13,8 +13,7 @@ public struct ShadbalaTimeComponents: Codable, Equatable, Sendable {
     public let ayana: Double
     public let yuddha: Double
     public var total: Double {
-        // PL9 prints Yuddha alongside these rows but does not add it to Kaala.
-        nataUnnata + paksha + tribhaga + varsha + maasa + vaara + hora + ayana
+        nataUnnata + paksha + tribhaga + varsha + maasa + vaara + hora + ayana + yuddha
     }
 }
 

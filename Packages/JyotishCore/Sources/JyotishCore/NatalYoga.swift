@@ -55,7 +55,10 @@ public enum NatalYoga {
         add("kemadruma", "Kemadruma", "Osamljenost i oskudna podrška.", moonSecond.isEmpty && moonTwelfth.isEmpty && !kemadrumaCancelled, ["Mjesec"], reference: moonReference)
         let adhi = occupants([6,7,8], reference: moonReference, pool: ["Merkur", "Jupiter", "Venera"])
         add("adhi_yoga", "Adhi", "Podrška i društveni položaj.", !adhi.isEmpty, adhi, reference: moonReference)
-        add("gajakesari", "Gaja Kesari", "Znanje i društveni ugled.", kendras.contains(c.house("Jupiter", reference: moonReference)), ["Mjesec", "Jupiter"], reference: moonReference)
+        let jupiterAngular = kendras.contains(c.house("Jupiter")) || kendras.contains(c.house("Jupiter", reference: moonReference))
+        let supported = ["Mjesec", "Merkur", "Venera"].contains { (c.sign($0) - c.sign("Jupiter")) % 6 == 0 }
+        let eligible = !c.isCombust("Jupiter") && !["pad", "neprijateljski"].contains(c.dignity("Jupiter"))
+        add("gajakesari", "Gaja Kesari", "Znanje i društveni ugled.", jupiterAngular && supported && eligible, ["Mjesec", "Jupiter"], reference: kendras.contains(c.house("Jupiter")) ? "Lagna" : moonReference)
         add("chandra_mangala", "Chandra Mangala", "Poduzetnost i stjecanje sredstava.", c.sameSign("Mjesec", "Mars"), ["Mjesec", "Mars"])
         let tenth = occupants([10], reference: moonReference, pool: planets.filter { $0 != "Mjesec" })
         add("amala_from_moon", "Amala", "Čestitost i trajan ugled.", tenth.count == 1 && c.isNaturalBenefic(tenth[0]), tenth, reference: moonReference)

@@ -78,16 +78,11 @@ final class SahamaYogaEngineTests: XCTestCase {
         XCTAssertEqual(unresolved.verification, .unverified)
     }
 
-    func testAllSixteenRemainVisibleAndCompatibilityDoesNotInventMissingFamilies() {
-        let input = context()
-        for method in [SahamaMethod.balabhadra, .compatibility] {
-            let rows = SahamaYogaEngine.evaluate(context: input, sahamaLord: "Merkur", method: method)
-            XCTAssertEqual(Set(rows.map(\.name)), Set(SahamaYogaEngine.names))
-            XCTAssertEqual(Set(rows.map(\.id)).count, rows.count)
-        }
-        let compat = SahamaYogaEngine.evaluate(context: input, sahamaLord: "Merkur", method: .compatibility)
-        XCTAssertTrue(compat.filter { $0.name == "Nakta" || $0.name == "Yamaya" }.allSatisfy { $0.found == nil })
-        XCTAssertTrue(compat.allSatisfy { !$0.isConfirmedActive })
+    func testAllSixteenRemainVisibleAndUnverifiedConditionsStayUnknown() {
+        let rows = SahamaYogaEngine.evaluate(context: context(), sahamaLord: "Merkur")
+        XCTAssertEqual(Set(rows.map(\.name)), Set(SahamaYogaEngine.names))
+        XCTAssertEqual(Set(rows.map(\.id)).count, rows.count)
+        XCTAssertTrue(rows.filter { $0.verification == .unverified }.allSatisfy { $0.found == nil })
         let missing = SahamaChartContext(chart: Chart(julianDay: 2451545, ascendantLongitude: 0, positions: [:]), isDay: true)
         let unavailable = SahamaYogaEngine.evaluate(context: missing, sahamaLord: "Mars")
         XCTAssertEqual(unavailable.count, 16)

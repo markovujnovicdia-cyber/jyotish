@@ -25,13 +25,9 @@ public enum SahamaYogaEngine {
         "Duparikutha", "Duttota", "Tambira", "Kutta", "Durupha"
     ]
 
-    /// Classical source definitions are distinct from the original app's PL9
-    /// compatibility model. The latter is forwarded unchanged and is not
-    /// represented as classical proof. All sixteen families remain observable,
-    /// including unresolved families with a nil rather than false result.
     public static func evaluate(
         context: SahamaChartContext, sahamaLord: String,
-        relevantHouse: Int? = nil, method: SahamaMethod = .balabhadra
+        relevantHouse: Int? = nil
     ) -> [SahamaYogaAssessment] {
         let positions = context.chart.positions
         guard Tajika.planets.contains(sahamaLord),
@@ -43,10 +39,6 @@ public enum SahamaYogaEngine {
             return names.map { make($0, lord: sahamaLord, found: nil,
                                     note: "Nedostaju valjani planetarni podaci.") }
         }
-        if method == .compatibility {
-            return compatibility(context: context, lord: sahamaLord, relevantHouse: relevantHouse)
-        }
-
         let houses = Dictionary(uniqueKeysWithValues: Tajika.planets.map { name in
             (name, Astro.house(sign: positions[name]!.signIndex,
                               ascendantSign: context.chart.ascendantSign))
@@ -75,7 +67,7 @@ public enum SahamaYogaEngine {
                 case "Ithasala":
                     // This is a sufficient present/perfected condition. The
                     // source's future applications require a separate forecast.
-                    found = applying ? true : nil
+                    found = applying
                     if !applying { note = "Tekuća/dovršena veza nije potvrđena; buduća varijanta nije određena. " + ownOrbPolicy }
                 case "Isarapha":
                     found = relation.isarapha
@@ -90,29 +82,40 @@ public enum SahamaYogaEngine {
                 case "Manau":
                     if applying, let fast = relation.faster {
                         helpers = ["Mars", "Saturn"].filter { name in
-                            guard name != fast.name else { return false }
+                            guard !pair.contains(name), abs(positions[name]!.speed) < abs(fast.speed) else { return false }
                             let point = positions[name]!
                             let separation = (fast.signIndex - point.signIndex + 12) % 12
                             return [0, 3, 6, 9].contains(separation)
                                 && abs(point.degree - fast.degree) <= Tajika.deeptamsha[name]!
                         }
-                        if !helpers.isEmpty { found = true }
-                    }
+                        found = !helpers.isEmpty
+                    } else { found = false }
                     note = "Dokazan dovoljan uvjet: glavna Ithasala i neprijateljski kontakt Marsa/Saturna unutar njegova orbisa."
                 case "Kambula":
                     if applying, !pair.contains("Mjesec"),
-                       currentRelation(positions["Mjesec"]!, principal).ithasala == true,
-                       currentRelation(positions["Mjesec"]!, other).ithasala == true {
+                       (currentRelation(positions["Mjesec"]!, principal).ithasala == true ||
+                       currentRelation(positions["Mjesec"]!, other).ithasala == true) {
                         found = true; helpers = ["Mjesec"]
                     }
-                    note = "Strukturni uvjet s Mjesečevom vezom prema obama planetima; ne određuje šesnaest kvalitativnih podvrsta."
+                    note = "Strukturni uvjet s Mjesečevom vezom prema barem jednom članu para; ne određuje šesnaest kvalitativnih podvrsta."
                 case "Radda":
-                    let weak = pair.filter { name in
-                        positions[name]!.isRetrograde || [6, 8, 12].contains(houses[name]!)
-                            || context.heliacalVisibility[name] == false
+                    var reasons: [String] = []
+                    if applying {
+                        for member in pair {
+                            let house = houses[member]!
+                            if positions[member]!.isRetrograde { reasons.append("\(member) je retrogradan") }
+                            if [6, 8, 12].contains(house) { reasons.append("\(member) u \(house). kući") }
+                            if context.heliacalVisibility[member] == false { reasons.append("\(member) nakon helijakalnog zalaska") }
+                        }
+                        if let fast = relation.faster {
+                            let slow = fast.name == principal.name ? other : principal
+                            let f = houses[fast.name]!, s = houses[slow.name]!
+                            if f % 3 == 0 && s % 3 == 1 { reasons.append("Odgoda · brži u padajućoj, sporiji u kutnoj kući") }
+                            if f % 3 == 1 && s % 3 == 0 { reasons.append("Brži u kutnoj, sporiji u padajućoj kući") }
+                        }
                     }
-                    if applying && !weak.isEmpty { found = true; helpers = weak }
-                    note = "Dokazan dovoljan uvjet: Ithasala i retrogradnost, kuća 6/8/12 ili potvrđen helijakalni zalazak. Ostali uvjeti nisu proglašeni odsutnima."
+                    found = !reasons.isEmpty
+                    note = reasons.isEmpty ? "Nije utvrđena slabost iz dostupnih podataka." : reasons.joined(separator: " · ")
                 case "Duttota":
                     if applying, isFallen(principal), isFallen(other) {
                         helpers = Tajika.planets.filter { name in
@@ -146,6 +149,7 @@ public enum SahamaYogaEngine {
                 default:
                     verification = .unverified
                 }
+                if found == nil && verification == .verified && !applying && !["Nakta", "Yamaya"].contains(name) { found = false }
                 result.append(make(name, lord: sahamaLord, counterpart: otherName,
                                    roles: roles, found: found, helpers: helpers,
                                    participants: pair, verification: verification, note: note))
@@ -174,22 +178,11 @@ public enum SahamaYogaEngine {
     /// postperfection subtype. No arbitrary days or one-degree perfection
     /// tolerance are introduced. Numerical equality tolerance is machine-scale.
     private static func currentRelation(_ a: PlanetPosition, _ b: PlanetPosition) -> CurrentRelation {
-        let velocityGap = abs(a.speed) - abs(b.speed)
-        guard abs(velocityGap) > 1e-12 else {
+        guard let r = try? Tajika.relation(a, b) else {
             return CurrentRelation(ithasala: nil, isarapha: nil, faster: nil)
         }
-        let fast = velocityGap > 0 ? a : b
-        let slow = velocityGap > 0 ? b : a
-        guard contact(a, b) == true else {
-            return CurrentRelation(ithasala: nil, isarapha: contact(a, b) == false ? false : nil, faster: fast)
-        }
-        let gap = slow.degree - fast.degree
-        let completed = abs(gap) <= 1e-10
-        let approaching = gap > 0 && fast.speed > 0 && fast.speed > slow.speed
-        let justPast = gap < 0 && gap > -1 && fast.speed > 0
-        let separating = -gap >= 1 && fast.speed > 0 && fast.speed > slow.speed
-        return CurrentRelation(ithasala: (completed || approaching || justPast) ? true : nil,
-                               isarapha: separating, faster: fast)
+        let faster: PlanetPosition? = abs(a.speed) == abs(b.speed) ? nil : (r.faster == a.name ? a : b)
+        return CurrentRelation(ithasala: r.ithasala, isarapha: r.isarapha, faster: faster)
     }
 
     private static func signAspect(_ a: PlanetPosition, _ b: PlanetPosition) -> Bool {
@@ -263,33 +256,6 @@ public enum SahamaYogaEngine {
         if ["Sunce", "Mars", "Saturn"].contains(planet) { values.append("Prirodni malefik") }
         if ["Mjesec", "Merkur"].contains(planet) { values.append("Uvjetna planetarna priroda") }
         return values
-    }
-
-    private static func compatibility(context: SahamaChartContext, lord: String,
-                                      relevantHouse: Int?) -> [SahamaYogaAssessment] {
-        let groups = (try? PL9Tajika.activeYogas(positions: context.chart.positions,
-                                               ascendantSign: context.chart.ascendantSign)) ?? []
-        var rows: [SahamaYogaAssessment] = []
-        for name in names {
-            let group = groups.first { $0.name == name }
-            let supported = PL9Tajika.supportedNames.contains(name)
-            if ["Ishkavala", "Induvara", "Kutta", "Durupha"].contains(name) {
-                rows.append(make(name, lord: lord, found: supported ? group != nil : nil,
-                                 participants: group?.formations.flatMap(\.participants) ?? [lord],
-                                 verification: .documentedVariant, note: "Postojeći PL9 profil; nije potvrda klasične metode."))
-            } else {
-                for other in Tajika.planets where other != lord {
-                    let forms = group?.formations.filter { $0.pair.contains(lord) && $0.pair.contains(other) } ?? []
-                    rows.append(make(name, lord: lord, counterpart: other,
-                                     roles: roles(for: other, context: context, relevantHouse: relevantHouse),
-                                     found: supported ? !forms.isEmpty : nil,
-                                     helpers: Tajika.planets.filter { helper in forms.contains { $0.helpers.contains(helper) } },
-                                     participants: [lord, other], verification: .documentedVariant,
-                                     note: "Postojeći PL9 profil; nije potvrda klasične metode."))
-                }
-            }
-        }
-        return rows
     }
 
     private static func make(_ name: String, lord: String, counterpart: String? = nil,

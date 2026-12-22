@@ -44,7 +44,7 @@ struct ContentView: View {
     @State private var showPeople = false
     @State private var showLicenses = false
     @State private var editing: Person?
-    @AppStorage("sahama-upgrade-acknowledged-v1") private var sahamaUpgradeAcknowledged = false
+    @AppStorage("classical-upgrade-v1") private var sahamaUpgradeAcknowledged = false
     @State private var showSahamaUpgrade = false
 
     init() {
@@ -60,10 +60,14 @@ struct ContentView: View {
     }
 
     private var person: Person? { store.people.first(where: { $0.id == selectedID }) ?? store.people.first }
+    private var needsSolarPeriod: Bool { showsAnnualControls && screen != .tithi }
     private var request: CalculationRequest? {
-        guard let person, reviewPeriod.isReady(for: person), let selection = reviewPeriod.selection else { return nil }
+        guard let person else { return nil }
+        if needsSolarPeriod && !reviewPeriod.isReady(for: person) { return nil }
+        let date = screen == .natal || screen == .ashtakavarga ? person.birthDate : max(person.birthDate, referenceDate)
         return CalculationRequest(person: person, kind: screen.kind ?? sahamaScope.calculationKind,
-                                  year: selection.year, referenceDate: selection.referenceDate)
+                                  year: needsSolarPeriod ? year : birthYear, referenceDate: date,
+                                  sahamaMonth: screen == .sahamas ? monthSelection.wrappedValue : nil)
     }
     private var referenceDate: Date { reviewPeriod.referenceDate }
     private var year: Int { reviewPeriod.selection?.year ?? birthYear }
@@ -129,12 +133,19 @@ struct ContentView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         personHeader
-                        if let message = store.storageError { ErrorCard(message: message) }
+                        if let message = store.storageError {
+                            ErrorCard(message: message)
+                            if store.recoveryData != nil && !store.people.isEmpty {
+                                Button("Oporavi čitljive osobe u novoj kopiji") {
+                                    do { try store.recover() } catch { store.storageError = error.localizedDescription }
+                                }
+                            }
+                        }
                         if let person {
                             controls(for: person)
-                            if let error = reviewPeriod.error {
+                            if needsSolarPeriod, let error = reviewPeriod.error {
                                 ErrorCard(message: error)
-                            } else if reviewPeriod.isLoading || !reviewPeriod.isReady(for: person) || calculations.isLoading {
+                            } else if (needsSolarPeriod && (reviewPeriod.isLoading || !reviewPeriod.isReady(for: person))) || calculations.isLoading {
                                 calculationProgress
                             } else if let error = calculations.error {
                                 ErrorCard(message: error)
@@ -191,10 +202,10 @@ struct ContentView: View {
             if !store.people.isEmpty && !sahamaUpgradeAcknowledged { showSahamaUpgrade = true }
             if store.people.isEmpty { sahamaUpgradeAcknowledged = true }
         }
-        .alert("Sahame su nadograđene", isPresented: $showSahamaUpgrade) {
+        .alert("Ažurirani izračuni", isPresented: $showSahamaUpgrade) {
             Button("U redu") { sahamaUpgradeAcknowledged = true }
         } message: {
-            Text("Sahame se sada računaju Balabhadrinom metodom. Podaci rođenja su sačuvani.")
+            Text("Nakon ažuriranja izračuni se mogu promijeniti. Podaci rođenja su sačuvani.")
         }
         .task(id: request) {
             if let request { await calculations.calculate(request) }
@@ -207,7 +218,7 @@ struct ContentView: View {
     private var screenPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(Screen.allCases) { item in
+                ForEach([Screen.natal, .annual, .masa, .transit]) { item in
                     Button { screen = item } label: {
                         Label(item.rawValue, systemImage: item.symbol)
                             .font(.subheadline.weight(.semibold))
@@ -218,6 +229,12 @@ struct ContentView: View {
                     .accessibilityAddTraits(screen == item ? .isSelected : [])
                     .accessibilityIdentifier("screen-\(item.accessibilityKey)")
                 }
+                Menu("Više", systemImage: "ellipsis.circle") {
+                    ForEach([Screen.dasha, .ashtakavarga, .sahamas, .tithi]) { item in
+                        Button(item.rawValue, systemImage: item.symbol) { screen = item }
+                            .accessibilityIdentifier("screen-\(item.accessibilityKey)")
+                    }
+                }.accessibilityIdentifier("screen-more")
             }.padding(.horizontal).padding(.vertical, 10)
         }
         .accessibilityIdentifier("screen-picker")
@@ -261,6 +278,7 @@ struct ContentView: View {
     }
 
     @ViewBuilder private func controls(for person: Person) -> some View {
+        if screen != .ashtakavarga && screen != .natal {
         DataCard {
             DatePicker("Datum pregleda", selection: Binding(
                 get: { max(person.birthDate, referenceDate) },
@@ -270,6 +288,7 @@ struct ContentView: View {
                 .environment(\.timeZone, TimeZone(identifier: person.timeZone) ?? BirthMoment.utc)
                 .accessibilityIdentifier("review-date")
             Button("Sada", systemImage: "clock") { selectReferenceDate(.now) }
+        }
         }
         if screen == .sahamas {
             DataCard {
@@ -416,11 +435,11 @@ private struct NatalYogaCard: View {
                     HStack(alignment: .firstTextBaseline, spacing: 16) {
                         Text(yoga.name).fontWeight(.semibold).fixedSize()
                         Spacer(minLength: 8)
-                        Text(yoga.meaning).fixedSize()
+                        Text(yoga.planets.joined(separator: ", ")).fixedSize()
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text(yoga.name).fontWeight(.semibold)
-                        Text(yoga.meaning)
+                        Text(yoga.planets.joined(separator: ", "))
                     }
                 }
                 .font(.body)
@@ -619,12 +638,12 @@ struct ChartDataView: View {
                 GridRow {
                     Text(includesLagnaInList ? "Točka" : "Planet")
                     Text("Znak")
-                    Text("Stupanj")
+                    if varga == .d1 { Text("Stupanj") }
                     Text("Kuća")
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppPalette.secondaryText)
-                Divider().gridCellColumns(4)
+                Divider().gridCellColumns(varga == .d1 ? 4 : 3)
                 if includesLagnaInList {
                     GridRow {
                         Text("Lagna").fontWeight(.semibold)
@@ -644,7 +663,7 @@ struct ChartDataView: View {
                         GridRow {
                             Text(name + (position.isRetrograde ? " ᴿ" : "")).fontWeight(.medium)
                             Text(Astro.signs[sign])
-                            Text("\(position.degree, specifier: "%.2f")°").monospacedDigit()
+                            if varga == .d1 { Text("\(position.degree, specifier: "%.2f")°").monospacedDigit() }
                             Text("\(Astro.house(sign: sign, ascendantSign: ascendantSign))").monospacedDigit()
                         }
                         if varga == .d1, let nak = try? Nakshatra.at(longitude: position.longitude) {
@@ -794,11 +813,16 @@ private struct DashaView: View {
         DataCard {
             Text("Vimshottari · 5 razina").font(.headline)
             Text(BirthMoment.display(referenceDate, zoneID: zoneID, seconds: true)).font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-            ForEach(Array(current.enumerated()), id: \.offset) { index, period in
+            ForEach(Array(current.prefix(3).enumerated()), id: \.offset) { index, period in
                 PeriodRow(period: period, title: "\(levels[min(index, levels.count - 1)]) · \(period.lord)", zoneID: zoneID)
             }
         }
         DataCard {
+            DisclosureGroup("Sookshma i Prana") {
+                ForEach(Array(current.enumerated().dropFirst(3)), id: \.offset) { index, period in
+                    PeriodRow(period: period, title: levels[index] + " · " + period.lord, zoneID: zoneID)
+                }
+            }
             Text("Mahadaše i podrazdoblja").font(.headline)
             ForEach(Array(periods.enumerated()), id: \.offset) { _, period in
                 DashaDisclosure(period: period, depth: 0, zoneID: zoneID)
@@ -844,80 +868,31 @@ private struct PeriodRow: View {
     }
 }
 
-private enum TajikaYogaLabels {
-    static func name(_ name: String) -> String {
-        ["Isarapha": "Esharpha", "Nakta": "Nakata", "Manau": "Manua",
-         "Kambula": "Kamboola", "Radda": "Rudda", "Duparikutha": "Duphali-Kutta",
-         "Duttota": "Dutthotta-Daivira", "Ishkavala": "Iqabala"][name] ?? name
-    }
-}
-
-private struct ActiveTajikaYogasCard: View {
-    let groups: [TajikaYogaGroup]
-    let identifier: String
-
-    var body: some View {
-        DataCard {
-            Text("Aktivne Tajika yoge").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-            if groups.isEmpty {
-                Text("Nema rezultata.")
-            } else {
-                ForEach(groups) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(TajikaYogaLabels.name(group.name)).font(.headline)
-                        ForEach(group.formations) { formation in
-                            VStack(alignment: .leading, spacing: 4) {
-                                if formation.pair.isEmpty {
-                                    Text("Cijela karta")
-                                } else {
-                                    Text(formation.pair.joined(separator: " – ")).font(.body.weight(.medium))
-                                }
-                                if !formation.helpers.isEmpty {
-                                    Text("Sudjeluju: " + formation.helpers.joined(separator: ", "))
-                                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                                }
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                    Divider()
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(identifier)
-    }
-}
-
 private struct TajikaAspectsCard: View {
     let report: TajikaChartReport
     let identifier: String
-
     var body: some View {
         DataCard {
-            Text("Tajika aspekti").font(.title3.bold()).accessibilityAddTraits(.isHeader)
-            relations(report.ithasala, heading: "Ithasala · primjena")
-            Divider()
-            relations(report.isarapha, heading: "Esharpha · separacija")
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier(identifier)
-    }
-
-    @ViewBuilder private func relations(_ relations: [TajikaRelation], heading: String) -> some View {
-        Text(heading).font(.headline)
-        if relations.isEmpty {
-            Text("Nema parova.").foregroundStyle(AppPalette.secondaryText)
-        }
-        ForEach(relations) { relation in
-            VStack(alignment: .leading, spacing: 6) {
-                Text("\(relation.planetA) – \(relation.planetB) · \(relation.aspect ?? "–")")
-                    .font(.body.weight(.medium))
-                Text("Odstupanje \(relation.orbDifference, specifier: "%.4f")° · orbis \(relation.combinedOrb, specifier: "%.2f")°")
-                    .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)
+            Text("Tājika · geometrija parova").font(.headline)
+            Text("Hāyanaratna 3 · orbis je manji od dvaju pojedinačnih orbisa. Oznake opisuju odnose planeta bez prognoze.")
+                .font(.subheadline)
+            ForEach(report.global, id: \.self) { Text($0) }
+            ForEach(report.pairs) { pair in
+                let r = pair.relation
+                DisclosureGroup {
+                    ForEach(pair.details, id: \.self) { Text($0) }
+                } label: {
+                    VStack(alignment: .leading) {
+                        Text("\(r.planetA) – \(r.planetB) · \(r.aspect ?? "bez aspekta")").bold()
+                        if r.aspect != nil {
+                            Text("Odstupanje \(r.orbDifference, specifier: "%.4f")° · orbis \(r.combinedOrb, specifier: "%.2f")°")
+                        }
+                        if !pair.labels.isEmpty { Text(pair.labels.joined(separator: " · ")) }
+                    }
+                }
+                Divider()
             }
-            .accessibilityElement(children: .combine)
-        }
+        }.accessibilityIdentifier(identifier)
     }
 }
 
@@ -933,11 +908,7 @@ private struct AnnualView: View {
     var body: some View {
         ChartDataView(chart: annual.chart, includesLagnaInList: true)
         PlanetStrengthCard(rows: strength, identifier: "annual-planet-strength")
-        MonitorColumns {
-            yogasCard
-        } right: {
-            aspectsCard
-        }
+        aspectsCard
         MonitorColumns {
             VStack(alignment: .leading, spacing: 16) {
                 summaryCard
@@ -968,8 +939,6 @@ private struct AnnualView: View {
     private var specialCard: some View {
         DataCard {
             Text("Godišnje posebne točke").font(.headline)
-            LabeledContent("Arudha Lagna", value: Astro.signs[annual.arudhaSign])
-            LabeledContent("Bhrigu Bindu", value: AstroMath.position(annual.bhriguBinduLongitude))
             GulikaRows(gulika: annual.gulika, error: annual.gulikaError)
         }
     }
@@ -999,14 +968,6 @@ private struct AnnualView: View {
         }
     }
 
-    @ViewBuilder private var yogasCard: some View {
-        if let tajika {
-            ActiveTajikaYogasCard(groups: tajika.activeYogas, identifier: "annual-active-yogas")
-        } else {
-            ErrorCard(message: "Tajika yoge nisu dostupne.")
-        }
-    }
-
     private var muddaCard: some View {
         DataCard {
             Text("Mudda daše").font(.headline)
@@ -1016,7 +977,7 @@ private struct AnnualView: View {
                     if let children = try? Dasha.muddaSubperiods(
                         parent: period, natalMoonLongitude: annual.natalMoonLongitude,
                         annualStart: annual.returnDate, annualEnd: annual.nextReturnDate,
-                        yearConvention: annual.muddaYearConvention
+                        elapsedFraction: annual.lunarTimeFraction
                     ) {
                         ForEach(Array(children.enumerated()), id: \.offset) { _, child in
                             PeriodRow(period: child, zoneID: muddaZoneID)
@@ -1078,17 +1039,11 @@ private struct MasaView: View {
                 PlanetStrengthCard(rows: strength, identifier: "monthly-planet-strength")
             }
             if let report = tajikaReports[month.monthNumber] {
-                MonitorColumns {
-                    ActiveTajikaYogasCard(groups: report.activeYogas, identifier: "monthly-active-yogas")
-                } right: {
-                    TajikaAspectsCard(report: report, identifier: "monthly-tajika-aspects")
-                }
+                TajikaAspectsCard(report: report, identifier: "monthly-tajika-aspects")
             } else {
                 ErrorCard(message: "Tajika izvještaj za odabrani mjesec nije dostupan.")
             }
             DataCard {
-                LabeledContent("Arudha Lagna", value: Astro.signs[month.arudhaSign])
-                LabeledContent("Bhrigu Bindu", value: AstroMath.position(month.bhriguBinduLongitude))
                 GulikaRows(gulika: month.gulika, error: month.gulikaError)
             }
         }
@@ -1118,6 +1073,11 @@ private struct PersonEditor: View {
         _longitude = State(initialValue: person.map { String($0.longitude) } ?? "16.28")
         _zone = State(initialValue: person?.timeZone ?? "Europe/Zagreb")
         _birthPlace = State(initialValue: person?.birthPlace ?? "")
+        if let person {
+            let wall = BirthMoment.wallClock(from: person.birthDate, zoneID: person.timeZone)
+            let options = try? BirthMoment.candidates(wallClock: wall, zoneID: person.timeZone)
+            _repeatedChoice = State(initialValue: options?.firstIndex { abs($0.timeIntervalSince(person.birthDate)) < 1 })
+        }
     }
 
     private var candidates: [Date] { (try? BirthMoment.candidates(wallClock: wallClock, zoneID: zone)) ?? [] }
@@ -1137,7 +1097,16 @@ private struct PersonEditor: View {
                     } label: {
                         Label("Pronađi grad", systemImage: "magnifyingglass")
                     }.accessibilityIdentifier("birthplace-picker")
-                    TextField("Naziv mjesta (opcionalno)", text: $birthPlace)
+                    TextField("Naziv mjesta (opcionalno)", text: Binding(
+                        get: { birthPlace },
+                        set: { value in
+                            if let person, person.birthPlace == birthPlace && value != birthPlace {
+                                latitude = ""
+                                longitude = ""
+                                zone = ""
+                            }
+                            birthPlace = value
+                        }))
                         .accessibilityIdentifier("person-birthplace")
                 }
                 SwiftUI.Section {
@@ -1197,7 +1166,6 @@ private struct PersonEditor: View {
                     latitude = String(city.latitude)
                     longitude = String(city.longitude)
                     zone = city.timeZone
-                    repeatedChoice = nil
                     error = nil
                 }
                 .desktopSheetSize()

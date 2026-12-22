@@ -55,8 +55,8 @@ enum NatalNabhasa {
         // Dala patterns constrain only the occupied angles. The remaining
         // planets can occupy other houses, unlike the Akriti angle patterns.
         let anglePlanets = seven.filter { kendras.contains(houses[$0]!) }
-        let mala = fullKendras && anglePlanets.allSatisfy { benefics.contains($0) }
-        let sarpa = fullKendras && anglePlanets.allSatisfy { malefics.contains($0) }
+        let mala = occupied.intersection(kendras).count >= 3 && anglePlanets.allSatisfy { benefics.contains($0) }
+        let sarpa = occupied.intersection(kendras).count >= 3 && anglePlanets.allSatisfy { malefics.contains($0) }
         add("mala_yoga", "Mala", "Podrška i ugodnije okolnosti.", mala, planets: anglePlanets)
         add("sarpa_yoga", "Sarpa", "Pritisak i zahtjevne okolnosti.", sarpa, planets: anglePlanets)
 
@@ -112,7 +112,7 @@ enum NatalNabhasa {
             ("vina_yoga", "Vina", "Raznolike sposobnosti i sklad.")
         ]
         let base = sankhya[occupied.count - 1]
-        add(base.0, base.1, base.2, true, isBaseClassification: true)
+        add(base.0, base.1, base.2, result.isEmpty, isBaseClassification: true)
         return result
     }
 }

@@ -45,7 +45,7 @@ public enum SpecialPoints {
     }
 
     public static func compute(chart: Chart, localDate: String, latitude: Double,
-                                longitude: Double, timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> NatalSpecialPoints {
+                                longitude: Double, timeZone: TimeZone? = nil, timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> NatalSpecialPoints {
         guard let moon = chart.positions["Mjesec"] else {
             throw NatalCalculationError.missingPlanet("Mjesec")
         }
@@ -58,7 +58,7 @@ public enum SpecialPoints {
         let bp = try bhriguBindu(moonLongitude: moon.longitude, rahuLongitude: rahu.longitude)
         do {
             let result = try gulika(julianDay: chart.julianDay, localDate: localDate,
-                                    latitude: latitude, longitude: longitude, timeConvention: timeConvention)
+                                    latitude: latitude, longitude: longitude, timeZone: timeZone, timeConvention: timeConvention)
             return NatalSpecialPoints(arudhaSign: al, upapadaSign: ul, darapadaSign: a7,
                                       bhriguBinduLongitude: bp, gulika: result, gulikaError: nil)
         } catch {
@@ -82,15 +82,8 @@ public enum SpecialPoints {
         return (calendar.component(.weekday, from: date) + 5) % 7
     }
 
-    private static func minuteDate(julianDay: Double) -> Date {
-        let date = Ephemeris.date(julianDay: julianDay)
-        return Date(timeIntervalSince1970: floor(date.timeIntervalSince1970 / 60) * 60)
-    }
-
-    /// Exactly preserves the Python wrapper's sunrise search and minute-truncated
-    /// horizon-event times, even though Swiss Ephemeris provides finer precision.
     public static func gulika(julianDay: Double, localDate: String, latitude: Double,
-                               longitude: Double, timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> GulikaResult {
+                               longitude: Double, timeZone: TimeZone? = nil, timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> GulikaResult {
         guard julianDay.isFinite else { throw NatalCalculationError.invalidDate }
         let weekday = try weekday(localDate: localDate)
         func rise(_ date: Double) throws -> Double {
@@ -101,29 +94,27 @@ public enum SpecialPoints {
             try Ephemeris.riseOrSet(julianDay: date, latitude: latitude,
                                     longitude: longitude, isRise: false, timeConvention: timeConvention)
         }
-        let candidateSunrise = try rise(julianDay - 1.5)
-        let candidateSunset = try set(candidateSunrise)
-        let sunriseToday: Double
-        let sunsetToday: Double
-        let previousSunset: Double
-        if candidateSunset < julianDay {
-            sunriseToday = try rise(candidateSunset)
-            sunsetToday = try set(sunriseToday)
-            previousSunset = candidateSunset
-        } else {
-            sunriseToday = candidateSunrise
-            sunsetToday = candidateSunset
-            previousSunset = try set(candidateSunrise - 1.5)
+        var calendar = BirthMoment.calendar
+        calendar.timeZone = timeZone ?? TimeZone(secondsFromGMT: Int((longitude / 15).rounded()) * 3600) ?? BirthMoment.utc
+        let date = Ephemeris.date(julianDay: julianDay)
+        let midnight = calendar.startOfDay(for: date)
+        func day(_ offset: Int) throws -> Double {
+            guard let start = calendar.date(byAdding: .day, value: offset, to: midnight) else {
+                throw NatalCalculationError.invalidDate
+            }
+            return Ephemeris.julianDay(date: start)
         }
-        let nextSunrise = try rise(sunsetToday)
-        return try gulika(birthDate: minuteDate(julianDay: julianDay), weekday: weekday,
-                           sunrise: minuteDate(julianDay: sunriseToday),
-                           sunset: minuteDate(julianDay: sunsetToday),
-                           previousSunset: minuteDate(julianDay: previousSunset),
-                           nextSunrise: minuteDate(julianDay: nextSunrise)) { date in
-            // Python utc_to_julian_day ignores datetime microseconds.
-            let truncated = Date(timeIntervalSince1970: floor(date.timeIntervalSince1970))
-            return try Ephemeris.ascendant(julianDay: Ephemeris.julianDay(date: truncated),
+        // Identical local midnight anchors on both sides of the same night.
+        let sunrise = try rise(day(0))
+        let sunset = try set(day(0))
+        let previous = try julianDay < sunrise ? set(day(-1)) : sunset
+        let next = try julianDay >= sunset ? rise(day(1)) : sunrise
+        return try gulika(birthDate: date, weekday: weekday,
+                          sunrise: Ephemeris.date(julianDay: sunrise),
+                          sunset: Ephemeris.date(julianDay: sunset),
+                          previousSunset: Ephemeris.date(julianDay: previous),
+                          nextSunrise: Ephemeris.date(julianDay: next)) { instant in
+            try Ephemeris.ascendant(julianDay: Ephemeris.julianDay(date: instant),
                                            latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         }
     }

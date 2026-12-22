@@ -73,7 +73,7 @@ final class ShadbalaIntegrationTests: XCTestCase {
         XCTAssertNotEqual(historical, current)
     }
 
-    func testPlanetaryWarIsSignedMetadataAndDoesNotChangeTheSixComponentTotal() throws {
+    func testPlanetaryWarTransfersInitialDifferenceOnce() throws {
         // Actual geocentric conjunctions, independently selected without
         // replacing any chart positions: Jupiter/Saturn are 0.019° apart
         // in May 2000; Jupiter/Venus are 0.600° apart in February 2010.
@@ -89,10 +89,9 @@ final class ShadbalaIntegrationTests: XCTestCase {
             XCTAssertGreaterThan(winning.kaalaDetails.yuddha, 0)
             XCTAssertLessThan(losing.kaalaDetails.yuddha, 0)
             XCTAssertEqual(winning.kaalaDetails.yuddha, -losing.kaalaDetails.yuddha, accuracy: 1e-9)
-            // This source rule uses the unadjusted full totals' difference.
-            // Adding metadata into either Kaala or total would change that
-            // difference, so this guards against counting the war twice.
-            XCTAssertEqual(winning.kaalaDetails.yuddha, abs(winning.total - losing.total), accuracy: 1e-9)
+            let initialWinner = winning.total - winning.kaalaDetails.yuddha
+            let initialLoser = losing.total - losing.kaalaDetails.yuddha
+            XCTAssertEqual(winning.kaalaDetails.yuddha, abs(initialWinner - initialLoser), accuracy: 1e-9)
             for row in rows where row.planet != winner && row.planet != loser {
                 XCTAssertEqual(row.kaalaDetails.yuddha, 0, row.planet)
             }

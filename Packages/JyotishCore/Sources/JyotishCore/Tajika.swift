@@ -45,6 +45,11 @@ public struct TajikaRelation: Codable, Equatable, Sendable, Identifiable {
     public let isExact: Bool
     public let isSeparating: Bool
     public let relativeSpeed: Double
+    /// Hāyanaratna 3.3–4. Geometric separation starts before classical separation.
+    public var ithasala: Bool {
+        withinOrb && (isExact || isApplying || (isSeparating && orbDifference < 1))
+    }
+    public var isarapha: Bool { withinOrb && isSeparating && orbDifference >= 1 }
     public var id: String { planetA + "/" + planetB }
 }
 
@@ -98,6 +103,26 @@ public enum Tajika {
             if abs(candidate) < abs(result) { result = candidate }
         }
         return result
+    }
+
+    public static func relation(_ a: PlanetPosition, _ b: PlanetPosition) throws -> TajikaRelation {
+        guard a.name != b.name, let oa = deeptamsha[a.name], let ob = deeptamsha[b.name] else {
+            throw TajikaError.invalidPlanet(a.name == b.name || deeptamsha[a.name] == nil ? a.name : b.name)
+        }
+        guard (0..<360).contains(a.longitude), (0..<360).contains(b.longitude),
+              a.speed.isFinite, b.speed.isFinite else { throw TajikaError.invalidCoordinate }
+        let faster = abs(a.speed) >= abs(b.speed) ? a : b
+        let slower = faster.name == a.name ? b : a
+        let aspect = aspect(signA: a.signIndex, signB: b.signIndex)
+        let gap = b.degree - a.degree
+        let relative = b.speed - a.speed
+        let orb = min(oa, ob)
+        return TajikaRelation(planetA: a.name, planetB: b.name, faster: faster.name, slower: slower.name,
+            aspect: aspect, orbDifference: abs(gap), combinedOrb: orb,
+            withinOrb: aspect != nil && abs(gap) <= orb,
+            isApplying: aspect != nil && gap * relative < 0,
+            isExact: aspect != nil && gap == 0,
+            isSeparating: aspect != nil && gap * relative > 0, relativeSpeed: relative)
     }
 
     public static func analyze(_ a: PlanetPosition, _ b: PlanetPosition,

@@ -21,16 +21,9 @@ public struct SahamaSourceReference: Codable, Hashable, Sendable, Identifiable {
 }
 
 public enum SahamaMethod: String, Codable, CaseIterable, Sendable, Identifiable {
-    case balabhadra, nilakantha, documented, compatibility
+    case balabhadra
     public var id: String { rawValue }
-    public var label: String {
-        switch self {
-        case .balabhadra: return "Hayanaratna / Balabhadra"
-        case .nilakantha: return "Nilakantha"
-        case .documented: return "Ostale dokumentirane metode"
-        case .compatibility: return "Postojeća metoda / PL9"
-        }
-    }
+    public var label: String { "Hāyanaratna · Balabhadra" }
 }
 
 public enum SahamaVerification: String, Codable, Sendable {

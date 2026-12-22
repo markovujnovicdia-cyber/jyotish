@@ -83,14 +83,14 @@ public enum SahamaAnalysisEngine {
         frame: SahamaAnalysisFrame = .annual, periodEnd: Date? = nil,
         periods: [DashaPeriod] = [], annualReport: SahamaAnalysisReport? = nil,
         calculateTiming: Bool = true,
-        timeConvention: EphemerisTimeConvention = .parasharaLight2000
+        timeConvention: EphemerisTimeConvention = .currentSwiss
     ) throws -> SahamaAnalysisReport {
         // Validate once before the per-row calculation. Missing chart inputs
         // are errors, never silently reinterpreted as a weak Sahama.
         _ = try PlanetaryStrength.calculate(chart: context.chart, isDaytime: context.isDay)
-        let calculations = SahamaCalculator.calculate(context: context, method: .balabhadra)
+        let calculations = SahamaCalculator.calculate(context: context)
         let natalCalculations = natalContext.map {
-            SahamaCalculator.calculate(context: $0, method: .balabhadra)
+            SahamaCalculator.calculate(context: $0)
         } ?? []
         let natalLongitudes = Dictionary(uniqueKeysWithValues: natalCalculations.compactMap { row in
             row.longitude.map { (row.id, $0) }
@@ -154,7 +154,7 @@ public enum SahamaAnalysisEngine {
             if let cached = yogaCache[yogaKey] { yogas = cached }
             else {
                 yogas = SahamaYogaEngine.evaluate(context: context, sahamaLord: lord,
-                                                  relevantHouse: house, method: .balabhadra)
+                                                  relevantHouse: house)
                 yogaCache[yogaKey] = yogas
             }
             var timing: [SahamaTimingResult] = []

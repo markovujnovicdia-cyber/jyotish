@@ -21,7 +21,7 @@ public enum PanchangaHora {
 
     public static func calculate(chart: Chart, latitude: Double, longitude: Double,
                                  timeZone: TimeZone,
-                                 timeConvention: EphemerisTimeConvention = .parasharaLight2000) throws -> PanchangaHoraResult {
+                                 timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> PanchangaHoraResult {
         guard chart.julianDay.isFinite, latitude.isFinite, longitude.isFinite,
               abs(latitude) < 90, abs(longitude) <= 180,
               chart.ascendantLongitude.isFinite, (0..<360).contains(chart.ascendantLongitude),

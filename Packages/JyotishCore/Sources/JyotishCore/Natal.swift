@@ -73,14 +73,22 @@ public enum Nakshatra {
         "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"
     ]
 
-    /// Exact port of OriginalPython/core/nakshatra.py; names use its spelling.
+    // Compare with rational boundaries directly so nextDown stays in the old pada.
+    static func division(_ value: Double, count: Int) -> Int {
+        var index = min(count - 1, Int(value * Double(count) / 360))
+        if value < Double(index * 360) / Double(count) { index -= 1 }
+        if value >= Double((index + 1) * 360) / Double(count) { index += 1 }
+        return index
+    }
+
     public static func at(longitude: Double) throws -> NakshatraInfo {
         let value = try NatalMath.longitude(longitude)
-        let index = NatalMath.pythonFloorDivision(value, arc)
-        let position = value - Double(index) * arc
-        let pada = NatalMath.pythonFloorDivision(position, padaArc) + 1
+        let segment = division(value, count: 108)
+        let index = segment / 4
+        let position = value - Double(index * 360) / 27
+        let pada = segment % 4 + 1
         return NakshatraInfo(name: names[index], index: index, pada: pada,
-                             lord: Dasha.lordOrder[index % 9], fractionElapsed: position / arc)
+                             lord: Dasha.lordOrder[index % 9], fractionElapsed: min(1.0.nextDown, position / arc))
     }
 }
 
@@ -104,10 +112,10 @@ public enum Varga: Int, CaseIterable, Codable, Identifiable, Sendable {
         let degree = value - Double(sign) * 30
         switch self {
         case .d1: return sign
-        case .d9: return Int(value / (30.0 / 9.0)) % 12
+        case .d9: return Nakshatra.division(value, count: 108) % 12
         case .d7:
             let start = sign % 2 == 0 ? sign : (sign + 6) % 12
-            return (start + Int(degree / (30.0 / 7.0))) % 12
+            return (start + Nakshatra.division(value, count: 84) % 7) % 12
         case .d10:
             let start = sign % 2 == 0 ? sign : (sign + 8) % 12
             return (start + Int(degree / 3)) % 12

@@ -25,12 +25,12 @@ final class SolarPeriodTests: XCTestCase {
     func testSharedDatesAreExactlyTheExistingAnnualAndMasaDates() throws {
         let birth = try date("1976-12-26T10:55:00Z")
         let annual = try Annual.calculate(birthDate: birth, latitude: latitude, longitude: longitude,
-            year: 2026, birthTimeZone: zone, timeConvention: .parasharaLight2000)
+            year: 2026, birthTimeZone: zone, timeConvention: .currentSwiss)
         let sun = try Ephemeris.sunLongitude(julianDay: Ephemeris.julianDay(date: birth),
-                                            timeConvention: .parasharaLight2000)
+                                            timeConvention: .currentSwiss)
         let months = try Annual.masa(natalSunLongitude: sun,
             annualJulianDay: annual.chart.julianDay, latitude: latitude, longitude: longitude,
-            timeConvention: .parasharaLight2000)
+            timeConvention: .currentSwiss)
         let selection = try selected(year: 2026)
         XCTAssertEqual(selection.annualStart, annual.returnDate)
         XCTAssertEqual(selection.annualEnd, annual.nextReturnDate)
@@ -92,7 +92,7 @@ final class SolarPeriodTests: XCTestCase {
         let birth = try date("1999-12-31T10:00:00Z")
         let island = try XCTUnwrap(TimeZone(identifier: "Pacific/Kiritimati"))
         let annual = try Annual.calculate(birthDate: birth, latitude: latitude, longitude: longitude,
-            year: 2026, birthTimeZone: island, timeConvention: .parasharaLight2000)
+            year: 2026, birthTimeZone: island, timeConvention: .currentSwiss)
         let selected = try self.selected(year: 2026, birth: birth, zone: island)
         XCTAssertEqual(selected.annualStart, annual.returnDate)
         XCTAssertEqual(selected.year, 2026)

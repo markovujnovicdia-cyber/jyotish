@@ -29,18 +29,13 @@ final class AnnualLordIntegrationTests: XCTestCase {
         XCTAssertEqual(result.count, 12)
         XCTAssertEqual(annual.munthaSignIndex, 1)
         XCTAssertEqual(annual.munthaLord, "Venera")
-        // These six labels and degrees are transcribed from the PL9 report.
-        let lords = ["Jupiter", "Venera", "Jupiter", "Venera", "Venera", "Venera"]
-        let dms: [(Int, Int, Int)] = [(16,30,57), (18,56,6), (21,22,10), (23,50,12), (26,20,45), (28,53,44)]
-        for (index, month) in result.prefix(6).enumerated() {
-            XCTAssertEqual(month.monthLord?.winner?.planet, lords[index])
+        for (index, month) in result.enumerated() {
+            let election = try XCTUnwrap(month.monthLord)
+            XCTAssertEqual(election.candidates.first?.planet, Astro.signLords[annual.chart.ascendantSign])
+            XCTAssertEqual(election.winner?.bala.total, election.candidates.filter(\.aspectsAscendant).map { $0.bala.total }.max())
             let longitude = try XCTUnwrap(month.munthaLongitude)
-            let (degree, minute, second) = dms[index]
-            let reference = 30 + Double(degree) + Double(minute) / 60 + Double(second) / 3600
-            // Inherited natal-ascendant discrepancy plus the report's own
-            // 2″ natal/annual-base difference is ~5.7″. Do not fit it away.
-            XCTAssertEqual(Astro.signedDifference(longitude - reference), 0, accuracy: 10.0 / 3600)
-            XCTAssertEqual(month.munthaLord, "Venera")
+            XCTAssertEqual(longitude, Astro.normalize(annual.munthaLongitude + 2.5 * Double(index)), accuracy: 1e-10)
+            XCTAssertEqual(month.munthaLord, Astro.signLords[Int(longitude / 30)])
         }
         XCTAssertEqual(result.first?.munthaLongitude, annual.munthaLongitude)
     }

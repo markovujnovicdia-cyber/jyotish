@@ -32,7 +32,7 @@ final class MasaLordPolicyIntegrationTests: XCTestCase {
         let reports = try months(source)
         XCTAssertEqual(reports.count, 12)
         let roles: Set<String> = [
-            "Janma Lagna Pati", "Muntha Pati", "Masa Lagna Pati",
+            "Varsha Lagna Pati", "Muntha Pati", "Masa Lagna Pati",
             "Dina-Ratri Pati", "Tri-Rashi Pati"
         ]
         for month in reports {
@@ -84,19 +84,16 @@ final class MasaLordPolicyIntegrationTests: XCTestCase {
             XCTAssertEqual(original.returnDate, reference.returnDate)
             XCTAssertEqual(original.chart.positions, reference.chart.positions)
             XCTAssertEqual(original.munthaLongitude, reference.munthaLongitude)
-            XCTAssertEqual(original.monthLord?.candidates.count, 6)
+            XCTAssertEqual(original.monthLord?.candidates.count, 5)
             XCTAssertEqual(reference.monthLord?.candidates.count, 5)
         }
         let august = pl[8]
         let candidates = try XCTUnwrap(august.monthLord).candidates
         let moon = try XCTUnwrap(candidates.first(where: { $0.planet == "Mjesec" }))
-        // PL eligibility excludes the Moon; its actual sign aspect and Bala
-        // remain intact for an honest candidate display.
         XCTAssertTrue(moon.aspectsAscendant)
-        XCTAssertNotEqual(august.monthLord?.winner?.planet, "Mjesec")
-        XCTAssertEqual(legacy[8].monthLord?.winner?.planet, "Mjesec")
-        let winner = try XCTUnwrap(august.monthLord?.winner)
-        XCTAssertGreaterThan(moon.bala.total, winner.bala.total)
+        XCTAssertEqual(august.monthLord?.winner?.planet, "Mjesec")
+        XCTAssertEqual(legacy[8].monthLord, august.monthLord)
+        XCTAssertEqual(moon.bala.total, candidates.filter(\.aspectsAscendant).map { $0.bala.total }.max())
     }
 
     func testHistoricalAnnualOrbPolicyDoesNotIntroduceAMonthlyOrbGate() throws {
@@ -111,8 +108,8 @@ final class MasaLordPolicyIntegrationTests: XCTestCase {
             // qualification even when its annual context used legacy orbs.
             // Preserve that boundary instead of leaking the yearly rule.
             let historicalMonthly = try MasaLord.calculate(
-                natalAscendantSign: Int(historical.natalAscendantLongitude / 30),
-                annualLord: historical.varsheshwara.winner?.planet,
+                natalAscendantSign: historical.chart.ascendantSign,
+                annualLord: nil,
                 munthaSign: Int(muntha / 30), chart: month.chart, isDaytime: day,
                 panchavargiyaConvention: historical.panchavargiyaConvention
             )
