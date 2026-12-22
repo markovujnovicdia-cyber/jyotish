@@ -19,7 +19,15 @@ final class EphemerisTimeReferenceTests: XCTestCase {
             (2524593.5, -0.052991810791149056),
         ]
         for (jd,speed) in cases {
-            XCTAssertEqual(try Ephemeris.positions(julianDay: jd)["Rahu"]!.speed, speed, accuracy: 1e-10)
+            // Swiss sweph.c differences two angles only 0.001 day apart.
+            // A 1e-10 degree platform difference becomes 1e-7 degrees/day.
+            let node = try XCTUnwrap(Ephemeris.positions(julianDay: jd)["Rahu"])
+            let before = try XCTUnwrap(Ephemeris.positions(julianDay: jd - 0.5)["Rahu"])
+            let after = try XCTUnwrap(Ephemeris.positions(julianDay: jd + 0.5)["Rahu"])
+            let daily = Astro.signedDifference(after.longitude - before.longitude)
+            XCTAssertEqual(daily, speed, accuracy: 3e-8)
+            XCTAssertEqual(node.speed, speed, accuracy: 1e-7)
+            XCTAssertEqual(node.speed, daily, accuracy: 1e-7)
         }
     }
 
