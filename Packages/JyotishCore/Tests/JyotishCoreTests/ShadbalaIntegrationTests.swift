@@ -10,13 +10,13 @@ final class ShadbalaIntegrationTests: XCTestCase {
     }
 
     private func chart(_ timestamp: String, latitude: Double, longitude: Double,
-                       timeConvention: EphemerisTimeConvention = .historical2019Forecast) throws -> Chart {
+                       timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> Chart {
         try Ephemeris.chart(date: date(timestamp), latitude: latitude, longitude: longitude,
-                              nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: timeConvention)
+                              nodeConvention: .swissSidereal, timeConvention: timeConvention)
     }
 
     private func snapshot(_ timestamp: String, latitude: Double, longitude: Double,
-                          timeConvention: EphemerisTimeConvention = .historical2019Forecast) throws -> [ShadbalaRow] {
+                          timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> [ShadbalaRow] {
         let source = try chart(timestamp, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         return try Shadbala.calculate(chart: source, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
     }
@@ -57,15 +57,15 @@ final class ShadbalaIntegrationTests: XCTestCase {
         XCTAssertEqual(sisak.map(\.chesta), newYork.map(\.chesta))
     }
 
-    func testAlternatingEphemerisTimeConventionsCannotLeakAcrossReports() throws {
+    func testAlternatingEpochsCannotLeakAcrossReports() throws {
         let timestamp = "2026-12-27T06:43:23Z"
         let latitude = 45.45, longitude = 16 + 22.0 / 60
-        let historical = try snapshot(timestamp, latitude: latitude, longitude: longitude,
-                                         timeConvention: .historical2019Forecast)
+        let historical = try snapshot("2000-01-01T12:00:00Z", latitude: latitude, longitude: longitude,
+                                         timeConvention: .currentSwiss)
         let current = try snapshot(timestamp, latitude: latitude, longitude: longitude,
                                       timeConvention: .currentSwiss)
-        let historicalAgain = try snapshot(timestamp, latitude: latitude, longitude: longitude,
-                                              timeConvention: .historical2019Forecast)
+        let historicalAgain = try snapshot("2000-01-01T12:00:00Z", latitude: latitude, longitude: longitude,
+                                              timeConvention: .currentSwiss)
         let currentAgain = try snapshot(timestamp, latitude: latitude, longitude: longitude,
                                            timeConvention: .currentSwiss)
         XCTAssertEqual(historical, historicalAgain)

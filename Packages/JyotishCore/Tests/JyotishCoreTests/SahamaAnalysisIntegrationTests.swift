@@ -67,8 +67,8 @@ final class SahamaAnalysisIntegrationTests: XCTestCase {
 
     func testExplicitSwissSripatiSupportsExistingPolarNatalGeometry() throws {
         let jd = 2460310.5
-        let cusps = try Ephemeris.sripatiCuspsWithSwissGeometry(julianDay: jd,
-            latitude: 70, longitude: 20, timeConvention: .parasharaLight2000)
+        let cusps = try Ephemeris.sripatiCusps(julianDay: jd,
+            latitude: 70, longitude: 20, timeConvention: .currentSwiss)
         XCTAssertEqual(cusps.count, 12)
         XCTAssertTrue(cusps.allSatisfy { $0.isFinite && (0..<360).contains($0) })
     }

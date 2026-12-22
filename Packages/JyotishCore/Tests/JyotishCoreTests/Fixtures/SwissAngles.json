@@ -1,0 +1,130 @@
+{
+  "source": "pyswisseph 2.10.03 houses_ex O, FLG_SIDEREAL, SIDM_LAHIRI. Inputs from PL9HouseAnglesPublished.json.",
+  "cases": [
+    {
+      "id": "ref-0004",
+      "input": {
+        "jdUt": 2423726.5357049,
+        "latitude": 32.8668,
+        "longitudeEast": -77.7669
+      },
+      "ascendant": 60.302920691372506,
+      "sripatiMidpoints": [
+        60.302920691372506,
+        84.09906132214475,
+        107.89520195291698,
+        131.69134258368928,
+        167.89520195291698,
+        204.09906132214473,
+        240.3029206913725,
+        264.09906132214473,
+        287.895201952917,
+        311.6913425836892,
+        347.895201952917,
+        24.09906132214473
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0004.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0004.json"
+    },
+    {
+      "id": "ref-0031",
+      "input": {
+        "jdUt": 2456579.040927,
+        "latitude": 61.0789,
+        "longitudeEast": -43.2429
+      },
+      "ascendant": 206.43361434993352,
+      "sripatiMidpoints": [
+        206.43361434993352,
+        247.3335081481311,
+        288.23340194632874,
+        329.1332957445264,
+        348.23340194632874,
+        7.333508148131113,
+        26.43361434993353,
+        67.33350814813112,
+        108.23340194632875,
+        149.13329574452635,
+        168.23340194632874,
+        187.33350814813113
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0031.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0031.json"
+    },
+    {
+      "id": "ref-0027",
+      "input": {
+        "jdUt": 2453406.2679827,
+        "latitude": -38.4648,
+        "longitudeEast": -149.5606
+      },
+      "ascendant": 329.52970686348584,
+      "sripatiMidpoints": [
+        329.52970686348584,
+        359.23918225520794,
+        28.948657646930066,
+        58.65813303865216,
+        88.94865764693006,
+        119.23918225520791,
+        149.52970686348587,
+        179.2391822552079,
+        208.94865764693006,
+        238.65813303865215,
+        268.9486576469301,
+        299.23918225520794
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0027.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0027.json"
+    },
+    {
+      "id": "ref-0095",
+      "input": {
+        "jdUt": 2454721.7294288,
+        "latitude": -63.0663,
+        "longitudeEast": -68.0166
+      },
+      "ascendant": 31.48113318196492,
+      "sripatiMidpoints": [
+        31.48113318196492,
+        75.23581691345932,
+        118.99050064495371,
+        162.7451843764481,
+        178.99050064495373,
+        195.2358169134593,
+        211.48113318196494,
+        255.23581691345936,
+        298.9905006449537,
+        342.7451843764481,
+        358.9905006449537,
+        15.235816913459317
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0095.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0095.json"
+    },
+    {
+      "id": "ref-0270",
+      "input": {
+        "jdUt": 2444904.8342341,
+        "latitude": -30.3646,
+        "longitudeEast": 110.2691
+      },
+      "ascendant": 333.08842682613715,
+      "sripatiMidpoints": [
+        333.08842682613715,
+        3.0266713612036185,
+        32.96491589627015,
+        62.90316043133662,
+        92.96491589627016,
+        123.02667136120363,
+        153.0884268261372,
+        183.02667136120363,
+        212.96491589627016,
+        242.90316043133663,
+        272.96491589627016,
+        303.0266713612036
+      ],
+      "sourceChart": "packages/oracle/fixtures/ref-0270.json",
+      "sourceCusps": "packages/oracle/fixtures-tables/ref-0270.json"
+    }
+  ]
+}

@@ -40,6 +40,7 @@ struct SahamaPageView: View {
                 }
             }
             TextField("Traži po nazivu ili temi", text: $query).textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("sahama-search")
             Toggle("Samo favoriti", isOn: $favoritesOnly)
             if rows.isEmpty { Text("Nema rezultata.") }
             ForEach(rows) { row in
@@ -61,7 +62,8 @@ struct SahamaPageView: View {
                     } label: {
                         VStack(alignment: .leading) {
                             Text(row.definition.displayName).bold()
-                            if !row.verification.permitsStrictAssessment { Text("Pravilo nije provjereno.") }
+                            if let error = row.error { Text(error) }
+                            else if !row.verification.permitsStrictAssessment { Text("Pravilo nije provjereno.") }
                             else if let value = row.longitude { Text(AstroMath.positionDMS(value)).monospacedDigit() }
                             else { Text(row.error ?? "Nedostaju podaci.") }
                         }

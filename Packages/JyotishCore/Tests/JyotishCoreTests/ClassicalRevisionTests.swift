@@ -111,7 +111,7 @@ final class ClassicalRevisionTests: XCTestCase {
         }
         let date = Date(timeIntervalSince1970: 0)
         let period = DashaPeriod(lord: "Sunce", start: date, end: date.addingTimeInterval(18 * 86400))
-        let children = try Dasha.muddaSubperiods(parent: period, natalMoonLongitude: 0, annualStart: date)
+        let children = try Dasha.muddaSubperiods(parent: period, annualStart: date, annualEnd: date.addingTimeInterval(360 * 86400), elapsedFraction: 0)
         XCTAssertEqual(children[1].lord, "Mjesec")
         XCTAssertEqual(children[1].end.timeIntervalSince(children[1].start) / 86400, 2.4, accuracy: 1e-9)
     }

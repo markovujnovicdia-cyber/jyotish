@@ -16,8 +16,8 @@ final class ShadbalaTests: XCTestCase {
     private func chart() throws -> Chart {
         let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
         return try Ephemeris.chart(date: date, latitude: 45.45, longitude: 16.0 + 22.0 / 60,
-                                    nodeConvention: .meanTropicalTrueAyanamsa,
-                                    timeConvention: .historical2019Forecast)
+                                    nodeConvention: .swissSidereal,
+                                    timeConvention: .currentSwiss)
     }
 
     func testAllFiveSthanaComponentsAndTotalsAgainstIndependentPL9Sheet() throws {
@@ -41,7 +41,7 @@ final class ShadbalaTests: XCTestCase {
         let chart = try chart()
         let cusps = try Ephemeris.sripatiCusps(julianDay: chart.julianDay, latitude: 45.45,
                                                longitude: 16.0 + 22.0 / 60,
-                                               timeConvention: .historical2019Forecast)
+                                               timeConvention: .currentSwiss)
         let actual = try Shadbala.dig(chart: chart, houseCusps: cusps)
         for (index, name) in reference.planetOrder.enumerated() {
             XCTAssertEqual(try XCTUnwrap(actual[name]), try XCTUnwrap(reference.rows["dig"])[index],

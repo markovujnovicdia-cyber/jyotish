@@ -1,4 +1,5 @@
 import Foundation
+@testable import JyotishCore
 
 /// One calculation: the sign-restricted method Balabhadra calls most proper,
 /// including the separately stated Samarasiṃha sextile adjustment. It is not

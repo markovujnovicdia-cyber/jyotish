@@ -1,32 +1,9 @@
 import Foundation
 
-/// Vimshottari year selection is independent of the annual Mudda convention.
-/// The supplied PL9 settings select a 365.25-day year and degree-based balance.
+/// Civil conversion used for natal periods throughout the project.
 public enum VimshottariYearConvention: String, Codable, Sendable {
-    case gregorianMean
     case julian
-
-    public var daysPerYear: Double {
-        switch self {
-        case .gregorianMean: return 365.2425
-        case .julian: return 365.25
-        }
-    }
-}
-
-/// Civil duration used to turn the traditional 360 Mudda parts into dates.
-/// The supplied PL9 annual report is consistent with a fixed Gregorian year,
-/// rather than the varying interval between successive astronomical returns.
-public enum MuddaYearConvention: String, Codable, Sendable {
-    case solarReturnInterval
-    case fixedGregorianYear
-}
-
-/// A report can stop at the year's boundary or retain the whole final major
-/// period that overlaps it. The supplied PL9 report uses the latter timeline.
-public enum MuddaCoverage: String, Codable, Sendable {
-    case yearInterval
-    case completeFinalPeriod
+    public var daysPerYear: Double { Dasha.daysPerYear }
 }
 
 public struct DashaPeriod: Codable, Equatable, Sendable {
@@ -43,10 +20,9 @@ public struct DashaPeriod: Codable, Equatable, Sendable {
     public func contains(_ date: Date) -> Bool { start <= date && date < end }
 }
 
-/// The Python-compatible default year is 365.2425 days; callers can select
-/// 365.25 days. The full first mahadasha is retained even before birth.
+/// Retain the full first period, including its part before birth.
 public enum Dasha {
-    public static let daysPerYear = 365.2425
+    public static let daysPerYear = 365.25
     public static let lordOrder = ["Ketu", "Venera", "Sunce", "Mjesec", "Mars", "Rahu", "Jupiter", "Saturn", "Merkur"]
     public static let lordYears: [String: Double] = [
         "Ketu": 7, "Venera": 20, "Sunce": 6, "Mjesec": 10, "Mars": 7,
@@ -68,7 +44,7 @@ public enum Dasha {
 
     public static func mahadashas(moonLongitude: Double, birthDate: Date,
                                   yearsToCover: Double = 120,
-                                  yearConvention: VimshottariYearConvention = .gregorianMean) throws -> [DashaPeriod] {
+                                  yearConvention: VimshottariYearConvention = .julian) throws -> [DashaPeriod] {
         guard birthDate.timeIntervalSince1970.isFinite, yearsToCover.isFinite,
               yearsToCover > 0, yearsToCover <= 10_000 else {
             throw NatalCalculationError.invalidPeriod
@@ -119,7 +95,7 @@ public enum Dasha {
     /// Ordered Maha, Antar, Pratyantar, Sookshma, Prana, with half-open boundaries.
     public static func currentFiveLevels(moonLongitude: Double, birthDate: Date,
                                           at date: Date,
-                                          yearConvention: VimshottariYearConvention = .gregorianMean) throws -> [DashaPeriod] {
+                                          yearConvention: VimshottariYearConvention = .julian) throws -> [DashaPeriod] {
         guard date.timeIntervalSince1970.isFinite else { throw NatalCalculationError.invalidDate }
         let years = max(120, date.timeIntervalSince(birthDate) / (86400 * yearConvention.daysPerYear) + 1)
         let sequence = try mahadashas(moonLongitude: moonLongitude, birthDate: birthDate,
@@ -163,21 +139,18 @@ public enum Dasha {
         return (chart.julianDay - entry) / (exit - entry)
     }
 
-    /// Without end, preserve the legacy 360 civil-day convention. Supplying the
-    /// next solar return proportionally scales the same 360 parts to that date.
+    /// Hāyanaratna 7.9. The 360 parts span successive solar returns.
     public static func mudda(natalMoonLongitude: Double, completedYears: Int,
-                             start: Date, end: Date? = nil,
-                             yearConvention: MuddaYearConvention = .solarReturnInterval,
-                             coverage: MuddaCoverage = .yearInterval, elapsedFraction: Double? = nil) throws -> [DashaPeriod] {
+                             start: Date, end: Date, elapsedFraction: Double) throws -> [DashaPeriod] {
         guard start.timeIntervalSince1970.isFinite,
-              end == nil || (end!.timeIntervalSince1970.isFinite && end! > start) else {
+              end.timeIntervalSince1970.isFinite, end > start else {
             throw NatalCalculationError.invalidPeriod
         }
-        let annualDays = muddaYearDays(start: start, end: end, convention: yearConvention)
+        let annualDays = end.timeIntervalSince(start) / 86400
         let scale = annualDays / 360
         let startingLord = try muddaStartingLord(natalMoonLongitude: natalMoonLongitude,
                                                  completedYears: completedYears)
-        let elapsed = try elapsedFraction ?? Nakshatra.at(longitude: natalMoonLongitude).fractionElapsed
+        let elapsed = elapsedFraction
         guard (0..<1).contains(elapsed) else { throw NatalCalculationError.invalidPeriod }
         let remainingFraction = 1 - elapsed
         let rotated = try order(from: startingLord)
@@ -189,14 +162,14 @@ public enum Dasha {
             let lord = rotated[index % rotated.count]
             let fullDays = lordYears[lord]! * 3
             var duration = index == 0 ? fullDays * remainingFraction : fullDays
-            if coverage == .yearInterval && totalDays + duration > 360 { duration = 360 - totalDays }
+            if totalDays + duration > 360 { duration = 360 - totalDays }
             let next = add(duration * scale * 86400, to: cursor)
             periods.append(DashaPeriod(lord: lord, start: cursor, end: next))
             cursor = next
             totalDays += duration
             index += 1
         }
-        if coverage == .yearInterval && yearConvention == .solarReturnInterval, let end, let last = periods.last {
+        if let last = periods.last {
             periods[periods.count - 1] = DashaPeriod(lord: last.lord, start: last.start, end: end)
         }
         return periods
@@ -205,20 +178,19 @@ public enum Dasha {
     /// Preserve the already-elapsed phase of the first major period instead of
     /// distributing nine new subperiods over its shortened visible balance.
     /// The final, truncated major period is likewise clipped without rescaling.
-    public static func muddaSubperiods(parent: DashaPeriod, natalMoonLongitude: Double,
-                                       annualStart: Date, annualEnd: Date? = nil,
-                                       yearConvention: MuddaYearConvention = .solarReturnInterval, elapsedFraction: Double? = nil) throws -> [DashaPeriod] {
+    public static func muddaSubperiods(parent: DashaPeriod, annualStart: Date,
+                                       annualEnd: Date, elapsedFraction: Double) throws -> [DashaPeriod] {
         guard annualStart.timeIntervalSince1970.isFinite,
-              annualEnd == nil || (annualEnd!.timeIntervalSince1970.isFinite && annualEnd! > annualStart),
+              annualEnd.timeIntervalSince1970.isFinite, annualEnd > annualStart, parent.end <= annualEnd,
               parent.start.timeIntervalSince1970.isFinite,
               parent.end.timeIntervalSince1970.isFinite,
               parent.start >= annualStart, parent.end > parent.start,
               let years = lordYears[parent.lord] else {
             throw NatalCalculationError.invalidPeriod
         }
-        let phase = try elapsedFraction ?? Nakshatra.at(longitude: natalMoonLongitude).fractionElapsed
+        let phase = elapsedFraction
         guard (0..<1).contains(phase) else { throw NatalCalculationError.invalidPeriod }
-        let days = muddaYearDays(start: annualStart, end: annualEnd, convention: yearConvention)
+        let days = annualEnd.timeIntervalSince(annualStart) / 86400
         let fullSeconds = years * 3 * days / 360 * 86400
         let fullStart = parent.start == annualStart ? add(-fullSeconds * phase, to: annualStart) : parent.start
         let fullEnd = add(fullSeconds, to: fullStart)
@@ -229,17 +201,12 @@ public enum Dasha {
         for lord in sequence {
             let next = lord == sequence.last ? fullEnd : cursor.addingTimeInterval(fullSeconds * Double(weights[lord]!) / 60)
             let start = max(parent.start, cursor)
-            let end = min(parent.end, next, annualEnd ?? parent.end)
+            let end = min(parent.end, next, annualEnd)
             if end > start { result.append(DashaPeriod(lord: lord, start: start, end: end)) }
             cursor = next
         }
         return result
     }
 
-    private static func muddaYearDays(start: Date, end: Date?, convention: MuddaYearConvention) -> Double {
-        switch convention {
-        case .solarReturnInterval: return end.map { $0.timeIntervalSince(start) / 86400 } ?? 360
-        case .fixedGregorianYear: return daysPerYear
-        }
-    }
+
 }

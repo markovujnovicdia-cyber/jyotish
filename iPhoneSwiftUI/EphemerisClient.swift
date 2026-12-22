@@ -45,6 +45,7 @@ final class PersonStore: ObservableObject {
     private var blocked = false
     private var sourceKey: String?
     private var original: Data?
+    private var extraFields: [UUID: [String: Any]] = [:]
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -62,6 +63,12 @@ final class PersonStore: ObservableObject {
         var ids = Set<UUID>()
         for row in rows {
             guard let p = try? Self.decode(row), ids.insert(p.id).inserted else { continue }
+            if var fields = row as? [String: Any] {
+                for name in ["id","name","birthDate","latitude","longitude","timeZone","birthPlace"] {
+                    fields.removeValue(forKey: name)
+                }
+                if !fields.isEmpty { extraFields[p.id] = fields }
+            }
             people.append(p)
         }
         blocked = people.count != rows.count
@@ -80,7 +87,23 @@ final class PersonStore: ObservableObject {
     }
 
     var recoveryData: Data? { blocked ? original : nil }
-    func exportValid() throws -> Data { try JSONEncoder().encode(people) }
+    private func encode(_ persons: [Person]) throws -> Data {
+        let data = try JSONEncoder().encode(persons)
+        guard !extraFields.isEmpty else { return data }
+        guard var rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else {
+            throw InputError.message("Nije moguće sačuvati dodatna polja osoba.")
+        }
+        for (index, person) in persons.enumerated() {
+            if let extras = extraFields[person.id] { rows[index].merge(extras) { known, _ in known } }
+        }
+        let merged = try JSONSerialization.data(withJSONObject: rows, options: [.sortedKeys])
+        guard try JSONDecoder().decode([Person].self, from: merged) == persons else {
+            throw InputError.message("Provjera zapisa osoba nije uspjela.")
+        }
+        return merged
+    }
+
+    func exportValid() throws -> Data { try encode(people) }
 
     func recover() throws {
         guard blocked, !people.isEmpty, let data = original, let sourceKey,
@@ -120,10 +143,13 @@ final class PersonStore: ObservableObject {
         guard !blocked, defaults.data(forKey: key) == (sourceKey == key ? original : nil) else {
             throw InputError.message("Spremanje je zaključano radi zaštite izvornih podataka.")
         }
-        let data = try JSONEncoder().encode(updated)
+        let data = try encode(updated)
+        defaults.set(data, forKey: key)
+        guard defaults.data(forKey: key) == data else { throw InputError.message("Spremanje osoba nije potvrđeno.") }
         sourceKey = key
         original = data
-        defaults.set(data, forKey: key)
+        let ids = Set(updated.map(\.id))
+        extraFields = extraFields.filter { ids.contains($0.key) }
         people = updated
         storageError = nil
     }
@@ -200,7 +226,6 @@ struct CalculationOutput: Sendable {
     let shadbalaError: String?
     let annualStrength: [PlanetaryStrengthRow]
     let monthlyStrength: [Int: [PlanetaryStrengthRow]]
-    let usesSwissGeometry: Bool
     var sahamas: [SahamaCalculation] = []
     var sahamaDay = false
     var natalYogas: [NatalYogaResult] = []
@@ -215,16 +240,7 @@ enum NativeCalculations {
         let timeConvention = timeModel
         let vimshottariYear = VimshottariYearConvention.julian
         try person.validate()
-        let usesSwissGeometry = abs(person.latitude) > 65
-        let natal: Chart
-        if usesSwissGeometry {
-            natal = try Ephemeris.chartWithSwissGeometry(date: person.birthDate, latitude: person.latitude,
-                                                        longitude: person.longitude, nodeConvention: .swissSidereal,
-                                                        timeConvention: timeConvention)
-        } else {
-            natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude,
-                                       nodeConvention: .swissSidereal, timeConvention: timeConvention)
-        }
+        let natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude)
         try Task.checkCancellation()
         var special: NatalSpecialPoints?
         var annual: AnnualResult?
@@ -271,8 +287,7 @@ enum NativeCalculations {
             annual = try Annual.calculate(
                 birthDate: person.birthDate, latitude: person.latitude, longitude: person.longitude,
                 year: request.year, birthTimeZone: TimeZone(identifier: person.timeZone)!,
-                timeConvention: timeConvention, varsheshwaraConvention: .signAspect,
-                panchavargiyaConvention: .tajika
+                timeConvention: timeConvention
             )
             try Task.checkCancellation()
             if let annual {
@@ -294,14 +309,7 @@ enum NativeCalculations {
                 }
             }
         case .transit:
-            if usesSwissGeometry {
-                transit = try Ephemeris.chartWithSwissGeometry(date: request.referenceDate, latitude: person.latitude,
-                                                              longitude: person.longitude, nodeConvention: .swissSidereal,
-                                                              timeConvention: timeConvention)
-            } else {
-                transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude,
-                                              nodeConvention: .swissSidereal, timeConvention: timeConvention)
-            }
+            transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude)
         case .ashtakavarga:
             ashtakavarga = try Ashtakavarga.calculate(chart: natal)
         case .tithi:
@@ -315,17 +323,13 @@ enum NativeCalculations {
                                  annualTajika: annualTajika, monthlyTajika: monthlyTajika,
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,
-                                 usesSwissGeometry: usesSwissGeometry && [.natal, .transit, .ashtakavarga].contains(request.kind),
                                  sahamas: sahamas, sahamaDay: sahamaDay,
                                  natalYogas: natalYogas, tithiPravesha: tithiPravesha)
     }
 
     private static func sahamaContext(chart: Chart, person: Person, yearLord: String? = nil,
                                       munthaLord: String? = nil, isDay: Bool? = nil) throws -> SahamaChartContext {
-        let cusps = try abs(person.latitude) > 65
-            ? Ephemeris.sripatiCuspsWithSwissGeometry(julianDay: chart.julianDay, latitude: person.latitude,
-                                                     longitude: person.longitude, timeConvention: timeModel)
-            : Ephemeris.sripatiCusps(julianDay: chart.julianDay, latitude: person.latitude,
+        let cusps = try Ephemeris.sripatiCusps(julianDay: chart.julianDay, latitude: person.latitude,
                                      longitude: person.longitude, timeConvention: timeModel)
         return try SahamaChartContext(chart: chart,
             isDay: isDay ?? Ephemeris.isDaytime(julianDay: chart.julianDay, latitude: person.latitude, longitude: person.longitude),

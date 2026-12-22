@@ -8,7 +8,9 @@ enum AstroMath {
         return (Astro.signs[Int(value / 30)], value.truncatingRemainder(dividingBy: 30))
     }
     static func position(_ longitude: Double) -> String {
-        let value = sign(longitude)
+        guard longitude.isFinite else { return "—" }
+        let rounded = (Astro.normalize(longitude) * 3600).rounded() / 3600
+        let value = sign(rounded)
         return String(format: "%@ · %.4f°", value.name, value.degrees)
     }
     static func positionDMS(_ longitude: Double) -> String {

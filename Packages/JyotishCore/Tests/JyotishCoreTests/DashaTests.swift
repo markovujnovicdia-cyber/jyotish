@@ -49,21 +49,26 @@ final class DashaTests: XCTestCase {
             ("Jupiter", 1733443364.814273, 1817595236.814273),
             ("Mjesec", 1793050940.814273, 1800063596.814273),
             ("Mjesec", 1793050940.814273, 1793635328.814273),
-            ("Ketu", 1793474622.114273, 1793508711.414273)
+            // At the fixed UTC instant the Julian scale places level five in
+            // Mercury, immediately before Ketu. Its span is 17/120 of level four.
+            ("Merkur", 1793474622.114273 - (1793635328.814273 - 1793050940.814273) * 17 / 120, 1793474622.114273)
         ]
+        func convert(_ stamp: Double) -> Double {
+            499911300 + (stamp - 499911300) * 365.25 / 365.2425
+        }
         for (period, expected) in zip(levels, expected) {
             XCTAssertEqual(period.lord, expected.0)
-            XCTAssertEqual(period.start.timeIntervalSince1970, expected.1, accuracy: 0.00001)
-            XCTAssertEqual(period.end.timeIntervalSince1970, expected.2, accuracy: 0.00001)
+            XCTAssertEqual(period.start.timeIntervalSince1970, convert(expected.1), accuracy: 0.00001)
+            XCTAssertEqual(period.end.timeIntervalSince1970, convert(expected.2), accuracy: 0.00001)
         }
     }
 
-    func testMuddaLordTableBalanceAndLegacyDuration() throws {
+    func testMuddaLordTableBalanceAndTraditionalUnits() throws {
         let moon = (360.0 / 27) * 0.25
         XCTAssertEqual(try Dasha.muddaStartingLord(natalMoonLongitude: moon, completedYears: 29), "Sunce")
         XCTAssertEqual(try Dasha.muddaStartingLord(natalMoonLongitude: moon, completedYears: 1), "Venera")
         XCTAssertEqual(try Dasha.muddaStartingLord(natalMoonLongitude: moon, completedYears: 9), "Ketu")
-        let periods = try Dasha.mudda(natalMoonLongitude: moon, completedYears: 29, start: birth)
+        let periods = try Dasha.mudda(natalMoonLongitude: moon, completedYears: 29, start: birth, end: birth.addingTimeInterval(360 * 86400), elapsedFraction: 0.25)
         XCTAssertEqual(periods.first?.lord, "Sunce")
         XCTAssertEqual(try XCTUnwrap(periods.first).end.timeIntervalSince(birth) / 86400, 13.5,
                        accuracy: 1e-12)
@@ -75,12 +80,12 @@ final class DashaTests: XCTestCase {
     func testMuddaScalesTraditionalPartsToNextReturn() throws {
         let end = birth.addingTimeInterval(365.257 * 86400)
         let periods = try Dasha.mudda(natalMoonLongitude: 103.212345, completedYears: 41,
-                                      start: birth, end: end)
+                                      start: birth, end: end, elapsedFraction: 0.3)
         XCTAssertEqual(periods.first?.start, birth)
         XCTAssertEqual(periods.last?.end, end)
         XCTAssertTrue(periods.allSatisfy { $0.end >= $0.start })
         XCTAssertThrowsError(try Dasha.mudda(natalMoonLongitude: 1, completedYears: 1,
-                                            start: birth, end: birth))
+                                            start: birth, end: birth, elapsedFraction: 0))
         XCTAssertThrowsError(try Dasha.mahadashas(moonLongitude: .nan, birthDate: birth))
         XCTAssertThrowsError(try Dasha.mahadashas(moonLongitude: 0, birthDate: birth, yearsToCover: 0))
     }

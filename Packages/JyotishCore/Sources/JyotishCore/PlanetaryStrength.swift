@@ -1,11 +1,5 @@
 import Foundation
 
-public enum PanchavargiyaConvention: String, Codable, Sendable {
-    case legacyPython
-    /// Chart-relative Tajika friendship, PL9 Hudda bounds and Chaldean faces.
-    case tajika
-}
-
 /// Four independently earned five-point Harsha components; maximum 20.
 public struct HarshaBala: Codable, Equatable, Sendable {
     public let first: Int
@@ -34,11 +28,7 @@ public struct PlanetaryStrengthRow: Codable, Equatable, Sendable, Identifiable {
 public enum PlanetaryStrength {
     public static let planets = ["Sunce", "Mjesec", "Mars", "Merkur", "Jupiter", "Venera", "Saturn"]
 
-    // PL9 Tajika Hudda, expressed as inclusive upper boundaries in each sign.
-    // Numerical table facts are independently described by rhuan28/ganaka,
-    // commit 08589fa0c0b2b75bb4c99303016f1c651f610035,
-    // docs/spec/time/varshaphala.md and varshaphala/strengths.ts.
-    // These are not interchangeable with a generic Egyptian-terms table.
+    // Hāyanaratna 2.5. Cumulative upper limits.
     private static let bounds: [[(Double, String)]] = [
         [(6,"Jupiter"),(12,"Venera"),(20,"Merkur"),(25,"Mars"),(30,"Saturn")],
         [(8,"Venera"),(14,"Merkur"),(22,"Jupiter"),(27,"Saturn"),(30,"Mars")],

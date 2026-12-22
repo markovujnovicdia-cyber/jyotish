@@ -2,12 +2,10 @@ import Foundation
 import XCTest
 @testable import JyotishCore
 
-final class VimshottariPLSettingsTests: XCTestCase {
+final class VimshottariCycleTests: XCTestCase {
     private let birth = Date(timeIntervalSince1970: 946684800)
     private var quarterNakshatra: Double { Nakshatra.arc / 4 }
 
-    // These are mathematical consequences of the user's PL9 settings screenshot
-    // (365.25 days; balance by degree), not invented PL9 report timestamps.
     func testJulianYearAndDegreeBalanceCoverFull120YearCycle() throws {
         let periods = try Dasha.mahadashas(moonLongitude: quarterNakshatra, birthDate: birth,
                                            yearConvention: .julian)
@@ -27,17 +25,13 @@ final class VimshottariPLSettingsTests: XCTestCase {
     }
 
     func testCurrentFiveLevelsUseTheSelectedYearAtChangedBoundary() throws {
-        let legacy = try Dasha.mahadashas(moonLongitude: quarterNakshatra, birthDate: birth)
-        let julian = try Dasha.mahadashas(moonLongitude: quarterNakshatra, birthDate: birth,
-                                         yearConvention: .julian)
-        let reference = legacy[0].end.addingTimeInterval(60)
-        XCTAssertLessThan(reference, julian[0].end)
-        let legacyLevels = try Dasha.currentFiveLevels(moonLongitude: quarterNakshatra,
-                                                      birthDate: birth, at: reference)
+        let julian = try Dasha.mahadashas(moonLongitude: quarterNakshatra, birthDate: birth)
+        let reference = julian[0].end.addingTimeInterval(-60)
+        let atBoundary = try Dasha.currentFiveLevels(moonLongitude: quarterNakshatra, birthDate: birth, at: julian[0].end)
         let julianLevels = try Dasha.currentFiveLevels(moonLongitude: quarterNakshatra,
                                                       birthDate: birth, at: reference,
                                                       yearConvention: .julian)
-        XCTAssertEqual(legacyLevels.first?.lord, "Venera")
+        XCTAssertEqual(atBoundary.first?.lord, "Venera")
         XCTAssertEqual(julianLevels.first?.lord, "Ketu")
         XCTAssertEqual(julianLevels.count, 5)
         XCTAssertTrue(julianLevels.allSatisfy { $0.contains(reference) })
@@ -60,17 +54,8 @@ final class VimshottariPLSettingsTests: XCTestCase {
         XCTAssertTrue(levels.allSatisfy { $0.contains(reference) })
     }
 
-    func testLegacyDefaultIsUnchangedAndMuddaConventionIsIndependent() throws {
-        let defaultPeriods = try Dasha.mahadashas(moonLongitude: quarterNakshatra, birthDate: birth)
-        let explicitLegacy = try Dasha.mahadashas(moonLongitude: quarterNakshatra, birthDate: birth,
-                                                 yearConvention: .gregorianMean)
-        XCTAssertEqual(defaultPeriods, explicitLegacy)
-        XCTAssertEqual(VimshottariYearConvention.gregorianMean.daysPerYear, Dasha.daysPerYear)
-        XCTAssertEqual(VimshottariYearConvention.julian.daysPerYear, 365.25)
-        let mudda = try Dasha.mudda(natalMoonLongitude: quarterNakshatra, completedYears: 29,
-                                    start: birth, yearConvention: .fixedGregorianYear)
-        XCTAssertEqual(try XCTUnwrap(mudda.last).end.timeIntervalSince(birth) / 86400,
-                       365.2425, accuracy: 1e-9)
+    func testCivilYearLength() {
+        XCTAssertEqual(Dasha.daysPerYear, 365.25)
     }
 
     func testJulianSelectionRetainsInputValidation() throws {

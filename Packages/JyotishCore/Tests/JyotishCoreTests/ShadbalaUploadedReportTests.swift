@@ -139,11 +139,11 @@ final class ShadbalaUploadedReportTests: XCTestCase {
         XCTAssertEqual(input.context, "natal")
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: input.birthUTCFromEarlierConfirmedSettings))
         let chart = try Ephemeris.chart(date: birth, latitude: input.latitude, longitude: input.longitude,
-                                       nodeConvention: .meanTropicalTrueAyanamsa,
-                                       timeConvention: .historical2019Forecast)
+                                       nodeConvention: .swissSidereal,
+                                       timeConvention: .currentSwiss)
         XCTAssertEqual(chart.ascendantSign, value.bhava.signIndices[0])
         let day = try Ephemeris.isDaytime(julianDay: chart.julianDay, latitude: input.latitude,
-                                         longitude: input.longitude, timeConvention: .historical2019Forecast)
+                                         longitude: input.longitude, timeConvention: .currentSwiss)
         let rows = try PlanetaryStrength.calculate(chart: chart, isDaytime: day)
         let expected = try row("uchcha", in: value)
         XCTAssertEqual(rows.map(\.planet), value.planetOrder)
@@ -157,10 +157,10 @@ final class ShadbalaUploadedReportTests: XCTestCase {
         let input = value.chartIdentification
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: input.birthUTCFromEarlierConfirmedSettings))
         let chart = try Ephemeris.chart(date: birth, latitude: input.latitude, longitude: input.longitude,
-                                       nodeConvention: .meanTropicalTrueAyanamsa,
-                                       timeConvention: .historical2019Forecast)
+                                       nodeConvention: .swissSidereal,
+                                       timeConvention: .currentSwiss)
         let report = try Shadbala.calculate(chart: chart, latitude: input.latitude, longitude: input.longitude,
-                                            timeConvention: .historical2019Forecast)
+                                            timeConvention: .currentSwiss)
         XCTAssertEqual(report.map(\.planet), value.planetOrder)
         let fields: [(String, KeyPath<ShadbalaRow, Double>)] = [
             ("sthana", \.sthana), ("dig", \.dig), ("kaala", \.kaala),

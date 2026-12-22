@@ -8,9 +8,7 @@ final class AnnualLordIntegrationTests: XCTestCase {
         return try Annual.calculate(
             birthDate: birth, latitude: 45.45, longitude: 16 + 22.0 / 60,
             year: 2026, birthTimeZone: TimeZone(identifier: "Europe/Zagreb")!,
-            tajikaConvention: .longitudeBothOrbs, muddaYearConvention: .fixedGregorianYear,
-            sahamsConvention: .tajikaSripati, nodeConvention: .meanTropicalTrueAyanamsa,
-            timeConvention: .historical2019Forecast, varsheshwaraConvention: .signAspect
+            timeConvention: .currentSwiss
         )
     }
 
@@ -18,12 +16,12 @@ final class AnnualLordIntegrationTests: XCTestCase {
         try Annual.masa(
             natalSunLongitude: XCTUnwrap(annual.chart.positions["Sunce"]?.longitude),
             annualJulianDay: annual.chart.julianDay, latitude: 45.45, longitude: 16 + 22.0 / 60,
-            nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: .historical2019Forecast,
+            nodeConvention: .swissSidereal, timeConvention: .currentSwiss,
             annualContext: withContext ? annual : nil
         )
     }
 
-    func testAnnualContextProducesSixReferenceLordsAndFullMunthaPositions() throws {
+    func testAnnualContextProducesFiveOfficesAndFullMunthaPositions() throws {
         let annual = try referenceAnnual()
         let result = try months(annual)
         XCTAssertEqual(result.count, 12)
@@ -52,18 +50,18 @@ final class AnnualLordIntegrationTests: XCTestCase {
         XCTAssertThrowsError(try Annual.masa(
             natalSunLongitude: sun, annualJulianDay: annual.chart.julianDay + 1,
             latitude: 45.45, longitude: 16 + 22.0 / 60,
-            nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: .historical2019Forecast,
+            nodeConvention: .swissSidereal, timeConvention: .currentSwiss,
             annualContext: annual
         ))
         XCTAssertThrowsError(try Annual.masa(
             natalSunLongitude: sun + 1, annualJulianDay: annual.chart.julianDay,
             latitude: 45.45, longitude: 16 + 22.0 / 60,
-            nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: .historical2019Forecast,
+            nodeConvention: .swissSidereal, timeConvention: .currentSwiss,
             annualContext: annual
         ))
         XCTAssertThrowsError(try Annual.masa(
             natalSunLongitude: sun, annualJulianDay: annual.chart.julianDay,
-            latitude: 45.45, longitude: 16 + 22.0 / 60, annualContext: annual
+            latitude: 46, longitude: 16 + 22.0 / 60, annualContext: annual
         ))
     }
 

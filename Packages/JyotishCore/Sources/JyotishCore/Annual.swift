@@ -27,25 +27,21 @@ public struct AnnualResult: Sendable {
     public var munthaLord: String { Astro.signLords[munthaSignIndex] }
     public var munthaSign: String { Astro.signs[munthaSignIndex] }
     public let isDay: Bool
-    public let tajikaConvention: TajikaAspectConvention
-    public let sahams: [String: Double]
+    public let latitude: Double
+    public let longitude: Double
     public let lunarTimeFraction: Double
     public let muddaDasha: [DashaPeriod]
     public let natalMoonLongitude: Double
-    public let muddaYearConvention: MuddaYearConvention
-    public let muddaCoverage: MuddaCoverage
-    public let sahamsConvention: SahamsConvention
     public let lunarNodeConvention: LunarNodeConvention
     public let timeConvention: EphemerisTimeConvention
     public let arudhaSign: Int
     public let bhriguBinduLongitude: Double
     public let gulika: GulikaResult?
     public let gulikaError: String?
-    public let ithasala: [TajikaRelation]
-    public let isarapha: [TajikaRelation]
+    public let relations: [TajikaRelation]
+    public var ithasala: [TajikaRelation] { relations.filter(\.ithasala) }
+    public var isarapha: [TajikaRelation] { relations.filter(\.isarapha) }
     public let varsheshwara: VarsheshwaraResult
-    public let varsheshwaraConvention: VarsheshwaraConvention
-    public let panchavargiyaConvention: PanchavargiyaConvention
 }
 
 public struct MasaResult: Sendable, Identifiable {
@@ -147,14 +143,8 @@ public enum Annual {
     }
 
     public static func calculate(birthDate: Date, latitude: Double, longitude: Double, year: Int, birthTimeZone: TimeZone = TimeZone(secondsFromGMT: 0)!,
-                                 tajikaConvention: TajikaAspectConvention = .legacySignBased,
-                                 muddaYearConvention: MuddaYearConvention = .solarReturnInterval,
-                                 sahamsConvention: SahamsConvention = .legacyPython,
                                  nodeConvention: LunarNodeConvention = .swissSidereal,
-                                 timeConvention: EphemerisTimeConvention = .currentSwiss,
-                                 varsheshwaraConvention: VarsheshwaraConvention = .legacyOrb,
-                                 panchavargiyaConvention: PanchavargiyaConvention = .legacyPython,
-                                 muddaCoverage: MuddaCoverage = .yearInterval) throws -> AnnualResult {
+                                 timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> AnnualResult {
         guard birthDate.timeIntervalSince1970.isFinite, (1800...2398).contains(year) else {
             throw AnnualError.invalidInput("Podržane godine Varshaphale su 1800–2398.")
         }
@@ -174,32 +164,22 @@ public enum Annual {
         let age = year - birthYear
         let annualMuntha = try Muntha.annualLongitude(natalAscendant: natal.ascendantLongitude, completedYears: age)
         let munthaSign = Int(annualMuntha / 30)
-        let isDay: Bool
-        if varsheshwaraConvention == .parasharaLight {
-            isDay = try Varsheshwara.parasharaLightDaytime(chart: chart)
-        } else {
-            isDay = try Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
-        }
+        let isDay = try Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         let arudha = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
         let bhrigu = try SpecialPoints.bhriguBindu(moonLongitude: chart.positions["Mjesec"]!.longitude, rahuLongitude: chart.positions["Rahu"]!.longitude)
         let gulika = optionalGulika(timeZone: birthTimeZone, julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
-        let cusps = (sahamsConvention == .tajikaSripati || sahamsConvention == .parasharaLight)
-            ? try Ephemeris.sripatiCusps(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
-            : nil
         let fraction = try Dasha.lunarTimeFraction(chart: natal)
         return AnnualResult(timeZone: birthTimeZone,
             year: year, returnDate: start, nextReturnDate: end, completedYears: age,
             chart: chart, natalAscendantLongitude: natal.ascendantLongitude,
-            munthaLongitude: annualMuntha, munthaSignIndex: munthaSign, isDay: isDay, tajikaConvention: tajikaConvention,
-            sahams: try Sahams.calculate(ascendant: chart.ascendantLongitude, positions: chart.positions, isDay: isDay, convention: sahamsConvention, houseCusps: cusps),
-            lunarTimeFraction: fraction, muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, yearConvention: muddaYearConvention, coverage: muddaCoverage, elapsedFraction: fraction),
-            natalMoonLongitude: moon.longitude, muddaYearConvention: muddaYearConvention, muddaCoverage: muddaCoverage,
-            sahamsConvention: sahamsConvention, lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
+            munthaLongitude: annualMuntha, munthaSignIndex: munthaSign, isDay: isDay,
+            latitude: latitude, longitude: longitude,
+            lunarTimeFraction: fraction, muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, elapsedFraction: fraction),
+            natalMoonLongitude: moon.longitude,
+            lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
             arudhaSign: arudha, bhriguBinduLongitude: bhrigu, gulika: gulika.result, gulikaError: gulika.error,
-            ithasala: try Tajika.ithasala(positions: chart.positions, aspectConvention: tajikaConvention),
-            isarapha: try Tajika.isarapha(positions: chart.positions, aspectConvention: tajikaConvention),
-            varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay, convention: varsheshwaraConvention, panchavargiyaConvention: panchavargiyaConvention),
-            varsheshwaraConvention: varsheshwaraConvention, panchavargiyaConvention: panchavargiyaConvention
+            relations: try Tajika.relations(positions: chart.positions),
+            varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay)
         )
     }
 
@@ -233,12 +213,13 @@ public enum Annual {
                              annualContext: AnnualResult? = nil) throws -> [MasaResult] {
         guard natalSunLongitude.isFinite, annualJulianDay.isFinite else { throw AnnualError.invalidInput("Nevaljani podaci Masa Praveše.") }
         if let annualContext {
-            guard abs(annualContext.chart.julianDay - annualJulianDay) <= 1e-8,
+            guard annualContext.latitude == latitude, annualContext.longitude == longitude,
+                  abs(annualContext.chart.julianDay - annualJulianDay) <= 1e-8,
                   annualContext.timeConvention == timeConvention,
                   annualContext.lunarNodeConvention == nodeConvention,
                   let annualSun = annualContext.chart.positions["Sunce"],
                   abs(Astro.signedDifference(natalSunLongitude - annualSun.longitude)) <= 1e-6 else {
-                throw AnnualError.invalidInput("Mjesečna karta mora koristiti isti godišnji početak i model izračuna.")
+                throw AnnualError.invalidInput("Mjesečna karta mora koristiti isti godišnji početak i mjesto.")
             }
         }
         let entries = try monthlyJulianDays(natalSunLongitude: natalSunLongitude,
@@ -253,13 +234,10 @@ public enum Annual {
                 let progressed = try Muntha.monthlyLongitude(annualLongitude: annualContext.munthaLongitude, completedMonths: index)
                 monthlyMuntha = progressed
                 monthlyLord = try MasaLord.calculate(
-                    natalAscendantSign: annualContext.chart.ascendantSign,
-                    annualLord: nil,
+                    annualAscendantSign: annualContext.chart.ascendantSign,
                     munthaSign: Int(progressed / 30), chart: chart,
                     isDaytime: Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude,
-                                                   timeConvention: timeConvention),
-                    convention: .signAspect,
-                    panchavargiyaConvention: .tajika
+                                                   timeConvention: timeConvention)
                 )
             } else {
                 monthlyMuntha = nil

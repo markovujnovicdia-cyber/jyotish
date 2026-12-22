@@ -19,15 +19,13 @@ struct TithiPageView: View {
                 case .natal:
                     TithiSummaryCard(title: "Natalni tithi",
                         instant: display(Ephemeris.date(julianDay: output.natal.julianDay)),
-                        phase: report.natal, chart: output.natal,
-                        horaLord: report.natalHoraLord, horaError: report.natalHoraError)
+                        phase: report.natal, chart: output.natal)
                     ChartDataView(chart: output.natal, includesLagnaInList: true)
                         .accessibilityIdentifier("tithi-natal-chart")
                 case .annual:
                     TithiSummaryCard(title: "Tithi Praveša · \(report.annualYear.formatted(.number.grouping(.never)))",
                         instant: display(report.annual.date), phase: report.annual.phase,
-                        chart: report.annual.chart, horaLord: report.annual.horaLord,
-                        horaError: report.annual.horaError)
+                        chart: report.annual.chart)
                     ChartDataView(chart: report.annual.chart, includesLagnaInList: true)
                         .accessibilityIdentifier("tithi-annual-chart")
                 case .monthly:
@@ -64,8 +62,7 @@ struct TithiPageView: View {
                 .accessibilityIdentifier("tithi-month")
             }
             TithiSummaryCard(title: "Mjesečni Tithi Praveša · \(month.monthNumber)",
-                instant: display(month.date), phase: month.phase, chart: month.chart,
-                horaLord: month.horaLord, horaError: month.horaError)
+                instant: display(month.date), phase: month.phase, chart: month.chart)
             ChartDataView(chart: month.chart, includesLagnaInList: true)
                 .accessibilityIdentifier("tithi-monthly-chart")
         } else {
@@ -86,8 +83,6 @@ private struct TithiSummaryCard: View {
     let instant: String
     let phase: TithiPhase
     let chart: Chart
-    let horaLord: String?
-    let horaError: String?
     private var lagnaNakshatra: String? {
         (try? Nakshatra.at(longitude: chart.ascendantLongitude))?.name
     }

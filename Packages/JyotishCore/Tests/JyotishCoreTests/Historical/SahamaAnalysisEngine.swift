@@ -1,4 +1,5 @@
 import Foundation
+@testable import JyotishCore
 
 public enum SahamaAnalysisFrame: String, Sendable {
     case natal, annual, monthly, annualInMonthly

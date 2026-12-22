@@ -1,4 +1,5 @@
 import Foundation
+@testable import JyotishCore
 
 public enum SahamaStrengthClass: String, Codable, Sendable {
     case strong, weak

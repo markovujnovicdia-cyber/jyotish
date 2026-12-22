@@ -22,7 +22,7 @@ final class ShadbalaTimeStrengthTests: XCTestCase {
     private func natal() throws -> Chart {
         let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
         return try Ephemeris.chart(date: date, latitude: 45.45, longitude: 16 + 22.0 / 60,
-                                   nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: .historical2019Forecast)
+                                   nodeConvention: .swissSidereal, timeConvention: .currentSwiss)
     }
 
     func testAllNineTimeComponentsMatchSuppliedPL9Table() throws {
@@ -68,7 +68,7 @@ final class ShadbalaTimeStrengthTests: XCTestCase {
         for item in fixture.cases {
             let chart = try Ephemeris.chart(date: Ephemeris.date(julianDay: item.input.jdUt),
                                              latitude: item.input.latitude, longitude: item.input.longitudeEast,
-                                             nodeConvention: .meanTropicalTrueAyanamsa, timeConvention: .historical2019Forecast)
+                                             nodeConvention: .swissSidereal, timeConvention: .currentSwiss)
             let actual = try ShadbalaTimeStrength.calculate(chart: chart, latitude: item.input.latitude,
                                                             longitude: item.input.longitudeEast)
             for (name, values) in item.rows {
@@ -125,7 +125,7 @@ final class ShadbalaTimeStrengthTests: XCTestCase {
     func testNighttimeUsesPreviousSunriseWeekdayAndNightThird() throws {
         let date = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T01:00:00Z"))
         let chart = try Ephemeris.chart(date: date, latitude: 45.45, longitude: 16 + 22.0 / 60,
-                                       timeConvention: .historical2019Forecast)
+                                       timeConvention: .currentSwiss)
         let report = try ShadbalaTimeStrength.calculate(chart: chart, latitude: 45.45, longitude: 16 + 22.0 / 60)
         XCTAssertEqual(report["Saturn"]?.vaara, 45, "Before Sunday sunrise the sunrise day is still Saturday")
         XCTAssertEqual(report["Venera"]?.tribhaga, 60, "01:00 UTC is the middle third of this long winter night")

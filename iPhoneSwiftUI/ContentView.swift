@@ -347,6 +347,7 @@ struct ContentView: View {
                 .accessibilityIdentifier("natal-results")
         case .dasha:
             DashaView(periods: output.mahaDashas, current: output.currentDashas, referenceDate: referenceDate, zoneID: person.timeZone)
+                .accessibilityIdentifier("dasha-results")
         case .annual:
             if let annual = output.annual {
                 AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika,
@@ -417,7 +418,9 @@ private struct NatalView: View {
                 LabeledContent("Arudha Lagna · AL", value: Astro.signs[special.arudhaSign])
                 LabeledContent("Upapada · UL", value: Astro.signs[special.upapadaSign])
                 LabeledContent("Darapada · A7", value: Astro.signs[special.darapadaSign])
-                LabeledContent("Bhrigu Bindu", value: AstroMath.position(special.bhriguBinduLongitude))
+                DisclosureGroup("Kako se računaju arudhe") {
+                    Text("BPHS 29.1–5 · Od vladara ponovi udaljenost od početnog znaka do vladara. Ako rezultat pada u početni znak, uzmi deseti, a za sedmi uzmi četvrti od početnog znaka.")
+                }
                 GulikaRows(gulika: special.gulika, error: special.gulikaError)
             }
         }
@@ -874,7 +877,7 @@ private struct TajikaAspectsCard: View {
     var body: some View {
         DataCard {
             Text("Tājika · geometrija parova").font(.headline)
-            Text("Hāyanaratna 3 · orbis je manji od dvaju pojedinačnih orbisa. Oznake opisuju odnose planeta bez prognoze.")
+            Text("Hāyanaratna 3 · primjenjuje se manji od dvaju pojedinačnih orbisa. Oznake opisuju odnose planeta bez prognoze.")
                 .font(.subheadline)
             ForEach(report.global, id: \.self) { Text($0) }
             ForEach(report.pairs) { pair in
@@ -975,7 +978,7 @@ private struct AnnualView: View {
             ForEach(Array(annual.muddaDasha.enumerated()), id: \.offset) { _, period in
                 DisclosureGroup {
                     if let children = try? Dasha.muddaSubperiods(
-                        parent: period, natalMoonLongitude: annual.natalMoonLongitude,
+                        parent: period,
                         annualStart: annual.returnDate, annualEnd: annual.nextReturnDate,
                         elapsedFraction: annual.lunarTimeFraction
                     ) {

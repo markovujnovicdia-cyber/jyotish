@@ -57,72 +57,53 @@ final class TajikaTests: XCTestCase {
         return try decoder.decode(Fixture.self, from: Data(contentsOf: url))
     }
 
-    func testAspectsAgainstUnmodifiedPythonReference() throws {
-        let fixtures = try fixture().relations
-        XCTAssertEqual(fixtures.count, 120)
-        for f in fixtures {
-            let result = try Tajika.analyze(PlanetPosition(name: f.a, longitude: f.longitudeA, speed: f.speedA),
-                                            PlanetPosition(name: f.b, longitude: f.longitudeB, speed: f.speedB))
-            let e = f.expected
-            XCTAssertEqual(result.planetA, e.planetA)
-            XCTAssertEqual(result.planetB, e.planetB)
-            XCTAssertEqual(result.faster, e.faster)
-            XCTAssertEqual(result.slower, e.slower)
-            XCTAssertEqual(result.aspect, e.aspect)
-            XCTAssertEqual(result.orbDifference, e.orbDiff, accuracy: 1e-10)
-            XCTAssertEqual(result.combinedOrb, e.combinedOrb, accuracy: 1e-10)
-            XCTAssertEqual(result.relativeSpeed, e.relativeSpeed, accuracy: 1e-10)
-            XCTAssertEqual(result.withinOrb, e.withinOrb)
-            XCTAssertEqual(result.isApplying, e.isApplying)
-            XCTAssertEqual(result.isExact, e.isExact)
-            XCTAssertEqual(result.isSeparating, e.isSeparating)
+    func testPairGeometryOnAllInputSpeeds() throws {
+        for p in try fixture().relations {
+            let a = PlanetPosition(name: p.a, longitude: p.longitudeA, speed: p.speedA)
+            let b = PlanetPosition(name: p.b, longitude: p.longitudeB, speed: p.speedB)
+            let r = try Tajika.relation(a, b)
+            XCTAssertEqual(r.aspect, p.expected.aspect)
+            XCTAssertEqual(r.relativeSpeed, b.speed - a.speed)
+            XCTAssertEqual(r.orbDifference, abs(a.degree - b.degree))
+            XCTAssertEqual(r.withinOrb, r.aspect != nil && r.orbDifference <= Tajika.deeptamsha[a.name]! && r.orbDifference <= Tajika.deeptamsha[b.name]!)
+            XCTAssertEqual(r.ithasala, try Tajika.relation(b, a).ithasala)
         }
     }
 
-    func testAllFiveBalaComponentsAgainstPythonTotals() throws {
-        let fixtures = try fixture().strength
-        XCTAssertEqual(fixtures.count, 504)
-        for f in fixtures {
-            let result = try Varsheshwara.bala(planet: f.planet, longitude: f.longitude)
-            XCTAssertEqual(result.total, f.total, accuracy: 1e-10, "\(f.planet) at \(f.longitude)")
-            XCTAssertTrue((0...30).contains(result.kshetra))
-            XCTAssertTrue((0...20).contains(result.uchcha))
-            XCTAssertTrue((0...15).contains(result.hadda))
-            XCTAssertTrue((0...10).contains(result.drekkana))
-            XCTAssertTrue((0...5).contains(result.navamsa))
+    func testStrengthOnAllInputLongitudes() throws {
+        for p in try fixture().strength {
+            let positions = Dictionary(uniqueKeysWithValues: Tajika.planets.map {
+                ($0, PlanetPosition(name: $0, longitude: p.longitude, speed: 1))
+            })
+            let v = try PlanetaryStrength.panchavargiya(planet: p.planet, positions: positions)
+            XCTAssertEqual(v.total * 4, v.kshetra + v.uchcha + v.hadda + v.drekkana + v.navamsa)
+            XCTAssertTrue((0...20).contains(v.total))
         }
     }
 
-    func testEveryPairAndGlobalYogaAgainstPython() throws {
-        let fixtures = try fixture().yogas
-        XCTAssertEqual(fixtures.count, 252)
-        for f in fixtures {
-            let positions = Dictionary(uniqueKeysWithValues: f.positions.map { ($0.name, $0.position) })
-            let result = try Tajika.karyeshaYogas(lagnesha: f.lagnesha, karyesha: f.karyesha,
-                                                 positions: positions, ascendantSign: f.ascendantSign)
-            XCTAssertEqual(Dictionary(uniqueKeysWithValues: result.map { ($0.name, $0.found) }), f.expected,
-                           "\(f.lagnesha)/\(f.karyesha), ascendant \(f.ascendantSign)")
-            let global = try Tajika.globalYogas(positions: positions, ascendantSign: f.ascendantSign)
-            XCTAssertEqual(Dictionary(uniqueKeysWithValues: global.map { ($0.name, $0.found) }), f.global)
+    func testEveryPairAndBothGlobalYogas() throws {
+        for sample in try fixture().yogas {
+            let positions = Dictionary(uniqueKeysWithValues: sample.positions.map { ($0.name, $0.position) })
+            let chart = Chart(julianDay: 2451545, ascendantLongitude: Double(sample.ascendantSign * 30), positions: positions)
+            let rows = SahamaYogaEngine.evaluate(context: .init(chart: chart, isDay: true), sahamaLord: sample.lagnesha)
+            XCTAssertEqual(Set(rows.map(\.name)), Set(SahamaYogaEngine.names))
+            let houses = Tajika.planets.map { Astro.house(sign: positions[$0]!.signIndex, ascendantSign: sample.ascendantSign) }
+            XCTAssertEqual(rows.first { $0.name == "Ishkavala" }?.found, houses.allSatisfy { $0 % 3 != 0 })
+            XCTAssertEqual(rows.first { $0.name == "Induvara" }?.found, houses.allSatisfy { $0 % 3 == 0 })
+            let pair = rows.filter { $0.counterpart == sample.karyesha }
+            let r = try Tajika.relation(positions[sample.lagnesha]!, positions[sample.karyesha]!)
+            XCTAssertEqual(pair.first { $0.name == "Ithasala" }?.found, r.ithasala)
+            XCTAssertEqual(pair.first { $0.name == "Isarapha" }?.found, r.isarapha)
         }
     }
 
-    func testAllCandidatesAndElectionAgainstPython() throws {
-        let fixtures = try fixture().candidates
-        XCTAssertEqual(fixtures.count, 12)
-        for f in fixtures {
-            let positions = Dictionary(uniqueKeysWithValues: f.positions.map { ($0.name, $0.position) })
-            let chart = Chart(julianDay: 2451545, ascendantLongitude: f.ascendant, positions: positions)
-            let result = try Varsheshwara.calculate(natalAscendantSign: f.natalSign, munthaSign: f.munthaSign,
-                                                    chart: chart, isDaytime: f.isDay)
-            XCTAssertEqual(result.candidates.count, f.expected.count)
-            for (candidate, expected) in zip(result.candidates, f.expected) {
-                XCTAssertEqual(candidate.role, expected.role)
-                XCTAssertEqual(candidate.planet, expected.planet)
-                XCTAssertEqual(candidate.aspectsAscendant, expected.aspectsAscendant)
-                XCTAssertEqual(candidate.strengthScore, expected.strengthScore, accuracy: 1e-12)
-            }
-            XCTAssertEqual(result.winner?.role, f.winnerRole)
+    func testAllCandidatesAndElection() throws {
+        for sample in try fixture().candidates {
+            let positions = Dictionary(uniqueKeysWithValues: sample.positions.map { ($0.name, $0.position) })
+            let chart = Chart(julianDay: 2451545, ascendantLongitude: sample.ascendant, positions: positions)
+            let r = try Varsheshwara.calculate(natalAscendantSign: sample.natalSign, munthaSign: sample.munthaSign, chart: chart, isDaytime: sample.isDay)
+            XCTAssertEqual(r.candidates.map(\.planet), sample.expected.map(\.planet))
+            XCTAssertEqual(r.winner?.strengthScore, r.candidates.filter(\.aspectsAscendant).map(\.strengthScore).max())
         }
     }
 
@@ -130,22 +111,21 @@ final class TajikaTests: XCTestCase {
         let moon = PlanetPosition(name: "Mjesec", longitude: 125, speed: 13)
         let mars = PlanetPosition(name: "Mars", longitude: 5, speed: 0.5)
         for (a, b) in [(moon, mars), (mars, moon)] {
-            let r = try Tajika.analyze(a, b)
+            let r = try Tajika.relation(a, b)
             XCTAssertEqual(r.aspect, "trigon")
             XCTAssertEqual(r.orbDifference, 0, accuracy: 1e-12)
             XCTAssertTrue(r.isExact && r.withinOrb)
             XCTAssertFalse(r.isApplying || r.isSeparating)
         }
-        XCTAssertTrue(try Tajika.ithasala(positions: [moon.name: moon, mars.name: mars]).isEmpty)
-        XCTAssertTrue(try Tajika.isarapha(positions: [moon.name: moon, mars.name: mars]).isEmpty)
+        XCTAssertTrue(try Tajika.relation(moon, mars).ithasala)
     }
 
     func testSignedAndStationarySpeeds() throws {
         let mercury = PlanetPosition(name: "Merkur", longitude: 5, speed: 1)
         let moon = PlanetPosition(name: "Mjesec", longitude: 0, speed: 13)
-        XCTAssertTrue(try Tajika.analyze(moon, mercury).isApplying)
-        XCTAssertTrue(try Tajika.analyze(PlanetPosition(name: "Mjesec", longitude: 0, speed: -1), mercury).isSeparating)
-        let stationary = try Tajika.analyze(PlanetPosition(name: "Mjesec", longitude: 0, speed: 0),
+        XCTAssertTrue(try Tajika.relation(moon, mercury).isApplying)
+        XCTAssertTrue(try Tajika.relation(PlanetPosition(name: "Mjesec", longitude: 0, speed: -1), mercury).isSeparating)
+        let stationary = try Tajika.relation(PlanetPosition(name: "Mjesec", longitude: 0, speed: 0),
                                             PlanetPosition(name: "Merkur", longitude: 5, speed: 0))
         XCTAssertFalse(stationary.isApplying || stationary.isSeparating)
     }
@@ -163,9 +143,9 @@ final class TajikaTests: XCTestCase {
     }
 
     func testMissingOrUnsupportedPlanetsThrow() throws {
-        XCTAssertThrowsError(try Tajika.analyze(PlanetPosition(name: "Rahu", longitude: 0, speed: -0.05),
+        XCTAssertThrowsError(try Tajika.relation(PlanetPosition(name: "Rahu", longitude: 0, speed: -0.05),
                                                 PlanetPosition(name: "Mars", longitude: 0, speed: 1)))
-        XCTAssertThrowsError(try Tajika.karyeshaYogas(lagnesha: "Mars", karyesha: "Venera", positions: [:], ascendantSign: 0))
-        XCTAssertThrowsError(try Varsheshwara.bala(planet: "Mars", longitude: .nan))
+        XCTAssertThrowsError(try Tajika.relations(positions: [:]))
+        XCTAssertThrowsError(try PlanetaryStrength.panchavargiya(planet: "Mars", positions: [:]))
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+@testable import JyotishCore
 
 public enum SahamaRuleStatus: String, Codable, Sendable {
     case satisfied, notSatisfied, insufficientData, notApplicable

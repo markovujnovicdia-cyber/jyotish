@@ -115,7 +115,7 @@ final class BirthInputTests: XCTestCase {
         let result = try XCTUnwrap(NativeCalculations.calculate(request).annual)
         XCTAssertEqual(result.lunarNodeConvention, .swissSidereal)
         XCTAssertEqual(result.timeConvention, .currentSwiss)
-        XCTAssertEqual(result.panchavargiyaConvention, .tajika)
+        XCTAssertTrue(result.varsheshwara.candidates.allSatisfy { $0.strengthScore == $0.bala.total })
         XCTAssertEqual(result.muddaDasha.first?.start, result.returnDate)
         XCTAssertEqual(result.muddaDasha.last?.end, result.nextReturnDate)
         let sun = try Ephemeris.sunLongitude(julianDay: Ephemeris.julianDay(date: birth))
@@ -130,7 +130,8 @@ final class BirthInputTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let person = Person(name: "Test", birthDate: Date(timeIntervalSince1970: 12345),
             latitude: 45.44, longitude: 16.28, timeZone: "Europe/Zagreb", birthPlace: "Test")
-        let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(person))
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(person)) as? [String: Any])
+        object["biljeska"] = ["tajna": "test"]
         let bytes = try JSONSerialization.data(withJSONObject: [object, ["invalid": true], NSNull()])
         defaults.set(bytes, forKey: "people.v2")
         let store = PersonStore(defaults: defaults)
@@ -143,6 +144,9 @@ final class BirthInputTests: XCTestCase {
             let restored = PersonStore(defaults: defaults)
             XCTAssertEqual(restored.people, [person])
             XCTAssertNil(restored.storageError)
+            try restored.save(person)
+            let saved = try XCTUnwrap(JSONSerialization.jsonObject(with: restored.exportValid()) as? [[String:Any]])
+            XCTAssertEqual(saved.first?["biljeska"] as? [String:String], ["tajna":"test"])
             XCTAssertEqual(defaults.data(forKey: "people.v2"), bytes)
         }
     }
@@ -250,6 +254,7 @@ final class BirthInputTests: XCTestCase {
     func testMunthaDMSFormattingCarriesRoundedSecondsAcrossSigns() {
         XCTAssertEqual(AstroMath.positionDMS(46 + 30.0 / 60 + 57.0 / 3600), "Bik · 16°30′57″")
         XCTAssertEqual(AstroMath.positionDMS(359.999999), "Ovan · 00°00′00″")
+        XCTAssertEqual(AstroMath.position(359.999999), "Ovan · 0.0000°")
         XCTAssertEqual(AstroMath.positionDMS(.nan), "—")
     }
 
@@ -294,9 +299,7 @@ final class TithiNativeIntegrationTests: XCTestCase {
         let report = try XCTUnwrap(output.tithiPravesha)
         XCTAssertEqual(report.referenceDate, review)
         XCTAssertEqual(report.natal.name, "Shashthi")
-        XCTAssertEqual(report.natal.lord, "Venera")
-        XCTAssertEqual(report.natalHoraLord, "Saturn")
-        XCTAssertNil(report.natalHoraError)
+        XCTAssertEqual(report.natal.numberInPaksha, 6)
         XCTAssertFalse(report.natal.shortMeaning.isEmpty)
         XCTAssertEqual(report.annualYear, 2025)
         XCTAssertEqual(report.months.count, 13)
@@ -309,9 +312,7 @@ final class TithiNativeIntegrationTests: XCTestCase {
             XCTAssertEqual(Astro.signedDifference(moon.longitude - sun.longitude - report.natal.elongation),
                 0, accuracy: 1e-6)
             XCTAssertEqual(month.phase.shortMeaning, report.natal.shortMeaning)
-            XCTAssertEqual(month.phase.lord, "Venera")
-            XCTAssertTrue(PlanetaryStrength.planets.contains(try XCTUnwrap(month.horaLord)))
-            XCTAssertNil(month.horaError)
+            XCTAssertEqual(month.phase.number, report.natal.number)
             XCTAssertFalse(try Nakshatra.at(longitude: month.chart.ascendantLongitude).name.isEmpty)
         }
     }

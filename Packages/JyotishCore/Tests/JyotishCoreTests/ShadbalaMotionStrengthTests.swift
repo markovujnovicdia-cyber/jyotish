@@ -24,12 +24,12 @@ final class ShadbalaMotionStrengthTests: XCTestCase {
         let expected = try XCTUnwrap(source.rows["chesta"])
         let birth = try XCTUnwrap(ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z"))
         let natal = try Ephemeris.chart(date: birth, latitude: 45.45, longitude: 16 + 22.0 / 60,
-                                       nodeConvention: .meanTropicalTrueAyanamsa,
-                                       timeConvention: .historical2019Forecast)
+                                       nodeConvention: .swissSidereal,
+                                       timeConvention: .currentSwiss)
         // The external PDF is independent of the public compatibility spec.
         // No supplied Chesta value is used as a calculation input.
         let rows = try Shadbala.calculate(chart: natal, latitude: 45.45, longitude: 16 + 22.0 / 60,
-                                         timeConvention: .historical2019Forecast)
+                                         timeConvention: .currentSwiss)
         XCTAssertEqual(rows.count, 7)
         XCTAssertEqual(expected.count, 7)
         for (index, row) in rows.enumerated() {
@@ -73,9 +73,9 @@ final class ShadbalaMotionStrengthTests: XCTestCase {
 
     func testSunAndMoonReuseComputedComponentsAndLocationDoesNotChangeGeocentricMotion() throws {
         let first = try ShadbalaMotionStrength.calculate(chart: chart(), latitude: 45.45, longitude: 16.3667,
-                                                         timeConvention: .historical2019Forecast, timeStrength: timeValues)
+                                                         timeConvention: .currentSwiss, timeStrength: timeValues)
         let second = try ShadbalaMotionStrength.calculate(chart: chart(), latitude: -33.86, longitude: 151.21,
-                                                          timeConvention: .historical2019Forecast, timeStrength: timeValues)
+                                                          timeConvention: .currentSwiss, timeStrength: timeValues)
         XCTAssertEqual(first, second)
         XCTAssertEqual(first.count, 7)
         XCTAssertEqual(first["Sunce"], 12)

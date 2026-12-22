@@ -1,4 +1,5 @@
 import Foundation
+@testable import JyotishCore
 
 public enum SahamaTimingError: Error, LocalizedError, Equatable {
     case invalidInput

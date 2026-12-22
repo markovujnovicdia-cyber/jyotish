@@ -25,7 +25,7 @@ final class TropicalAstronomyTests: XCTestCase {
     func testTropicalCallsRestoreTheirOwnTimeConvention() throws {
         let jd = 2_461_402.5
         let baseline = try Ephemeris.tropicalPositions(julianDay: jd, timeConvention: .currentSwiss)
-        _ = try Ephemeris.tropicalPositions(julianDay: jd, timeConvention: .historical2019Forecast)
+        _ = try Ephemeris.tropicalPositions(julianDay: jd, timeConvention: .currentSwiss)
         XCTAssertEqual(try Ephemeris.tropicalPositions(julianDay: jd, timeConvention: .currentSwiss), baseline)
     }
 

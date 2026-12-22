@@ -32,6 +32,29 @@ final class OfflineFlowTests: XCTestCase {
         XCTAssertFalse(app.textFields["Adresa servisa (Mac IP:8765)"].exists)
     }
 
+    func testAllSectionsWithLargeText() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ui-testing-reset", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        app.launch()
+        let add = app.buttons["add-person"].firstMatch
+        XCTAssertTrue(add.waitForExistence(timeout: 10))
+        add.tap()
+        let name = app.textFields["person-name"]
+        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        name.tap()
+        name.typeText("Test")
+        app.buttons["save-person"].tap()
+        let screens = [("natal","natal-results"),("annual","annual-planet-strength"),
+                       ("masa","monthly-planet-strength"),("transit","transit-overlay-chart"),
+                       ("dasha","dasha-results"),("ashtakavarga","ashtakavarga-results"),
+                       ("sahamas","sahama-search"),("tithi","tithi-page")]
+        for (screen, id) in screens {
+            if screen != "natal" { revealScreen(screen, in: app) }
+            let result = app.descendants(matching: .any).matching(identifier: id).firstMatch
+            revealResult(result, in: app)
+        }
+    }
+
     func testOutOfRangeLatitudeCannotBeSaved() throws {
         let app = freshApp()
         let add = app.buttons["add-person"].firstMatch
@@ -174,7 +197,7 @@ final class OfflineFlowTests: XCTestCase {
         for label in ["Model vremena", "Kuća Karyeshe"] {
             XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(
                 format: "label BEGINSWITH %@", label
-            )).firstMatch.exists, "PL9 reports must not require selecting \(label)")
+            )).firstMatch.exists, "Izvještaj ne zahtijeva odabir \(label)")
         }
     }
 

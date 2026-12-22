@@ -59,7 +59,7 @@ public enum ShadbalaTimeStrength {
 
     public static func calculate(
         chart: Chart, latitude: Double, longitude: Double,
-        timeConvention: EphemerisTimeConvention = .historical2019Forecast,
+        timeConvention: EphemerisTimeConvention = .currentSwiss,
         sthana: [String: Double] = [:], dig: [String: Double] = [:]
     ) throws -> [String: ShadbalaTimeComponents] {
         try validate(chart: chart, latitude: latitude, longitude: longitude)

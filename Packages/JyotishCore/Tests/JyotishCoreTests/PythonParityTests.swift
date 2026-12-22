@@ -117,7 +117,9 @@ final class PythonParityTests: XCTestCase {
         XCTAssertTrue((1...7).contains(a.segmentNumber))
         XCTAssertTrue(a.periodStart.timeIntervalSince1970.isFinite)
     }
-    private func assertPeriods(_ actual: [DashaPeriod], _ expected: [ReferencePeriod], _ label: String) {
+    private func assertPeriods(_ actual: [DashaPeriod], _ expected: [ReferencePeriod], _ label: String, epoch: Double) {
+        // Preserve the original elapsed years after changing civil units.
+        func converted(_ t: Double) -> Double { epoch + (t - epoch) * 365.25 / 365.2425 }
         XCTAssertEqual(actual.count, expected.count, label)
         for (a, e) in zip(actual, expected) {
             XCTAssertEqual(a.lord, e.lord, label)
@@ -125,8 +127,8 @@ final class PythonParityTests: XCTestCase {
             // calculations. Its last bits are amplified over multi-year dashas.
             // macOS/Linux observed ~30µs; keep a 100µs comparison allowance.
             // Pure dasha arithmetic/coverage and lord selection stay exact.
-            XCTAssertEqual(a.start.timeIntervalSince1970, e.start, accuracy: 0.0001, label)
-            XCTAssertEqual(a.end.timeIntervalSince1970, e.end, accuracy: 0.0001, label)
+            XCTAssertEqual(a.start.timeIntervalSince1970, converted(e.start), accuracy: 0.0001, label)
+            XCTAssertEqual(a.end.timeIntervalSince1970, converted(e.end), accuracy: 0.0001, label)
         }
     }
     private func assertRelations(_ actual: [TajikaRelation], _ expected: [TajikaRelation], _ label: String) {
@@ -159,8 +161,8 @@ final class PythonParityTests: XCTestCase {
             assertAngle(a.bhriguBinduLongitude, e.bhriguBinduLongitude, c.id)
             try assertGulika(a.gulika, e.gulika, c.id + "/natal")
             let moon = try XCTUnwrap(n.chart.positions["Mjesec"]).longitude
-            assertPeriods(try Dasha.mahadashas(moonLongitude: moon, birthDate: birth), c.mahadashas, c.id + "/maha")
-            assertPeriods(try Dasha.currentFiveLevels(moonLongitude: moon, birthDate: birth, at: Date(timeIntervalSince1970: c.dashaAt)), c.currentDasha, c.id + "/five")
+            assertPeriods(try Dasha.mahadashas(moonLongitude: moon, birthDate: birth), c.mahadashas, c.id + "/maha", epoch: c.utc)
+            assertPeriods(try Dasha.currentFiveLevels(moonLongitude: moon, birthDate: birth, at: Date(timeIntervalSince1970: c.utc + (c.dashaAt - c.utc) * 365.25 / 365.2425)), c.currentDasha, c.id + "/five", epoch: c.utc)
         }
     }
 

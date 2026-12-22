@@ -1,4 +1,5 @@
 import Foundation
+@testable import JyotishCore
 
 public enum SahamaTransitTargetKind: String, Codable, CaseIterable, Sendable {
     case natalSahama, annualSahama, monthlySahama, natalLord, annualLord, monthlyLord
