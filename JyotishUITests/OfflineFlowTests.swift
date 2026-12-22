@@ -5,10 +5,15 @@ final class OfflineFlowTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func freshApp() -> XCUIApplication {
+    private func freshApp(largeText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         // The app uses a dedicated test defaults suite, preserving real saved people.
         app.launchArguments = ["-ui-testing-reset"]
+        // Same instant as testSimulatorFixtureContainsAnnualAndMonthlyPairLabels.
+        app.launchEnvironment["JYOTISH_UI_REVIEW_DATE"] = "2026-03-10T12:00:00Z"
+        if largeText {
+            app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+        }
         app.launch()
         return app
     }
@@ -33,9 +38,7 @@ final class OfflineFlowTests: XCTestCase {
     }
 
     func testAllSectionsWithLargeText() throws {
-        let app = XCUIApplication()
-        app.launchArguments = ["-ui-testing-reset", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
-        app.launch()
+        let app = freshApp(largeText: true)
         let add = app.buttons["add-person"].firstMatch
         XCTAssertTrue(add.waitForExistence(timeout: 10))
         add.tap()
@@ -76,7 +79,7 @@ final class OfflineFlowTests: XCTestCase {
             form = app
         }
         for _ in 0..<5 {
-            if latitude.isHittable { break }
+            if latitude.exists && latitude.isHittable { break }
             form.swipeUp()
         }
         XCTAssertTrue(latitude.isHittable, "Latitude field could not be reached in the birth form")
@@ -181,7 +184,7 @@ final class OfflineFlowTests: XCTestCase {
         XCTAssertTrue(scroll.waitForExistence(timeout: 30), "The calculation report scroll view did not appear")
         _ = element.waitForExistence(timeout: 30)
         for _ in 0..<16 {
-            if element.isHittable { break }
+            if element.exists && element.isHittable { break }
             // Changing reports can preserve a vertical scroll position. Move
             // toward an existing offscreen card instead of assuming it is below.
             if element.exists && element.frame.maxY < scroll.frame.minY {
@@ -221,7 +224,7 @@ final class OfflineFlowTests: XCTestCase {
             return
         }
         for _ in 0..<6 {
-            if button.isHittable { button.tap(); return }
+            if button.exists && button.isHittable { button.tap(); return }
             let tabs = app.scrollViews["screen-picker"].firstMatch
             if tabs.exists { tabs.swipeLeft() } else { app.swipeLeft() }
         }

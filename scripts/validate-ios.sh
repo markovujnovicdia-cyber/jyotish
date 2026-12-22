@@ -21,7 +21,9 @@ if [[ "$core_status" -ne 0 ]]; then
   exit "$core_status"
 fi
 xcrun simctl list devices available --json > "$run_dir/devices.json"
-simulator_id="$(python3 - "$run_dir/devices.json" "${JYOTISH_SIMULATOR_UDID:-}" <<'PY'
+# simctl can also list newer runtimes belonging to a different Xcode.
+xcodebuild -showdestinations -project Jyotish.xcodeproj -scheme Jyotish > "$run_dir/destinations.txt"
+simulator_id="$(python3 - "$run_dir/devices.json" "${JYOTISH_SIMULATOR_UDID:-}" "$run_dir/destinations.txt" <<'PY'
 import json,re,sys
 with open(sys.argv[1]) as f: runtimes=json.load(f)['devices']
 choices=[]
@@ -32,6 +34,10 @@ for runtime, devices in runtimes.items():
  for device in devices:
   if device.get('isAvailable') and device['name'].startswith('iPhone'):
    choices.append((version,device.get('state')=='Booted',device['name'],device['udid']))
+with open(sys.argv[3]) as f:
+    available=f.read().split('Ineligible destinations')[0]
+eligible=set(re.findall(r'platform:\s*iOS Simulator\s*,[^}\n]*?\bid:\s*([0-9A-Fa-f-]{36})',available))
+choices=[entry for entry in choices if entry[-1] in eligible]
 requested=sys.argv[2]
 if requested:
  choices=[entry for entry in choices if entry[-1]==requested]
@@ -63,4 +69,5 @@ if [[ "$ios_status" -ne 0 ]]; then
   python3 scripts/report-ci-errors.py "$run_dir/xcodebuild.log" 'iOS build or simulator tests'
   exit "$ios_status"
 fi
+python3 scripts/check-test-results.py "$run_dir/Jyotish.xcresult" JyotishTests JyotishUITests
 printf 'Simulator tests completed. Results: %s\n' "$run_dir/Jyotish.xcresult"

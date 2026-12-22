@@ -354,12 +354,14 @@ final class CalculationModel: ObservableObject {
     private var generation = UUID()
 
     func calculate(_ request: CalculationRequest) async {
+        guard !Task.isCancelled else { return }
         let token = UUID()
         generation = token
         output = nil
         outputRequest = nil
         error = nil
         isLoading = true
+        defer { if generation == token { isLoading = false } }
         let work = Task.detached(priority: .userInitiated) {
             try NativeCalculations.calculate(request)
         }
@@ -374,7 +376,6 @@ final class CalculationModel: ObservableObject {
             guard !Task.isCancelled, generation == token else { return }
             self.error = error.localizedDescription
         }
-        if generation == token { isLoading = false }
     }
 }
 

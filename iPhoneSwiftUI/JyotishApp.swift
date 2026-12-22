@@ -3,8 +3,38 @@ import UIKit
 
 @main
 struct JyotishApp: App {
+    private let defaults: UserDefaults
+    private let reviewDate: Date
+
+    init() {
+        let process = ProcessInfo.processInfo
+        let uiTest = process.arguments.contains("-ui-testing-reset")
+        let hostedTest = process.environment["XCTestConfigurationFilePath"] != nil
+            || NSClassFromString("XCTestCase") != nil
+        if uiTest || hostedTest {
+            // Isolate both PersonStore and @AppStorage before creating any views.
+            let suite = uiTest ? "JyotishUITests" : "JyotishHostedTests"
+            guard let isolated = UserDefaults(suiteName: suite) else {
+                preconditionFailure("Nije dostupna izdvojena testna pohrana.")
+            }
+            isolated.removePersistentDomain(forName: suite)
+            defaults = isolated
+        } else {
+            defaults = .standard
+        }
+        if uiTest, let stamp = process.environment["JYOTISH_UI_REVIEW_DATE"],
+           let date = ISO8601DateFormatter().date(from: stamp) {
+            reviewDate = date
+        } else {
+            reviewDate = .now
+        }
+    }
+
     var body: some Scene {
-        WindowGroup { ContentView() }
+        WindowGroup {
+            ContentView(defaults: defaults, reviewDate: reviewDate)
+                .defaultAppStorage(defaults)
+        }
     }
 }
 

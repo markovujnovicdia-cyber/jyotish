@@ -329,6 +329,8 @@
 					"@loader_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.example.jyotish.tests";
+				SUPPORTS_MACCATALYST = "YES";
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = "YES";
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jyotish.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jyotish";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -355,6 +357,8 @@
 					"@loader_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = "com.example.jyotish.tests";
+				SUPPORTS_MACCATALYST = "YES";
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = "YES";
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Jyotish.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Jyotish";
 				SWIFT_OPTIMIZATION_LEVEL = "-O";

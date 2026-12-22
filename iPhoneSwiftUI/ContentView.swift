@@ -35,7 +35,7 @@ private enum Screen: String, CaseIterable, Identifiable {
 struct ContentView: View {
     @StateObject private var store: PersonStore
     @StateObject private var calculations = CalculationModel()
-    @StateObject private var reviewPeriod = ReviewPeriodModel()
+    @StateObject private var reviewPeriod: ReviewPeriodModel
     @State private var selectedID: UUID?
     @State private var screen: Screen = .natal
     @State private var sahamaScope: SahamaListScope = .natal
@@ -47,15 +47,8 @@ struct ContentView: View {
     @AppStorage("classical-upgrade-v1") private var sahamaUpgradeAcknowledged = false
     @State private var showSahamaUpgrade = false
 
-    init() {
-        let testing = ProcessInfo.processInfo.arguments.contains("-ui-testing-reset")
-        let defaults: UserDefaults
-        if testing, let isolated = UserDefaults(suiteName: "JyotishUITests") {
-            isolated.removePersistentDomain(forName: "JyotishUITests")
-            defaults = isolated
-        } else {
-            defaults = .standard
-        }
+    init(defaults: UserDefaults, reviewDate: Date) {
+        _reviewPeriod = StateObject(wrappedValue: ReviewPeriodModel(referenceDate: reviewDate))
         _store = StateObject(wrappedValue: PersonStore(defaults: defaults))
     }
 
@@ -347,6 +340,7 @@ struct ContentView: View {
                 .accessibilityIdentifier("natal-results")
         case .dasha:
             DashaView(periods: output.mahaDashas, current: output.currentDashas, referenceDate: referenceDate, zoneID: person.timeZone)
+                .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("dasha-results")
         case .annual:
             if let annual = output.annual {
@@ -902,7 +896,9 @@ private struct TajikaAspectsCard: View {
                 .accessibilityIdentifier(identifier + (pair.labels.isEmpty ? "-pair-" : "-labels-") + pair.id)
                 Divider()
             }
-        }.accessibilityIdentifier(identifier)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier(identifier)
     }
 }
 

@@ -113,6 +113,8 @@ def validate():
         configs = objects[target['buildConfigurationList']]['buildConfigurations']
         for config_id in configs:
             settings = objects[config_id]['buildSettings']
+            if name in ('Jyotish', 'JyotishTests'):
+                require(settings.get('SUPPORTS_MACCATALYST') == 'YES', f'{name}: Mac Catalyst support missing')
             require(settings['IPHONEOS_DEPLOYMENT_TARGET'] == '17.0', f'{name}: unexpected deployment target')
             require(not any('NSAllowsLocalNetworking' in k or 'NSLocalNetworkUsageDescription' in k for k in settings), f'{name}: obsolete server permission')
         if name != 'Jyotish':

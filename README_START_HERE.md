@@ -19,9 +19,11 @@ prikazuje kartu, zatim pojedinosti; sadržaj je ograničen na širinu od 1180
 točaka radi čitljivosti na laptopu.
 Podaci ostaju lokalno na uređaju; prijenos osoba s iPhonea nije automatski.
 
-Za provjeru kompilacije na Macu: `bash scripts/validate-mac.sh`.
-Ova prilagodba nije kompilirana niti vizualno provjerena u Linux okruženju;
-za to su potrebni Appleovi SDK-ovi i pokretanje na Macu.
+Naredba `bash scripts/validate-mac.sh` gradi operativnu inačicu za Mac Catalyst
+i u njoj pokreće `JyotishTests` s lokalnim ad hoc potpisom. Za provjeru je
+potreban puni Xcode. Testovi koriste izdvojenu pohranu. Izvještaji su u
+`.validation/mac/`. Provjera navigacije u `JyotishUITests` izvodi se u iPhone
+simulatoru.
 
 ## Pokretanje iPhone aplikacije u Xcodeu
 
@@ -32,8 +34,7 @@ za to su potrebni Appleovi SDK-ovi i pokretanje na Macu.
    stvarnog trenutka; nepostojeće vrijeme se odbija.
 4. Za fizički iPhone u Signing & Capabilities postavite svoj Team i Bundle ID.
 
-**Korisnik je potvrdio rad prethodne inačice u svojem okruženju.** Ovi novi
-dodaci još nisu potvrđeni u simulatoru. Razvojno okruženje je Linux, bez Apple SDK-a. Pripremljena je ponovljiva provjera na macOS-u:
+Pokretanje provjere na macOS-u
 
 ```sh
 bash scripts/validate-ios.sh
@@ -41,7 +42,7 @@ bash scripts/validate-ios.sh
 
 Skripta gradi i testira aplikaciju u simulatoru te sprema zapis i novi `.xcresult`.
 Istu provjeru izvodi `.github/workflows/ios.yml` kada promjene stignu u GitHub
-repozitorij. Rezultati workflowa nisu potvrđeni u ovom radu.
+repozitorij. Za rezultat provjere otvorite GitHub Actions za odgovarajući commit.
 
 ## Klasični izračuni
 

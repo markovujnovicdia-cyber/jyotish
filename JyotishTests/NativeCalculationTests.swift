@@ -332,6 +332,41 @@ final class ReviewPeriodModelTests: XCTestCase {
     }
 
     @MainActor
+    func testCancelledCalculationCannotClearTheDisplayedChart() async throws {
+        let subject = person
+        let current = CalculationRequest(person: subject, kind: .ashtakavarga, year: 2026, referenceDate: subject.birthDate)
+        let stale = CalculationRequest(person: subject, kind: .natal, year: 2026, referenceDate: subject.birthDate)
+        let model = CalculationModel()
+        await model.calculate(current)
+        XCTAssertEqual(model.output?.ashtakavarga?.total, 337)
+        // The task cannot enter the main actor until this test yields.
+        let task = Task { @MainActor in await model.calculate(stale) }
+        task.cancel()
+        await task.value
+        XCTAssertEqual(model.outputRequest, current)
+        XCTAssertEqual(model.output?.ashtakavarga?.total, 337)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertNil(model.error)
+    }
+
+    @MainActor
+    func testSimulatorFixtureContainsAnnualAndMonthlyPairLabels() async throws {
+        let instant = try date("2026-03-10T12:00:00Z")
+        let birth = try XCTUnwrap(BirthMoment.candidates(wallClock: BirthMoment.defaultWallClock, zoneID: "Europe/Zagreb").first)
+        let subject = Person(name: "UI", birthDate: birth, latitude: 45.44, longitude: 16.28, timeZone: "Europe/Zagreb")
+        let period = ReviewPeriodModel(referenceDate: instant)
+        await period.selectDate(instant, for: subject)
+        let selection = try XCTUnwrap(period.selection)
+        let report = try NativeCalculations.calculate(CalculationRequest(person: subject, kind: .masa,
+            year: selection.year, referenceDate: instant))
+        let annual = try XCTUnwrap(report.annualTajika)
+        let monthly = try XCTUnwrap(report.monthlyTajika[selection.monthNumber])
+        for chart in [annual, monthly] {
+            XCTAssertTrue(chart.pairs.contains { !$0.labels.isEmpty })
+        }
+    }
+
+    @MainActor
     func testDateMonthAndYearChangesCommitTheSameReviewInstant() async throws {
         let subject = person
         let instant = try date("2026-03-10T12:00:00Z")

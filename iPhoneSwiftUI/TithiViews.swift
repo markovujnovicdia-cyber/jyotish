@@ -38,6 +38,7 @@ struct TithiPageView: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("tithi-page")
     }
 
