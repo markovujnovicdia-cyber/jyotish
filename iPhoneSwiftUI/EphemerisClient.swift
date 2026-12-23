@@ -67,6 +67,9 @@ final class PersonStore: ObservableObject {
                 for name in ["id","name","birthDate","latitude","longitude","timeZone","birthPlace"] {
                     fields.removeValue(forKey: name)
                 }
+                // Keep notes, flags and other unknown profile metadata. Do not
+                // copy retired calculation results into a new save or export.
+                fields = fields.filter { !Self.isRetiredField($0.key) }
                 if !fields.isEmpty { extraFields[p.id] = fields }
             }
             people.append(p)
@@ -77,6 +80,36 @@ final class PersonStore: ObservableObject {
         } else if source != key {
             do { try persist(people) } catch { storageError = error.localizedDescription }
         }
+    }
+
+    private static func isRetiredField(_ key: String) -> Bool {
+        let name = key.lowercased().filter(\.isLetter)
+        return name.hasPrefix("tithi") || name.hasPrefix("planetaryhora")
+            || name.hasPrefix("planetaryhour")
+            || ["hora", "horas", "horalord", "horastart", "horaend", "horaschedule",
+                "horahours", "dailyhoras", "currenthora", "horabala"].contains(name)
+    }
+
+    var selectedID: UUID? {
+        get {
+            let saved = defaults.string(forKey: "selectedPersonID") ?? defaults.string(forKey: "selectedID")
+            if let id = saved.flatMap(UUID.init(uuidString:)), people.contains(where: { $0.id == id }) {
+                return id
+            }
+            return people.first?.id
+        }
+        set {
+            guard !blocked else { return }
+            defaults.set(newValue?.uuidString, forKey: "selectedPersonID")
+        }
+    }
+
+    var selectedScreen: Screen {
+        get {
+            let saved = defaults.object(forKey: "selectedScreen") ?? defaults.object(forKey: "lastScreen")
+            return Screen.restore(saved)
+        }
+        set { defaults.set(newValue.id, forKey: "selectedScreen") }
     }
 
     private static func decode(_ row: Any) throws -> Person {
@@ -156,7 +189,52 @@ final class PersonStore: ObservableObject {
 }
 
 enum CalculationKind: String, Hashable, Sendable {
-    case natal, dasha, annual, masa, transit, ashtakavarga, tithi
+    case natal, dasha, annual, masa, transit, ashtakavarga, jaimini
+}
+
+enum Screen: String, CaseIterable, Identifiable, Sendable {
+    case natal = "Karte", dasha = "Daše", annual = "Varshaphala", masa = "Māsa Praveša"
+    case transit = "Tranziti", ashtakavarga = "Aštakavarga", sahamas = "Sahame", jaimini = "Jaimini"
+
+    // Stable identifiers are independent of titles and tab order. An old index,
+    // a removed module or a malformed value must never select a new command.
+    var id: String { kind?.rawValue ?? "sahamas" }
+    var accessibilityKey: String { id }
+
+    static func restore(_ value: Any?) -> Screen {
+        guard let name = value as? String else { return .natal }
+        switch name {
+        case "Masa Praveša": return .masa
+        case "Ashtakavarga": return .ashtakavarga
+        default: return allCases.first { $0.id == name || $0.rawValue == name } ?? .natal
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .natal: return "square.on.square"
+        case .dasha: return "timeline.selection"
+        case .annual: return "sun.max"
+        case .masa: return "calendar"
+        case .transit: return "globe.europe.africa"
+        case .ashtakavarga: return "chart.bar.xaxis"
+        case .sahamas: return "list.bullet.rectangle"
+        case .jaimini: return "circle.hexagongrid"
+        }
+    }
+
+    var kind: CalculationKind? {
+        switch self {
+        case .natal: return .natal
+        case .dasha: return .dasha
+        case .annual: return .annual
+        case .masa: return .masa
+        case .transit: return .transit
+        case .ashtakavarga: return .ashtakavarga
+        case .sahamas: return nil
+        case .jaimini: return .jaimini
+        }
+    }
 }
 
 struct CalculationRequest: Hashable, Sendable {
@@ -235,7 +313,7 @@ struct CalculationOutput: Sendable {
     var sahamas: [SahamaCalculation] = []
     var sahamaDay = false
     var natalYogas: [NatalYogaResult] = []
-    var tithiPravesha: TithiPraveshaReport? = nil
+    var jaimini: Jaimini? = nil
 }
 
 enum NativeCalculations {
@@ -264,7 +342,7 @@ enum NativeCalculations {
         var sahamas: [SahamaCalculation] = []
         var sahamaDay = false
         var natalYogas: [NatalYogaResult] = []
-        var tithiPravesha: TithiPraveshaReport?
+        var jaimini: Jaimini?
         func lots(_ chart: Chart) throws {
             let context = try sahamaContext(chart: chart, person: person)
             sahamaDay = context.isDay
@@ -319,11 +397,8 @@ enum NativeCalculations {
             transit = try Ephemeris.chart(date: request.referenceDate, latitude: person.latitude, longitude: person.longitude)
         case .ashtakavarga:
             ashtakavarga = try Ashtakavarga.calculate(chart: natal)
-        case .tithi:
-            tithiPravesha = try TithiPravesha.calculate(birthDate: person.birthDate,
-                latitude: person.latitude, longitude: person.longitude,
-                referenceDate: request.referenceDate, birthTimeZone: TimeZone(identifier: person.timeZone)!,
-                timeConvention: timeConvention, nodeConvention: .swissSidereal)
+        case .jaimini:
+            jaimini = Jaimini(chart: natal)
         }
         try Task.checkCancellation()
         return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
@@ -331,7 +406,7 @@ enum NativeCalculations {
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,
                                  sahamas: sahamas, sahamaDay: sahamaDay,
-                                 natalYogas: natalYogas, tithiPravesha: tithiPravesha)
+                                 natalYogas: natalYogas, jaimini: jaimini)
     }
 
     private static func sahamaContext(chart: Chart, person: Person, yearLord: String? = nil,
@@ -397,6 +472,23 @@ final class ReviewPeriodModel: ObservableObject {
 
     func isReady(for person: Person) -> Bool {
         !isLoading && error == nil && selection != nil && committedPerson == person
+    }
+
+    // A natal review needs only the instant. Invalidate pending solar work
+    // synchronously so it cannot roll the date back after changing tabs.
+    func selectNonSolarDate(_ date: Date, for person: Person) {
+        guard date.timeIntervalSince1970.isFinite else { return }
+        let instant = min(max(date, person.birthDate), BirthMoment.supportedDates.upperBound)
+        generation = UUID()
+        pendingWork?.cancel()
+        pendingWork = nil
+        if committedPerson != person || selection?.referenceDate != instant {
+            selection = nil
+            committedPerson = nil
+        }
+        referenceDate = instant
+        error = nil
+        isLoading = false
     }
 
     func selectDate(_ date: Date, for person: Person) async {

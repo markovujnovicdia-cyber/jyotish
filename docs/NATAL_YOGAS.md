@@ -42,8 +42,7 @@ izbornika, s natalnim/godišnjim/mjesečnim popisom, postojećim filtrima i
 poretkom te vezanim izborom Mase. Nema otvaranja detalja niti popisa na
 dnu stranica karata. Nema vodoravnog listanja ni smanjivanja fonta; cijeli
 popis i dalje se može listati okomito. Uži prikaz iPhonea ostaje prilagođen
-njegovu ekranu. Izbor mjeseca koristi zajednički datum pregleda, opisan u
-[Tithi i zajedničkom razdoblju](TITHI_AND_SHARED_PERIOD.md).
+njegovu ekranu. Izbor mjeseca koristi [zajednički datum pregleda](SHARED_PERIOD.md).
 
 Linux može provjeriti jezgru, stvarni nativni adapter, sintaksu SwiftUI
 datoteka i strukturu Xcode projekta. Apple SDK kompilacija i vizualni

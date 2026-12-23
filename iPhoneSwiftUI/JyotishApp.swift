@@ -5,12 +5,14 @@ import UIKit
 struct JyotishApp: App {
     private let defaults: UserDefaults
     private let reviewDate: Date
+    private let testTheme: ColorScheme?
 
     init() {
         let process = ProcessInfo.processInfo
         let uiTest = process.arguments.contains("-ui-testing-reset")
         let hostedTest = process.environment["XCTestConfigurationFilePath"] != nil
             || NSClassFromString("XCTestCase") != nil
+        testTheme = uiTest ? (process.environment["JYOTISH_UI_THEME"] == "Dark" ? .dark : .light) : nil
         if uiTest || hostedTest {
             // Isolate both PersonStore and @AppStorage before creating any views.
             let suite = uiTest ? "JyotishUITests" : "JyotishHostedTests"
@@ -34,6 +36,7 @@ struct JyotishApp: App {
         WindowGroup {
             ContentView(defaults: defaults, reviewDate: reviewDate)
                 .defaultAppStorage(defaults)
+                .preferredColorScheme(testTheme)
         }
     }
 }
@@ -42,6 +45,11 @@ struct JyotishApp: App {
 /// Opaque, high-contrast colors for both iPhone and Mac Catalyst. Labels do
 /// not depend on a pale tint, and chart layers also carry distinct N/T marks.
 enum AppPalette {
+    static let activeTab = Color(uiColor: UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.52, green: 0.30, blue: 0.15, alpha: 1)
+            : UIColor(red: 76.0 / 255, green: 41.0 / 255, blue: 14.0 / 255, alpha: 1)
+    })
     static let accent = Color(uiColor: UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 1.00, green: 0.83, blue: 0.47, alpha: 1)

@@ -29,8 +29,6 @@ struct NatalYogaContext {
     static let kendras: Set<Int> = [1, 4, 7, 10]
     static let trikonas: Set<Int> = [1, 5, 9]
     static let dusthanas: Set<Int> = [6, 8, 12]
-    let atmakaraka: String
-    let karakamsha: Int
     let arudhaSign: Int
 
     init(chart: Chart) throws {
@@ -46,13 +44,6 @@ struct NatalYogaContext {
             guard p.longitude.isFinite, p.speed.isFinite else { throw NatalCalculationError.nonFiniteLongitude }
         }
         self.chart = chart
-        let ranked = Tajika.planets.sorted {
-            let first = chart.positions[$0]!.degree, second = chart.positions[$1]!.degree
-            if first != second { return first > second }
-            return Tajika.planets.firstIndex(of: $0)! < Tajika.planets.firstIndex(of: $1)!
-        }
-        atmakaraka = ranked[0]
-        karakamsha = try Varga.d9.signIndex(longitude: chart.positions[ranked[0]]!.longitude)
         arudhaSign = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
     }
 
@@ -64,7 +55,6 @@ struct NatalYogaContext {
         case "Chandra Lagna", "Mjesec": return sign("Mjesec")
         case "Surya", "Sunce": return sign("Sunce")
         case "Arudha Lagna": return arudhaSign
-        case "Karakamsha": return karakamsha
         default: return ascendantSign
         }
     }

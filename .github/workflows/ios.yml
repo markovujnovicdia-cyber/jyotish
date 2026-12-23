@@ -39,8 +39,9 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
   simulator:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
-    timeout-minutes: 45
+    # Use the same available host as Catalyst. Apple Silicon remains selectable.
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v7
       - name: Validate Xcode project
@@ -48,6 +49,8 @@ jobs:
       - name: Test Swift package
         run: bash scripts/validate-ios.sh core
       - name: Boot iPhone simulator
+        env:
+          JYOTISH_COMPACT_TEST: ${{ github.event_name == 'push' && 'true' || 'false' }}
         run: bash scripts/validate-ios.sh boot
       - name: Build app and both test bundles
         run: bash scripts/validate-ios.sh build
@@ -55,6 +58,17 @@ jobs:
         run: bash scripts/validate-ios.sh JyotishTests
       - name: Run iPhone UI tests
         run: bash scripts/validate-ios.sh JyotishUITests
+      - name: Export screenshots from the test profile
+        if: always() && env.JYOTISH_IOS_RUN_DIR != ''
+        run: python3 scripts/export-ui-screenshots.py "$JYOTISH_IOS_RUN_DIR"
+      - name: Preserve UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: iphone-screenshots
+          path: .validation/ios/run.*/screenshots/
+          include-hidden-files: true
+          if-no-files-found: warn
       - name: Preserve current-run logs and xcresult bundles
         if: always()
         uses: actions/upload-artifact@v7

@@ -3,19 +3,7 @@ import XCTest
 @testable import JyotishCore
 
 final class CycleBoundaryTests: XCTestCase {
-    func testThirtyHalfOpenTithis() throws {
-        for n in 1...30 {
-            let angle = Double(n * 12)
-            XCTAssertEqual(try TithiPhase.at(moonLongitude: angle.nextDown, sunLongitude: 0).number, n)
-            for x in [angle, angle.nextUp] {
-                XCTAssertEqual(try TithiPhase.at(moonLongitude: x, sunLongitude: 0).number, n % 30 + 1)
-            }
-        }
-        XCTAssertThrowsError(try TithiPhase.at(moonLongitude: .nan, sunLongitude: 0))
-        XCTAssertThrowsError(try TithiPhase.at(moonLongitude: 0, sunLongitude: .infinity))
-    }
-
-    func testSunriseAndSunsetChangeDaylightWithoutHora() throws {
+    func testSunriseAndSunsetChangeDaylight() throws {
         for date in ["2026-03-29","2026-10-25","2026-12-21"] {
             let instant = try XCTUnwrap(ISO8601DateFormatter().date(from: date + "T00:00:00Z"))
             for rise in [true,false] {

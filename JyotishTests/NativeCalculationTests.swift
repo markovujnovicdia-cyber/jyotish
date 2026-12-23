@@ -290,34 +290,97 @@ final class SahamaNativeIntegrationTests: XCTestCase {
     }
 }
 
-final class TithiNativeIntegrationTests: XCTestCase {
-    func testTithiUsesTheSharedReviewInstantAndKeepsTheThirteenthMonth() throws {
-        let iso = ISO8601DateFormatter()
-        let birth = try XCTUnwrap(iso.date(from: "1976-12-26T10:55:00Z"))
-        let review = try XCTUnwrap(iso.date(from: "2026-12-31T12:00:00Z"))
-        let person = Person(name: "Tithi reference", birthDate: birth,
-            latitude: 45.45, longitude: 16 + 22.0 / 60, timeZone: "Europe/Zagreb")
-        let output = try NativeCalculations.calculate(CalculationRequest(person: person,
-            kind: .tithi, year: 2026, referenceDate: review))
-        let report = try XCTUnwrap(output.tithiPravesha)
-        XCTAssertEqual(report.referenceDate, review)
-        XCTAssertEqual(report.natal.name, "Shashthi")
-        XCTAssertEqual(report.natal.numberInPaksha, 6)
-        XCTAssertFalse(report.natal.shortMeaning.isEmpty)
-        XCTAssertEqual(report.annualYear, 2025)
-        XCTAssertEqual(report.months.count, 13)
-        XCTAssertEqual(report.activeMonthNumber, 13)
-        XCTAssertLessThanOrEqual(report.annual.date, review)
-        XCTAssertGreaterThan(report.nextAnnualDate, review)
-        for month in report.months {
-            let sun = try XCTUnwrap(month.chart.positions["Sunce"])
-            let moon = try XCTUnwrap(month.chart.positions["Mjesec"])
-            XCTAssertEqual(Astro.signedDifference(moon.longitude - sun.longitude - report.natal.elongation),
-                0, accuracy: 1e-6)
-            XCTAssertEqual(month.phase.shortMeaning, report.natal.shortMeaning)
-            XCTAssertEqual(month.phase.number, report.natal.number)
-            XCTAssertFalse(try Nakshatra.at(longitude: month.chart.ascendantLongitude).name.isEmpty)
+final class WorkspaceRestorationTests: XCTestCase {
+    func testScreenIdentityIsIndependentOfPositionAndTitle() {
+        XCTAssertEqual(Screen.allCases.map(\.id), [
+            "natal", "dasha", "annual", "masa", "transit", "ashtakavarga", "sahamas", "jaimini"
+        ])
+        for screen in Screen.allCases {
+            XCTAssertEqual(Screen.restore(screen.id), screen)
+            XCTAssertEqual(Screen.restore(screen.rawValue), screen)
         }
+        XCTAssertEqual(Screen.restore("Masa Praveša"), .masa)
+        XCTAssertEqual(Screen.restore("Ashtakavarga"), .ashtakavarga)
+        XCTAssertNil(CalculationKind(rawValue: "tithi"))
+        XCTAssertNil(CalculationKind(rawValue: "hora"))
+        XCTAssertEqual(Screen.jaimini.kind, .jaimini)
+    }
+
+    @MainActor
+    func testOldExportAndRemovedRoutesRestoreTheSamePeopleAndMetadata() throws {
+        let suite = "JyotishRestore." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let first = Person(name: "Prva", birthDate: Date(timeIntervalSince1970: 12345.25),
+                           latitude: 46.01, longitude: 15.15, timeZone: "Europe/Zagreb", birthPlace: "Mjesto")
+        let second = Person(name: "Druga", birthDate: Date(timeIntervalSince1970: 98765.75),
+                            latitude: 47.15, longitude: -122.3, timeZone: "America/Los_Angeles", birthPlace: "Grad")
+        let profiles = [first, second]
+        let data = try JSONEncoder().encode(profiles)
+        var rows = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [[String: Any]])
+        rows[1]["notes"] = ["tekst": "Bilješka o podacima rođenja"]
+        rows[1]["favorite"] = true
+        rows[1]["tithiPravesha"] = ["year": 2001]
+        rows[1]["horaLord"] = "Merkur"
+        rows[1]["planetary_hours"] = ["a", "b"]
+        let original = try JSONSerialization.data(withJSONObject: rows)
+        defaults.set(original, forKey: "people.v2")
+        defaults.set("Vivaha|Putra", forKey: "sahama.favorites")
+        defaults.set(second.id.uuidString, forKey: "selectedID")
+        defaults.set("Hora", forKey: "lastScreen")
+        let store = PersonStore(defaults: defaults)
+        XCTAssertEqual(store.selectedScreen, .natal)
+        XCTAssertEqual(store.selectedID, second.id)
+        XCTAssertEqual(store.people, profiles)
+        XCTAssertNil(store.storageError)
+        let migrated = try XCTUnwrap(defaults.data(forKey: "people.v3"))
+        for oldRoute: Any in ["Tithi", "tithi", "Hora", "hora", 7, "7", 8, "unknown"] {
+            defaults.set(oldRoute, forKey: "selectedScreen")
+            let restored = PersonStore(defaults: defaults)
+            XCTAssertEqual(restored.selectedScreen, .natal)
+            XCTAssertEqual(restored.selectedID, second.id)
+            XCTAssertEqual(restored.people, profiles)
+            XCTAssertEqual(defaults.data(forKey: "people.v3"), migrated)
+        }
+        store.selectedID = first.id
+        store.selectedScreen = .jaimini
+        XCTAssertEqual(defaults.string(forKey: "selectedScreen"), "jaimini")
+        try store.save(second)
+        let restarted = PersonStore(defaults: defaults)
+        XCTAssertEqual(restarted.selectedID, first.id)
+        XCTAssertEqual(restarted.selectedScreen, .jaimini)
+        XCTAssertEqual(restarted.people, profiles)
+        let exported = try restarted.exportValid()
+        XCTAssertEqual(try JSONDecoder().decode([Person].self, from: exported), profiles)
+        let clean = try XCTUnwrap(JSONSerialization.jsonObject(with: exported) as? [[String: Any]])
+        XCTAssertEqual(clean[1]["notes"] as? [String: String], ["tekst": "Bilješka o podacima rođenja"])
+        XCTAssertEqual(clean[1]["favorite"] as? Bool, true)
+        XCTAssertNil(clean[1]["tithiPravesha"])
+        XCTAssertNil(clean[1]["horaLord"])
+        XCTAssertNil(clean[1]["planetary_hours"])
+        XCTAssertEqual(defaults.string(forKey: "sahama.favorites"), "Vivaha|Putra")
+        XCTAssertEqual(defaults.data(forKey: "people.v2"), original)
+    }
+
+    @MainActor
+    func testUnreadableStoreCannotOverwriteProfilesOrSelection() throws {
+        let suite = "JyotishUnreadable." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let invalid = Data("[{".utf8)
+        let id = UUID()
+        defaults.set(invalid, forKey: "people.v3")
+        defaults.set(id.uuidString, forKey: "selectedPersonID")
+        let store = PersonStore(defaults: defaults)
+        XCTAssertNotNil(store.storageError)
+        XCTAssertTrue(store.people.isEmpty)
+        store.selectedID = nil
+        XCTAssertThrowsError(try store.recover())
+        XCTAssertThrowsError(try store.delete(id))
+        XCTAssertThrowsError(try store.save(Person(name: "Test", birthDate: Date(timeIntervalSince1970: 12345),
+            latitude: 45, longitude: 16, timeZone: "Europe/Zagreb")))
+        XCTAssertEqual(defaults.data(forKey: "people.v3"), invalid)
+        XCTAssertEqual(defaults.string(forKey: "selectedPersonID"), id.uuidString)
     }
 }
 
@@ -329,6 +392,100 @@ final class ReviewPeriodModelTests: XCTestCase {
     private var person: Person {
         Person(name: "Shared review reference", birthDate: ISO8601DateFormatter().date(from: "1976-12-26T10:55:00Z")!,
                latitude: 45.45, longitude: 16 + 22.0 / 60, timeZone: "Europe/Zagreb")
+    }
+
+    func testJaiminiReusesNatalVimshottariAcrossReviewDates() throws {
+        let subject = person
+        let result = try NativeCalculations.calculate(.init(person: subject, kind: .jaimini,
+            year: 1976, referenceDate: subject.birthDate))
+        let snapshot = try XCTUnwrap(result.jaimini)
+        XCTAssertEqual(snapshot.karakas.count, 7)
+        for stamp in ["2001-02-01T10:00:00Z", "2026-03-10T12:00:00Z"] {
+            let instant = try date(stamp)
+            let periods = try XCTUnwrap(snapshot.periods(birthDate: subject.birthDate, at: instant))
+            let dasha = try NativeCalculations.calculate(.init(person: subject, kind: .dasha,
+                year: 1976, referenceDate: instant))
+            XCTAssertNil(dasha.jaimini)
+            for name in Astro.planetOrder {
+                let expected = zip(Jaimini.Level.allCases, dasha.currentDashas).compactMap {
+                    $1.lord == name ? $0 : nil
+                }
+                XCTAssertEqual(periods.levels(for: name), expected)
+            }
+        }
+        XCTAssertNil(snapshot.periods(birthDate: subject.birthDate, at: subject.birthDate.addingTimeInterval(-1)))
+        XCTAssertEqual(snapshot.karakas.count, 7)
+    }
+
+    func testJaiminiAtEndOfRangeRequiresNoSolarReturn() throws {
+        var subject = person
+        subject.birthDate = BirthMoment.supportedDates.upperBound
+        let request = CalculationRequest(person: subject, kind: .jaimini, year: 2398,
+                                         referenceDate: subject.birthDate)
+        let result = try NativeCalculations.calculate(request)
+        XCTAssertNotNil(result.jaimini)
+        XCTAssertNil(result.annual)
+        XCTAssertTrue(result.months.isEmpty)
+        XCTAssertNil(result.natalShadbala)
+        XCTAssertTrue(result.sahamas.isEmpty)
+        let natal = try Ephemeris.chart(date: subject.birthDate, latitude: subject.latitude, longitude: subject.longitude)
+        XCTAssertEqual(result.natal.positions, natal.positions)
+        XCTAssertEqual(result.natal.ascendantLongitude, natal.ascendantLongitude)
+    }
+
+    @MainActor
+    func testNonSolarReviewKeepsOnlyMatchingSelectionsAndDiscardsPendingSolarWork() async throws {
+        let subject = person
+        let instant = try date("2026-03-10T12:00:00Z")
+        let model = ReviewPeriodModel(referenceDate: instant)
+        await model.selectDate(instant, for: subject)
+        let matching = try XCTUnwrap(model.selection)
+        model.selectNonSolarDate(instant, for: subject)
+        XCTAssertEqual(model.selection, matching)
+        model.selectNonSolarDate(instant.addingTimeInterval(60), for: subject)
+        XCTAssertNil(model.selection)
+        XCTAssertEqual(model.referenceDate, instant.addingTimeInterval(60))
+        let solar = Task { await model.selectDate(instant, for: subject) }
+        for _ in 0..<100 {
+            if model.isLoading || model.selection != nil || model.error != nil { break }
+            await Task.yield()
+        }
+        var edited = subject
+        edited.longitude += 0.1
+        model.selectNonSolarDate(instant, for: edited)
+        await solar.value
+        XCTAssertFalse(model.isLoading)
+        XCTAssertNil(model.error)
+        XCTAssertNil(model.selection)
+        XCTAssertEqual(model.referenceDate, instant)
+        model.selectNonSolarDate(BirthMoment.supportedDates.lowerBound, for: edited)
+        XCTAssertEqual(model.referenceDate, edited.birthDate)
+        model.selectNonSolarDate(BirthMoment.supportedDates.upperBound, for: edited)
+        XCTAssertEqual(model.referenceDate, BirthMoment.supportedDates.upperBound)
+        XCTAssertNil(model.error)
+    }
+
+    @MainActor
+    func testNewPersonSupersedesOlderChartForJaimini() async throws {
+        let first = person
+        var second = first
+        second.id = UUID()
+        second.birthDate.addTimeInterval(86400)
+        let model = CalculationModel()
+        let old = CalculationRequest(person: first, kind: .jaimini, year: 1976, referenceDate: first.birthDate)
+        let latest = CalculationRequest(person: second, kind: .jaimini, year: 1976, referenceDate: second.birthDate)
+        let oldTask = Task { await model.calculate(old) }
+        for _ in 0..<100 {
+            if model.isLoading || model.outputRequest != nil || model.error != nil { break }
+            await Task.yield()
+        }
+        await model.calculate(latest)
+        await oldTask.value
+        XCTAssertNil(model.error)
+        XCTAssertFalse(model.isLoading)
+        XCTAssertEqual(model.outputRequest, latest)
+        XCTAssertNotNil(model.output?.jaimini)
+        XCTAssertEqual(model.output?.natal.julianDay, Ephemeris.julianDay(date: second.birthDate))
     }
 
     @MainActor

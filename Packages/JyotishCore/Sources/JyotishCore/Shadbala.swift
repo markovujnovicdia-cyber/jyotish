@@ -26,7 +26,7 @@ public struct ShadbalaSthana: Codable, Equatable, Sendable {
 }
 
 /// Rank by unrounded ratio to required strength.
-public struct ShadbalaRow: Codable, Equatable, Sendable, Identifiable {
+public struct ShadbalaRow: Equatable, Sendable, Identifiable {
     public let planet: String
     public let sthanaDetails: ShadbalaSthana
     public let dig: Double

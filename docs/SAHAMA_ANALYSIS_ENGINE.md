@@ -136,11 +136,10 @@ filtri pokrivaju znak, vladara i procjenu. Popis 75 klasičnih sahama nalazi
 se samo na zasebnoj stranici **Sahame**, a izbor vrste određuje natalni,
 godišnji ili odabrani mjesečni izvještaj. Sahame više nisu dodane na dno
 stranica karata i nema otvaranja detalja. Izbor Mase dijeli isti datum
-pregleda s Varshaphalom, tranzitima, dašama i Tithi prikazom. Podaci,
+pregleda s Varshaphalom, tranzitima, dašama i Jaiminijem. Podaci,
 proračuni i utjecaj aspekata na pravila ostaju sačuvani. Literatura i
 popisi podržavajućih/ograničavajućih pravila ostaju izvan sučelja.
-Nema generativnih astroloških interpretacija. Novo zajedničko razdoblje
-opisano je u [Tithi i zajedničkom razdoblju](TITHI_AND_SHARED_PERIOD.md).
+Nema generativnih astroloških interpretacija. Više o [zajedničkom datumu pregleda](SHARED_PERIOD.md).
 
 ## Dovršavanje zaključaka (6. prosinca 2026.)
 
@@ -177,7 +176,7 @@ helijakalne opservacije ili koordinate koja se na polarnom krugu ne definira.
 
 ## Testovi i build
 
-- **296 XCTest testova, 0 pogrešaka, Debug prije dodatka Tithi i zajedničkog razdoblja.** Povijesni prolaz
+- **296 XCTest testova, 0 pogrešaka, Debug prije dodatka zajedničkog razdoblja.** Povijesni prolaz
   265 testova obuhvaćao je Debug i Release. Novi testovi pokrivaju svih
   36 dekana, ranije neodređenu snagu, obje grane Santape i 900 rezultata
   kroz natalne/godišnje/mjesečne kontekste, uz očuvane aspekte.

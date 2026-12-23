@@ -5,6 +5,14 @@ ugrađeni Swiss Ephemeris C 2.10.03**. Za računanje na iPhoneu nije potreban Ma
 Python, internet ni vanjski server. Xcode na Macu potreban je za kompilaciju,
 simulator i instaliranje razvojne aplikacije.
 
+## Jaimini
+
+Na iPhoneu pomaknite gornji red kartica ulijevo do kartice **Jaimini**. Na Macu je
+ista stavka u bočnom izborniku. U prikazu **Karake** dodirnite redak za detalje
+i odaberite **Prikaži argale**. U prikazu **Argale** možete promijeniti polazište
+i otvoriti obrazloženje ispod svakog para. [Izvori i provjere](docs/JAIMINI_IZVORI.md)
+opisuju pravila za oba prikaza i ograničenja usporedbe snage.
+
 ## Pokretanje na Macu (Mac Catalyst)
 
 U punom Xcodeu otvorite `Jyotish.xcodeproj`, odaberite shemu `Jyotish` i

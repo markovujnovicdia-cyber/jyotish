@@ -5,12 +5,13 @@ final class OfflineFlowTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func freshApp(largeText: Bool = false) -> XCUIApplication {
+    private func freshApp(largeText: Bool = false, dark: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         // The app uses a dedicated test defaults suite, preserving real saved people.
         app.launchArguments = ["-ui-testing-reset"]
         // Same instant as testSimulatorFixtureContainsAnnualAndMonthlyPairLabels.
         app.launchEnvironment["JYOTISH_UI_REVIEW_DATE"] = "2026-03-10T12:00:00Z"
+        app.launchEnvironment["JYOTISH_UI_THEME"] = dark ? "Dark" : "Light"
         if largeText {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
         }
@@ -50,7 +51,7 @@ final class OfflineFlowTests: XCTestCase {
         let screens = [("natal","natal-results"),("annual","annual-planet-strength"),
                        ("masa","monthly-planet-strength"),("transit","transit-overlay-chart"),
                        ("dasha","dasha-results"),("ashtakavarga","ashtakavarga-results"),
-                       ("sahamas","sahama-search"),("tithi","tithi-page")]
+                       ("sahamas","sahama-search"),("jaimini","jaimini-karakas")]
         for (screen, id) in screens {
             if screen != "natal" { revealScreen(screen, in: app) }
             let result = app.descendants(matching: .any).matching(identifier: id).firstMatch
@@ -106,10 +107,15 @@ final class OfflineFlowTests: XCTestCase {
         cityPicker.tap()
         let search = app.textFields["city-search"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10))
+        // Wait for the real initial suggestions before typing. This cold start
+        // builds the entire alias index once, sometimes for tens of seconds in CI.
+        let firstSuggestion = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@", "city-result-"
+        )).firstMatch
+        XCTAssertTrue(firstSuggestion.waitForExistence(timeout: 120))
         search.tap()
         search.typeText("Petrinja")
-        // The first query indexes the entire offline catalog in this process.
-        let city = app.descendants(matching: .any).matching(identifier: "city-result-3193420").firstMatch
+        let city = app.buttons["city-result-3193420"].firstMatch
         XCTAssertTrue(city.waitForExistence(timeout: 60))
         XCTAssertTrue(city.label.contains("Petrinja"))
         city.tap()
@@ -216,23 +222,115 @@ final class OfflineFlowTests: XCTestCase {
     }
 
     private func revealScreen(_ kind: String, in app: XCUIApplication) {
-        let titles = ["dasha":"Daše", "ashtakavarga":"Ashtakavarga", "tithi":"Tithi", "sahamas":"Sahame"]
-        let identifier = "screen-\(kind)"
-        if let title = titles[kind] {
-            let more = app.buttons["screen-more"].firstMatch
-            XCTAssertTrue(more.waitForExistence(timeout: 10))
-            more.tap()
-            // UIKit may expose a SwiftUI Menu item by title instead of its identifier.
-            let action = app.descendants(matching: .any).matching(NSPredicate(
-                format: "identifier == %@ OR label == %@", identifier, title
-            )).firstMatch
-            XCTAssertTrue(action.waitForExistence(timeout: 10))
-            action.tap()
-        } else {
-            let button = app.buttons[identifier].firstMatch
-            XCTAssertTrue(button.waitForExistence(timeout: 10))
-            XCTAssertTrue(button.isHittable, "Screen \(kind) is not reachable")
-            button.tap()
+        let strip = app.scrollViews["screen-picker"].firstMatch
+        XCTAssertTrue(strip.waitForExistence(timeout: 10))
+        let button = app.buttons["screen-\(kind)"].firstMatch
+        XCTAssertTrue(button.waitForExistence(timeout: 10))
+        let viewport = strip.frame.intersection(app.frame)
+        for _ in 0..<18 {
+            let frame = button.frame
+            if !frame.isEmpty && viewport.contains(CGPoint(x: frame.midX, y: frame.midY)) && button.isHittable {
+                button.tap()
+                return
+            }
+            // Short drags avoid overshooting a single tab on a small device.
+            let right = frame.midX > viewport.midX
+            let a = strip.coordinate(withNormalizedOffset: CGVector(dx: right ? 0.78 : 0.22, dy: 0.5))
+            let b = strip.coordinate(withNormalizedOffset: CGVector(dx: right ? 0.22 : 0.78, dy: 0.5))
+            a.press(forDuration: 0.05, thenDragTo: b, withVelocity: .slow, thenHoldForDuration: 0.2)
         }
+        XCTFail("Unreachable tab \(kind)")
+    }
+
+    private func capture(_ name: String) {
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
+    func testTopTabsAndJaiminiRoundTrip() throws {
+        let app = freshApp()
+        let people = app.buttons["people"]
+        XCTAssertTrue(people.waitForExistence(timeout: 10))
+        let title = app.staticTexts["app-title"]
+        XCTAssertEqual(title.frame.midX, app.frame.midX, accuracy: 2)
+        let top = title.frame.minY
+        let first = app.buttons["screen-natal"]
+        XCTAssertEqual(first.frame.minX, app.frame.minX + 16, accuracy: 2)
+        XCTAssertEqual(first.frame.height, 48, accuracy: 3)
+        XCTAssertLessThan(first.frame.midX, app.buttons["screen-dasha"].frame.midX)
+        XCTAssertFalse(app.buttons["screen-more"].exists)
+        for key in ["screen-tithi", "screen-hora"] { XCTAssertFalse(app.buttons[key].exists) }
+
+        app.buttons["add-person"].tap()
+        let field = app.textFields["person-name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Probna osoba")
+        app.buttons["save-person"].tap()
+        let natal = app.descendants(matching: .any).matching(identifier: "natal-results").firstMatch
+        XCTAssertTrue(natal.waitForExistence(timeout: 30))
+        people.tap()
+        let saved = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "saved-person-")).firstMatch
+        XCTAssertTrue(saved.waitForExistence(timeout: 5))
+        saved.tap()
+        XCTAssertTrue(natal.waitForExistence(timeout: 10))
+        capture("Karte")
+        app.scrollViews["calculation-results-scroll"].firstMatch.swipeUp()
+        XCTAssertEqual(title.frame.minY, top, accuracy: 1)
+        revealScreen("jaimini", in: app)
+        let segments = app.segmentedControls["jaimini-pages"].firstMatch
+        XCTAssertTrue(segments.waitForExistence(timeout: 30))
+        XCTAssertEqual(segments.buttons.allElementsBoundByIndex.map(\.label), ["Karake", "Argale"])
+        XCTAssertTrue(segments.buttons["Karake"].isSelected)
+        capture("Jaimini")
+        let ak = app.buttons["karaka-AK"].firstMatch
+        revealResult(ak, in: app)
+        ak.tap()
+        let action = app.buttons["show-argalas"].firstMatch
+        for _ in 0..<4 {
+            if action.exists && action.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(action.isHittable)
+        action.tap()
+        let origin = app.buttons["argala-origin"].firstMatch
+        XCTAssertTrue(origin.waitForExistence(timeout: 10))
+        XCTAssertTrue(origin.label.hasPrefix("AK · "))
+        let previous = origin.label
+        XCTAssertTrue(segments.buttons["Argale"].isSelected)
+        for position in [2, 4, 11, 5] {
+            XCTAssertTrue(app.buttons["argala-pair-\(position)"].exists)
+        }
+        capture("Jaimini – Argale")
+        revealScreen("natal", in: app)
+        XCTAssertTrue(natal.waitForExistence(timeout: 30))
+        revealScreen("jaimini", in: app)
+        XCTAssertTrue(origin.waitForExistence(timeout: 10))
+        XCTAssertEqual(origin.label, previous)
+        XCTAssertTrue(segments.buttons["Argale"].isSelected)
+    }
+
+    func testDarkHeaderAndArgalas() throws {
+        let app = freshApp(dark: true)
+        XCTAssertTrue(app.buttons["add-person"].waitForExistence(timeout: 10))
+        app.buttons["add-person"].tap()
+        let field = app.textFields["person-name"]
+        XCTAssertTrue(field.waitForExistence(timeout: 5))
+        field.tap()
+        field.typeText("Probna osoba")
+        app.buttons["save-person"].tap()
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "natal-results")
+            .firstMatch.waitForExistence(timeout: 30))
+        capture("Karte – tamna tema")
+        revealScreen("jaimini", in: app)
+        let segments = app.segmentedControls["jaimini-pages"].firstMatch
+        revealResult(segments, in: app)
+        segments.buttons["Argale"].tap()
+        let pair = app.buttons["argala-pair-2"].firstMatch
+        revealResult(pair, in: app)
+        pair.tap()
+        capture("Argale – tamna tema")
     }
 }
