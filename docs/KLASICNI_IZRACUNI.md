@@ -8,7 +8,7 @@ Grana polazi od `b86321c`. Stariji izvještaji u `docs` opisuju ranije inačice.
 
 [NativeCalculationTests](../JyotishTests/NativeCalculationTests.swift) koristi odvojene skupove UserDefaults. Obuhvaća izvoz i dekodiranje, oporavak i ponovno pokretanje, promjenu osobe, vremena i mjesta te samostalan natalni prikaz na kraju raspona. Datum rođenja je apsolutni trenutak uz IANA zonu. Time su dva ponavljanja istog lokalnog sata razlučiva. Rezultat zastarjelog zahtjeva ne preuzima prikaz novog profila.
 
-Na iPhoneu su četiri izravna odredišta i Više, a na Macu bočna traka. [OfflineFlowTests](../JyotishUITests/OfflineFlowTests.swift) sadrži pokus svih osam odredišta s povećanim tekstom. Za taj pokus treba iOS simulator.
+Na iPhoneu je vodoravno pomičan red kartica ispod zaglavlja, a na Macu bočna traka. [OfflineFlowTests](../JyotishUITests/OfflineFlowTests.swift) pokriva navigaciju u simulatoru. [Datum pregleda](SHARED_PERIOD.md) zajednički je vremenski ovisnim prikazima.
 
 ## Izvori i tehničke odluke
 
@@ -26,7 +26,7 @@ Na iPhoneu su četiri izravna odredišta i Više, a na Macu bočna traka. [Offli
 | Snaga i izbor vladara | HR 2.5 za svih 60 odsječaka Haddā, HR 2.9 za odvojenu Haršu. Venera dobiva prvi doprinos u 5., Saturn u 12. kući. HR 5.1 za Munthu daje 30° po godini i 2,5° po završenom solarnom mjesecu. U osnovnom izboru po HR 5.8–9 uspoređuje se nezaokružena snaga kandidata s aspektom na lagnu. HR 8.4 po Yādavi koristi vladare godišnje i mjesečne lagne, mjesečne Munthe, tripliciteta i znaka dnevnog Sunca ili noćnog Mjeseca. Nema šestog glasa izabranog vladara godine. | ClassicalMatrixTests, PlanetaryStrengthTests, AnnualLordIntegrationTests, SolarEntryTests |
 | Sahame | HR 4. Jedan katalog od 75 stavki. Za usmjereni luk B do A oba su kraja uključena. Dodaje se 30° kad je C izvan luka. Vivāha koristi Veneru minus Saturn plus lagnu u obje sekte, pa 212 + 192 − 354 + 30 = 80°. Bhārya je zasebna. Mitra koristi sahamu Guru. Izvori pojedinih formula su u SahamaCalculator. Nema automatskog vremena događaja, rangiranja ni Manifestacije u aplikaciji. Stari pomoćni kod za te pokuse nalazi se samo u testnom cilju Historical. | SahamaCalculatorTests, SourceFormulaTests, ClassicalMatrixTests |
 | Aštakavarga i tranziti | Provjereni su doprinosi 7 × 8 za sve znakove, 337 prije redukcija, referenca od natalnog Mjeseca i zaseban prikaz od lagne. | CycleBoundaryTests, AshtakavargaTests, TransitTests |
-| Tithi | Svakih 12° elongacije počinje novi tithi. Prvo ponavljanje faze nakon ulaska Sunca u natalni znak tehničko je sidro. Lunarni ciklus može imati 13 mjeseci. Izostavljeni su hora i vladar tithija. | TithiPraveshaTests, CycleBoundaryTests, TithiNativeIntegrationTests |
+| Jaimini | [Izvori i odabrano čitanje](JAIMINI_IZVORI.md) za sedam čara karaka, aspekte znakova, argale i njihove prepreke. | [Testovi jezgre](../Packages/JyotishCore/Tests/JyotishCoreTests) |
 
 ## Parovi i prepreke
 

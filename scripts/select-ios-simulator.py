@@ -19,7 +19,9 @@ def select(devices, requested, destinations):
                 continue
             udid = device['udid']
             if udid in eligible and (not requested or requested == udid):
-                choices.append((version, device.get('state') == 'Booted', device['name'], udid))
+                # Prefer the 402 pt reference width when available, unless a UDID was specified.
+                reference = device['name'] in ('iPhone 16 Pro', 'iPhone 17', 'iPhone 17 Pro')
+                choices.append((reference, version, device.get('state') == 'Booted', device['name'], udid))
     if not choices:
         raise SystemExit('No matching iPhone simulator with iOS 17+ in the active Xcode.')
     return max(choices)[-1]

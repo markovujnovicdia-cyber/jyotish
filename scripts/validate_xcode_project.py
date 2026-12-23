@@ -61,6 +61,31 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def check_production_sources(app, core):
+    """Keep retired calculators out of the app, UI strings and Swift package."""
+    require((app / 'JaiminiViews.swift').is_file(), 'Missing Jaimini views')
+    require((core / 'Jaimini.swift').is_file(), 'Missing Jaimini calculation')
+    retired = re.compile(
+        r'tithi|firstPhaseReturn|panchangaHora|planetary(?:hour|hora)|planetarn\w* sat'
+        r'|\bhora|\bhor[eu]\b|vladar hore|horaSchedule|horaLord', re.I)
+    for folder in (app, core):
+        for path in folder.rglob('*'):
+            if path.suffix not in ('.swift', '.strings', '.stringsdict', '.xcstrings'):
+                continue
+            text = path.read_text()
+            if path == app / 'EphemerisClient.swift':
+                # Only this helper recognizes retired keys from previous exports.
+                text = re.sub(r'(?ms)^    private static func isRetiredField\(.*?^    \}$', '', text)
+            if path in (core / 'Shadbala.swift', core / 'ShadbalaTimeStrength.swift'):
+                require(not re.search(r'public\s+(?:let|var|func)\s+hora', text, re.I),
+                        f'{path.name}: internal time contribution exposed')
+                # Existing, non-UI time contribution to the seven Shadbala totals.
+                text = re.sub(r'\bhora(?:Index|Lord|Order)?\b', '', text)
+            match = retired.search(text)
+            require(not match, f'{path.name}: retired calculation or display {match and match.group()!r}')
+    print('PASS static scan of production Swift and localization files for retired features')
+
+
 def validate():
     project = parse_openstep((PROJECT / 'project.pbxproj').read_text())
     objects = project['objects']
@@ -84,7 +109,7 @@ def validate():
     require(any(p.get('relativePath') == 'Packages/JyotishCore' for p in packages), 'Local core package missing')
     require((ROOT / 'Packages/JyotishCore/Package.swift').is_file(), 'Core package manifest missing')
 
-    seen_paths = set()
+    paths_by_reference = {}
 
     def group_files(group_id, directory):
         group = objects[group_id]
@@ -96,17 +121,26 @@ def validate():
             elif child['isa'] == 'PBXFileReference' and child.get('sourceTree') == '<group>':
                 path = directory / child['path']
                 require(path.exists(), f'Missing project file {path.relative_to(ROOT)}')
-                seen_paths.add(path.resolve())
+                paths_by_reference[child_id] = path.resolve()
 
     group_files(root['mainGroup'], ROOT)
-    for source in (ROOT / 'iPhoneSwiftUI').glob('*.swift'):
-        require(source.resolve() in seen_paths, f'Swift file omitted from project: {source.name}')
+    app = ROOT / 'iPhoneSwiftUI'
+    for obj in objects.values():
+        if obj['isa'] == 'PBXFileReference':
+            require(not re.search(r'tithi|panchangaHora|planetaryHour|^hora', obj.get('path', ''), re.I),
+                    f"Retired project reference: {obj.get('path')}")
     for name, target_id in targets.items():
         target = objects[target_id]
         phases = [objects[pid] for pid in target['buildPhases']]
         sources = [p for p in phases if p['isa'] == 'PBXSourcesBuildPhase']
         require(len(sources) == 1 and sources[0]['files'], f'{name}: source build phase missing')
-        require(len(sources[0]['files']) == len(set(sources[0]['files'])), f'{name}: duplicate sources')
+        compiled = [paths_by_reference[objects[file_id]['fileRef']] for file_id in sources[0]['files']]
+        require(len(compiled) == len(set(compiled)), f'{name}: duplicate sources')
+        directory = app if name == 'Jyotish' else ROOT / name
+        expected = {path.resolve() for path in directory.rglob('*.swift')}
+        difference = sorted(str(path.relative_to(ROOT)) for path in set(compiled) ^ expected)
+        require(not difference, f'{name}: incorrect Compile Sources membership: {difference}')
+        print(f"PASS {name} Compile Sources: {', '.join(sorted(path.name for path in compiled))}")
         if name != 'JyotishUITests':
             dependencies = [objects[did]['productName'] for did in target.get('packageProductDependencies', [])]
             require('JyotishCore' in dependencies, f'{name}: core product not linked')
@@ -119,6 +153,7 @@ def validate():
             require(not any('NSAllowsLocalNetworking' in k or 'NSLocalNetworkUsageDescription' in k for k in settings), f'{name}: obsolete server permission')
         if name != 'Jyotish':
             require(any(objects[d]['target'] == targets['Jyotish'] for d in target['dependencies']), f'{name}: app dependency missing')
+    check_production_sources(app, ROOT / 'Packages/JyotishCore/Sources/JyotishCore')
     scheme = ET.parse(PROJECT / 'xcshareddata/xcschemes/Jyotish.xcscheme').getroot()
     for ref in scheme.iter('BuildableReference'):
         require(ref.attrib['BlueprintIdentifier'] in root['targets'], 'Scheme refers to unknown target')

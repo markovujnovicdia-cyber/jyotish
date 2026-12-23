@@ -1,45 +1,13 @@
 import SwiftUI
 import JyotishCore
 
-private enum Screen: String, CaseIterable, Identifiable {
-    case natal = "Karte", dasha = "Daše", annual = "Varshaphala", masa = "Masa Praveša", transit = "Tranziti", ashtakavarga = "Ashtakavarga", sahamas = "Sahame", tithi = "Tithi"
-    var id: String { rawValue }
-    var symbol: String {
-        switch self {
-        case .natal: return "square.on.square"
-        case .dasha: return "timeline.selection"
-        case .annual: return "sun.max"
-        case .masa: return "calendar"
-        case .transit: return "globe.europe.africa"
-        case .ashtakavarga: return "chart.bar.xaxis"
-        case .sahamas: return "list.bullet.rectangle"
-        case .tithi: return "moonphase.first.quarter"
-        }
-    }
-    var kind: CalculationKind? {
-        switch self {
-        case .natal: return .natal
-        case .dasha: return .dasha
-        case .annual: return .annual
-        case .masa: return .masa
-        case .transit: return .transit
-        case .ashtakavarga: return .ashtakavarga
-        case .sahamas: return nil
-        case .tithi: return .tithi
-        }
-    }
-    var accessibilityKey: String { kind?.rawValue ?? "sahamas" }
-}
-
 @MainActor
 struct ContentView: View {
     @StateObject private var store: PersonStore
-    @StateObject private var calculations = CalculationModel()
     @StateObject private var reviewPeriod: ReviewPeriodModel
     @State private var selectedID: UUID?
     @State private var screen: Screen = .natal
-    @State private var sahamaScope: SahamaListScope = .natal
-    @State private var tithiScope: TithiListScope = .natal
+    @State private var visited: Set<Screen> = []
     @State private var showAdd = false
     @State private var showPeople = false
     @State private var showLicenses = false
@@ -49,41 +17,13 @@ struct ContentView: View {
 
     init(defaults: UserDefaults, reviewDate: Date) {
         _reviewPeriod = StateObject(wrappedValue: ReviewPeriodModel(referenceDate: reviewDate))
-        _store = StateObject(wrappedValue: PersonStore(defaults: defaults))
+        let store = PersonStore(defaults: defaults)
+        _store = StateObject(wrappedValue: store)
+        _selectedID = State(initialValue: store.selectedID)
+        _screen = State(initialValue: store.selectedScreen)
     }
 
     private var person: Person? { store.people.first(where: { $0.id == selectedID }) ?? store.people.first }
-    private var needsSolarPeriod: Bool { showsAnnualControls && screen != .tithi }
-    private var request: CalculationRequest? {
-        guard let person else { return nil }
-        if needsSolarPeriod && !reviewPeriod.isReady(for: person) { return nil }
-        let date = screen == .natal || screen == .ashtakavarga ? person.birthDate : max(person.birthDate, referenceDate)
-        return CalculationRequest(person: person, kind: screen.kind ?? sahamaScope.calculationKind,
-                                  year: needsSolarPeriod ? year : birthYear, referenceDate: date,
-                                  sahamaMonth: screen == .sahamas ? monthSelection.wrappedValue : nil)
-    }
-    private var referenceDate: Date { reviewPeriod.referenceDate }
-    private var year: Int { reviewPeriod.selection?.year ?? birthYear }
-    private var monthSelection: Binding<Int> {
-        Binding(get: { reviewPeriod.selection?.monthNumber ?? 1 }, set: { month in
-            guard let person else { return }
-            Task {
-                guard self.person == person else { return }
-                await reviewPeriod.selectMonth(month, for: person)
-            }
-        })
-    }
-    private var showsAnnualControls: Bool {
-        screen == .annual || screen == .masa || (screen == .sahamas && sahamaScope != .natal)
-            || (screen == .tithi && tithiScope != .natal)
-    }
-    private var birthYear: Int {
-        guard let person else { return 1800 }
-        var calendar = BirthMoment.calendar
-        calendar.timeZone = TimeZone(identifier: person.timeZone) ?? BirthMoment.utc
-        return calendar.component(.year, from: person.birthDate)
-    }
-
     var body: some View {
         navigation
             .tint(AppPalette.accent)
@@ -118,11 +58,195 @@ struct ContentView: View {
     }
 
     private var workspace: some View {
+        VStack(spacing: 0) {
+            #if !targetEnvironment(macCatalyst)
+            phoneHeader
+            #endif
+            // Instantiate only opened modules. Keep their scroll and disclosure state,
+            // but never start a calculation for an inactive page.
+            ZStack {
+                ForEach(Screen.allCases.filter { visited.contains($0) || screen == $0 }) { item in
+                    ModulePage(screen: item, active: item == screen, store: store,
+                               reviewPeriod: reviewPeriod, selectedID: $selectedID,
+                               showAdd: $showAdd, showLicenses: $showLicenses, editing: $editing)
+                        .opacity(item == screen ? 1 : 0)
+                        .allowsHitTesting(item == screen)
+                        .accessibilityHidden(item != screen)
+                }
+            }
+        }
+        #if targetEnvironment(macCatalyst)
+        .navigationTitle("Jyotish")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Osobe", systemImage: "person.2") { showPeople = true }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Dodaj osobu", systemImage: "plus") { showAdd = true }
+                    .accessibilityIdentifier("add-person")
+                    .keyboardShortcut("n", modifiers: .command)
+            }
+        }
+        #else
+        .toolbar(.hidden, for: .navigationBar)
+        #endif
+        .sheet(isPresented: $showAdd) {
+            PersonEditor { saved in try store.save(saved); selectedID = saved.id }
+                .desktopSheetSize()
+        }
+        .sheet(item: $editing) { person in
+            PersonEditor(person: person) { saved in try store.save(saved); selectedID = saved.id }
+                .desktopSheetSize()
+        }
+        .sheet(isPresented: $showPeople) {
+            PeopleView(store: store, selectedID: $selectedID)
+                .desktopSheetSize()
+        }
+        .sheet(isPresented: $showLicenses) { LicenseView().desktopSheetSize() }
+        .onAppear {
+            if !store.people.isEmpty && !sahamaUpgradeAcknowledged { showSahamaUpgrade = true }
+            if store.people.isEmpty { sahamaUpgradeAcknowledged = true }
+        }
+        .alert("Ažurirani izračuni", isPresented: $showSahamaUpgrade) {
+            Button("U redu") { sahamaUpgradeAcknowledged = true }
+        } message: {
+            Text("Nakon ažuriranja izračuni se mogu promijeniti. Podaci rođenja su sačuvani.")
+        }
+        .onChange(of: person?.id) { _, id in store.selectedID = id }
+        .onChange(of: screen, initial: true) { _, value in
+            visited.insert(value)
+            store.selectedScreen = value
+        }
+    }
+
+    #if !targetEnvironment(macCatalyst)
+    private var phoneHeader: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                Text("Jyotish").font(.title3.bold())
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .padding(.horizontal, 60)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("app-title")
+                HStack {
+                    Button { showPeople = true } label: {
+                        headerIcon("person.2", width: 56)
+                    }
+                    .accessibilityLabel("Osobe")
+                    .accessibilityIdentifier("people")
+                    Spacer()
+                    Button { showAdd = true } label: {
+                        headerIcon("plus", width: 44)
+                    }
+                    .accessibilityLabel("Dodaj osobu")
+                    .accessibilityIdentifier("add-person")
+                    .keyboardShortcut("n", modifiers: .command)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            Divider()
+            screenPicker
+        }
+        .background(Color(uiColor: .systemBackground))
+    }
+
+    private func headerIcon(_ symbol: String, width: CGFloat) -> some View {
+        Image(systemName: symbol)
+            .font(.system(size: 24, weight: .medium))
+            .foregroundStyle(AppPalette.accent)
+            .frame(width: width, height: 44)
+            .background(.regularMaterial, in: Capsule())
+            .overlay(Capsule().strokeBorder(Color(uiColor: .separator), lineWidth: 0.5))
+            .contentShape(Rectangle())
+    }
+
+    private var screenPicker: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Screen.allCases) { item in
+                        Button {
+                            screen = item
+                            proxy.scrollTo(item)
+                        } label: {
+                            Label(item.rawValue, systemImage: item.symbol)
+                                .labelStyle(.titleAndIcon)
+                                .font(.title3.weight(.semibold))
+                                .fixedSize()
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 9)
+                                .frame(minHeight: 48)
+                                .foregroundStyle(screen == item ? Color.white : Color.primary)
+                                .background(screen == item ? AppPalette.activeTab : Color.clear, in: Capsule())
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(screen == item ? .isSelected : [])
+                        .accessibilityIdentifier("screen-\(item.id)")
+                        .id(item)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("screen-picker")
+            .onAppear { proxy.scrollTo(screen) }
+        }
+    }
+    #endif
+}
+
+@MainActor
+private struct ModulePage: View {
+    let screen: Screen
+    let active: Bool
+    @ObservedObject var store: PersonStore
+    @ObservedObject var reviewPeriod: ReviewPeriodModel
+    @Binding var selectedID: UUID?
+    @Binding var showAdd: Bool
+    @Binding var showLicenses: Bool
+    @Binding var editing: Person?
+    @StateObject private var calculations = CalculationModel()
+    @State private var sahamaScope: SahamaListScope = .natal
+    @State private var jaiminiSelection = JaiminiSelection()
+
+    private var person: Person? { store.people.first(where: { $0.id == selectedID }) ?? store.people.first }
+    private var request: CalculationRequest? {
+        guard let person else { return nil }
+        if needsSolarPeriod && !reviewPeriod.isReady(for: person) { return nil }
+        let date = screen == .natal || screen == .ashtakavarga || screen == .jaimini ? person.birthDate : max(person.birthDate, referenceDate)
+        return CalculationRequest(person: person, kind: screen.kind ?? sahamaScope.calculationKind,
+                                  year: needsSolarPeriod ? year : birthYear, referenceDate: date,
+                                  sahamaMonth: screen == .sahamas ? monthSelection.wrappedValue : nil)
+    }
+    private var referenceDate: Date { reviewPeriod.referenceDate }
+    private var year: Int { reviewPeriod.selection?.year ?? birthYear }
+    private var monthSelection: Binding<Int> {
+        Binding(get: { reviewPeriod.selection?.monthNumber ?? 1 }, set: { month in
+            guard let person else { return }
+            Task {
+                guard self.person == person else { return }
+                await reviewPeriod.selectMonth(month, for: person)
+            }
+        })
+    }
+    private var needsSolarPeriod: Bool {
+        screen == .annual || screen == .masa || (screen == .sahamas && sahamaScope != .natal)
+    }
+    private var birthYear: Int {
+        guard let person else { return 1800 }
+        var calendar = BirthMoment.calendar
+        calendar.timeZone = TimeZone(identifier: person.timeZone) ?? BirthMoment.utc
+        return calendar.component(.year, from: person.birthDate)
+    }
+
+    var body: some View {
         GeometryReader { window in
-            VStack(spacing: 0) {
-                #if !targetEnvironment(macCatalyst)
-                screenPicker
-                #endif
+            ScrollViewReader { proxy in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         personHeader
@@ -162,93 +286,26 @@ struct ContentView: View {
                     .environment(\.workspaceSize, window.size)
                 }
                 .accessibilityIdentifier("calculation-results-scroll")
-                .id(screen)
                 .background(Color(uiColor: .systemGroupedBackground))
-            }
-        }
-        .navigationTitle("Jyotish")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Osobe", systemImage: "person.2") { showPeople = true }
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Dodaj osobu", systemImage: "plus") { showAdd = true }
-                    .accessibilityIdentifier("add-person")
-                    .keyboardShortcut("n", modifiers: .command)
-            }
-        }
-        .sheet(isPresented: $showAdd) {
-            PersonEditor { saved in try store.save(saved); selectedID = saved.id }
-                .desktopSheetSize()
-        }
-        .sheet(item: $editing) { person in
-            PersonEditor(person: person) { saved in try store.save(saved); selectedID = saved.id }
-                .desktopSheetSize()
-        }
-        .sheet(isPresented: $showPeople) {
-            PeopleView(store: store, selectedID: $selectedID)
-                .desktopSheetSize()
-        }
-        .sheet(isPresented: $showLicenses) { LicenseView().desktopSheetSize() }
-        .onAppear {
-            if !store.people.isEmpty && !sahamaUpgradeAcknowledged { showSahamaUpgrade = true }
-            if store.people.isEmpty { sahamaUpgradeAcknowledged = true }
-        }
-        .alert("Ažurirani izračuni", isPresented: $showSahamaUpgrade) {
-            Button("U redu") { sahamaUpgradeAcknowledged = true }
-        } message: {
-            Text("Nakon ažuriranja izračuni se mogu promijeniti. Podaci rođenja su sačuvani.")
-        }
-        .task(id: request) {
-            if let request { await calculations.calculate(request) }
-        }
-        .task(id: person) {
-            if let person { await reviewPeriod.selectDate(referenceDate, for: person) }
-        }
-    }
-
-    // Keep every destination reachable without a sideways swipe on iPhone SE.
-    private var screenPicker: some View {
-        let direct: [Screen] = [.natal, .annual, .masa, .transit]
-        return HStack(spacing: 2) {
-            ForEach(direct) { item in
-                Button { screen = item } label: {
-                    destination(item.rawValue, symbol: item.symbol, selected: screen == item)
+                .onChange(of: jaiminiSelection.page) { _, _ in
+                    proxy.scrollTo("jaimini-start", anchor: .top)
                 }
-                .accessibilityLabel(item.rawValue)
-                .accessibilityShowsLargeContentViewer { Label(item.rawValue, systemImage: item.symbol) }
-                .accessibilityAddTraits(screen == item ? .isSelected : [])
-                .accessibilityIdentifier("screen-\(item.accessibilityKey)")
             }
-            Menu {
-                ForEach([Screen.dasha, .ashtakavarga, .sahamas, .tithi]) { item in
-                    Button(item.rawValue, systemImage: item.symbol) { screen = item }
-                        .accessibilityIdentifier("screen-\(item.accessibilityKey)")
-                }
-            } label: {
-                destination("Više", symbol: "ellipsis.circle", selected: !direct.contains(screen))
+        }
+        .task(id: active ? request : nil) {
+            guard active, let request, calculations.outputRequest != request else { return }
+            await calculations.calculate(request)
+        }
+        .task(id: active && !needsSolarPeriod ? person : nil) {
+            if active, !needsSolarPeriod, let person, !Task.isCancelled {
+                reviewPeriod.selectNonSolarDate(referenceDate, for: person)
             }
-            .accessibilityLabel("Više")
-            .accessibilityIdentifier("screen-more")
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 4)
-        .padding(.vertical, 6)
-    }
-
-    private func destination(_ title: String, symbol: String, selected: Bool) -> some View {
-        VStack(spacing: 3) {
-            Image(systemName: symbol).font(.body)
-            Text(title).font(.caption2.weight(.semibold))
-                .lineLimit(1).minimumScaleFactor(0.7)
+        .task(id: active && needsSolarPeriod ? person : nil) {
+            if active, needsSolarPeriod, let person, !reviewPeriod.isReady(for: person) {
+                await reviewPeriod.selectDate(referenceDate, for: person)
+            }
         }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .frame(maxWidth: .infinity, minHeight: 48)
-        .foregroundStyle(selected ? AppPalette.onAccent : Color.primary)
-        .background(selected ? AppPalette.accent : Color(uiColor: .secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: 12))
-        .contentShape(Rectangle())
     }
 
     private var calculationProgress: some View {
@@ -261,7 +318,7 @@ struct ContentView: View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(screen.rawValue).font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
-                if showsAnnualControls && screen != .tithi {
+                if needsSolarPeriod {
                     Text("Godišnji ciklus \(String(year))–\(String(year + 1))")
                         .font(.headline).foregroundStyle(AppPalette.secondaryText)
                 }
@@ -312,20 +369,9 @@ struct ContentView: View {
                 .accessibilityIdentifier("sahama-scope-picker")
             }
         }
-        if screen == .tithi {
+        if needsSolarPeriod {
             DataCard {
-                Picker("Tithi Praveša", selection: $tithiScope) {
-                    ForEach(TithiListScope.allCases) { scope in
-                        Text(scope.rawValue).tag(scope)
-                    }
-                }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("tithi-scope-picker")
-            }
-        }
-        if showsAnnualControls {
-            DataCard {
-                Stepper("\(screen == .tithi ? "Solarna godina" : "Godina povratka"): \(year.formatted(.number.grouping(.never)))", value: Binding(
+                Stepper("Godina povratka: \(year.formatted(.number.grouping(.never)))", value: Binding(
                     get: { year },
                     set: { value in
                         Task {
@@ -342,6 +388,10 @@ struct ContentView: View {
 
     private func selectReferenceDate(_ date: Date) {
         guard let person else { return }
+        if !needsSolarPeriod {
+            reviewPeriod.selectNonSolarDate(date, for: person)
+            return
+        }
         Task {
             guard self.person == person else { return }
             await reviewPeriod.selectDate(date, for: person)
@@ -376,14 +426,17 @@ struct ContentView: View {
         case .sahamas:
             SahamaPageView(output: output, zoneID: person.timeZone, scope: sahamaScope,
                            selectedMonth: monthSelection)
-        case .tithi:
-            TithiPageView(output: output, zoneID: person.timeZone, scope: tithiScope,
-                          onSelectDate: selectReferenceDate)
+        case .jaimini:
+            if let chart = output.jaimini {
+                JaiminiView(chart: chart, periods: chart.periods(birthDate: person.birthDate,
+                    at: max(referenceDate, person.birthDate)), selection: $jaiminiSelection)
+                    .id(person)
+            }
         }
     }
 }
 
-private struct DataCard<Content: View>: View {
+struct DataCard<Content: View>: View {
     let content: Content
     init(@ViewBuilder content: () -> Content) { self.content = content() }
     var body: some View {
@@ -1235,6 +1288,7 @@ private struct PeopleView: View {
                                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
                         }
                     }
+                    .accessibilityIdentifier("saved-person-\(person.id)")
                     .swipeActions(edge: .trailing) {
                         Button("Obriši", role: .destructive) { deleting = person }
                         Button("Uredi") { editing = person }.tint(AppPalette.accent)

@@ -2,14 +2,16 @@ import Foundation
 
 /// The nine time-dependent Shadbala contributions, in virupas. Values retain
 /// full precision; only the presentation layer rounds them.
-public struct ShadbalaTimeComponents: Codable, Equatable, Sendable {
+public struct ShadbalaTimeComponents: Equatable, Sendable {
     public let nataUnnata: Double
     public let paksha: Double
     public let tribhaga: Double
     public let varsha: Double
     public let maasa: Double
     public let vaara: Double
-    public let hora: Double
+    // Internal contribution to the total only. Do not serialize calculation
+    // intermediates into profile exports or expose a planetary hour report.
+    let hora: Double
     public let ayana: Double
     public let yuddha: Double
     public var total: Double {
