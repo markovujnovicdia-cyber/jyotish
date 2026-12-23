@@ -107,10 +107,15 @@ final class OfflineFlowTests: XCTestCase {
         cityPicker.tap()
         let search = app.textFields["city-search"].firstMatch
         XCTAssertTrue(search.waitForExistence(timeout: 10))
+        // Wait for the real initial suggestions before typing. This cold start
+        // builds the entire alias index once, sometimes for tens of seconds in CI.
+        let firstSuggestion = app.buttons.matching(NSPredicate(
+            format: "identifier BEGINSWITH %@", "city-result-"
+        )).firstMatch
+        XCTAssertTrue(firstSuggestion.waitForExistence(timeout: 120))
         search.tap()
         search.typeText("Petrinja")
-        // The first query indexes the entire offline catalog in this process.
-        let city = app.descendants(matching: .any).matching(identifier: "city-result-3193420").firstMatch
+        let city = app.buttons["city-result-3193420"].firstMatch
         XCTAssertTrue(city.waitForExistence(timeout: 60))
         XCTAssertTrue(city.label.contains("Petrinja"))
         city.tap()
