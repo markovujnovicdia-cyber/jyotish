@@ -1223,7 +1223,7 @@ def _render_settings():
         st.number_input("Jupiter / Saturn", min_value=0.0, max_value=15.0, step=0.5, key="synastry_orb_jup_sat")
         st.number_input("Rahu / Ketu", min_value=0.0, max_value=15.0, step=0.5, key="synastry_orb_nodes")
     with col3:
-        st.number_input("Osjetljive točke (Lagna/AL/UL/A7/BP)", min_value=0.0, max_value=15.0, step=0.5, key="synastry_orb_sensitive")
+        st.number_input("Osjetljive točke (Lagna/AL/UL/A7)", min_value=0.0, max_value=15.0, step=0.5, key="synastry_orb_sensitive")
 
     st.subheader("Prikaz kuća")
     st.checkbox("Prikaži i Bhava Chalit kuću (uz Whole Sign)", key="synastry_bhava_chalit")

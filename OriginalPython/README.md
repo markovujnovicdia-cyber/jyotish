@@ -124,7 +124,7 @@ jyotish_app/
 - Nakshatra i pada za svaki planet
 - Whole Sign kuće (osnovni sustav) i Bhava Chalit (dodatni prikaz)
 - Sjevernoindijski dijamant prikaz karte
-- Arudha Lagna (AL), Upapada Lagna (UL), Darapada (A7), Bhrigu Bindu (BP),
+- Arudha Lagna (AL), Upapada Lagna (UL), Darapada (A7),
   Gulika/Mandi - `core/special_points.py`
 - Vimshottari Dasha (5 razina: Maha/Antar/Pratyantar/Sookshma/Prana)
 - Tranziti (od ascendenta i od Mjeseca), Ashtakavarga i Kakshya

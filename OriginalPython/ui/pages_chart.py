@@ -90,13 +90,13 @@ def _build_house_data(asc_sign_idx, positions, label_house_map, exclude_from_arg
     za prikaz uz dijamant kartu.
 
     label_house_map: {oznaka: broj_kuce} - može uključivati planete i
-    posebne točke (AL/BP/GK/Lagna-nakshatra oznaku)
+    posebne točke (AL/GK/Lagna-nakshatra oznaku)
     """
     grouped_labels: dict = {}
     for label, house in label_house_map.items():
         grouped_labels.setdefault(house, []).append(label)
 
-    # broj STVARNIH planeta po kući (bez AL/BP/GK/nakshatra-oznaka) - za Argalu
+    # broj STVARNIH planeta po kući (bez AL/GK/nakshatra-oznaka) - za Argalu
     real_planet_count_by_house: dict = {}
     for name in PLANET_ORDER:
         house = whole_sign_house(positions[name].sign_index, asc_sign_idx)
@@ -138,8 +138,6 @@ def _render_d1(person, asc_lon, asc_sign_idx, positions, special_points):
     ul_house = whole_sign_house(ul_sign_idx, asc_sign_idx)
     a7_sign_idx = special_points["A7_sign_index"]
     a7_house = whole_sign_house(a7_sign_idx, asc_sign_idx)
-    bp_lon = special_points["BP_longitude"]
-    bp_house = whole_sign_house(int(bp_lon // 30), asc_sign_idx)
     if view == "Karta":
         asc_nak = get_nakshatra(asc_lon)
         st.markdown(
@@ -167,10 +165,6 @@ def _render_d1(person, asc_lon, asc_sign_idx, positions, special_points):
         a7_house = whole_sign_house(a7_sign_idx, asc_sign_idx)
         label_house_map["A7"] = a7_house
     
-        bp_lon = special_points["BP_longitude"]
-        bp_house = whole_sign_house(int(bp_lon // 30), asc_sign_idx)
-        label_house_map[format_point_label("BP", bp_lon)] = bp_house
-    
         if special_points["GK_longitude"] is not None:
             gk_lon = special_points["GK_longitude"]
             gk_house = whole_sign_house(int(gk_lon // 30), asc_sign_idx)
@@ -190,7 +184,7 @@ def _render_d1(person, asc_lon, asc_sign_idx, positions, special_points):
         }
         svg = render_north_indian_svg(asc_sign_idx, grouped, title=person.name, house_extra_info=extra_info)
         st.components.v1.html(f'<div style="height:445px;display:flex;justify-content:center">{svg}</div><style>svg {{max-height:440px;width:auto;max-width:100%;}}</style>', height=455)
-        st.caption("AL · UL · A7 · BP · GK · Md | S = snaga kuće · P = aktivni izvori argale")
+        st.caption("AL · UL · A7 · GK · Md | S = snaga kuće · P = aktivni izvori argale")
     elif view == "Položaji":
         rows = []
         rows.append({
@@ -251,18 +245,6 @@ def _render_d1(person, asc_lon, asc_sign_idx, positions, special_points):
             "Kuća": a7_house,
             "Nakshatra": "-",
             "Pada": "-",
-            "Retrogradan": "-",
-            "Kombust": "-",
-            "Snaga": "-",
-        })
-        bp_nak = get_nakshatra(bp_lon)
-        rows.append({
-            "Planet": "BP (Bhrigu Bindu)",
-            "Znak": RASHI[int(bp_lon // 30)],
-            "Stupanj u znaku": f"{bp_lon % 30:.2f}°",
-            "Kuća": bp_house,
-            "Nakshatra": bp_nak.name,
-            "Pada": bp_nak.pada,
             "Retrogradan": "-",
             "Kombust": "-",
             "Snaga": "-",
@@ -420,13 +402,12 @@ def _render_vargas(positions, asc_lon, special_points):
     st.caption(
         "D1, D9, D7, D10 i D12 su izračunate po klasičnim pravilima (Brihat "
         "Parashara Hora Shastra) i formule su potvrđene protiv referentne "
-        "literature. BP (Bhrigu Bindu), GK (Gulika) i Md (Mandi) su preslikani u svaku "
+        "literature. GK (Gulika) i Md (Mandi) preslikavaju se u svaku "
         "vargu po istom pravilu kao planeti. AL (Arudha Lagna) se NE "
         "prikazuje u vargama jer je po definiciji samo znak (bez točnog "
         "stupnja), pa se ne može ispravno preslikati u divizijsku kartu."
     )
 
-    bp_lon = special_points["BP_longitude"]
     gk_lon = special_points["GK_longitude"]
     mandi_lon = special_points.get("MANDI_longitude")
 
@@ -443,9 +424,6 @@ def _render_vargas(positions, asc_lon, special_points):
             planet_varga_idx = varga_func(pos.longitude)
             label = format_planet_label(name, pos.longitude, pos.is_retrograde and name not in ("Rahu", "Ketu"))
             label_house_map[label] = whole_sign_house(planet_varga_idx, asc_varga_idx)
-
-        bp_varga_idx = varga_func(bp_lon)
-        label_house_map[format_point_label("BP", bp_lon)] = whole_sign_house(bp_varga_idx, asc_varga_idx)
 
         if gk_lon is not None:
             gk_varga_idx = varga_func(gk_lon)
@@ -549,7 +527,6 @@ def _render_transits(natal_asc_lon, natal_positions, special_points, birth_dt_ut
 
         al_sign_idx = special_points["AL_sign_index"]
         natal_labels["AL"] = al_sign_idx * 30 + 15  # AL nema točan stupanj; postavljamo ga na sredinu znaka radi prikaza
-        natal_labels["BP"] = special_points["BP_longitude"]
         if special_points["GK_longitude"] is not None:
             natal_labels["GK"] = special_points["GK_longitude"]
         if special_points.get("MANDI_longitude") is not None:
@@ -732,12 +709,6 @@ def _render_transits(natal_asc_lon, natal_positions, special_points, birth_dt_ut
             "Planet": "AL (Arudha Lagna)", "Znak": RASHI[al_sign_idx_display], "Stupanj": "-",
             "Nakshatra": "-", "Pada": "-", "Retrogradan": "-",
         })
-        bp_nak = get_nakshatra(special_points["BP_longitude"])
-        natal_table.append({
-            "Planet": "BP (Bhrigu Bindu)", "Znak": RASHI[int(special_points["BP_longitude"] // 30)],
-            "Stupanj": f"{special_points['BP_longitude'] % 30:.2f}°",
-            "Nakshatra": bp_nak.name, "Pada": bp_nak.pada, "Retrogradan": "-",
-        })
         if special_points["GK_longitude"] is not None:
             gk_lon = special_points["GK_longitude"]
             gk_nak = get_nakshatra(gk_lon)
@@ -885,9 +856,6 @@ def _render_varshaphala(person, natal_positions, natal_asc_lon, birth_dt_utc, en
     label_house_map["AL"] = whole_sign_house(al_sign_idx, asc_sign_idx)
     muntha_sign_idx = RASHI.index(result.muntha_sign)
     label_house_map["Mu"] = whole_sign_house(muntha_sign_idx, asc_sign_idx)
-    label_house_map[format_point_label("BP", result.bhrigu_bindu_longitude)] = whole_sign_house(
-        int(result.bhrigu_bindu_longitude // 30), asc_sign_idx
-    )
     if result.gulika_longitude is not None:
         label_house_map[format_point_label("GK", result.gulika_longitude)] = whole_sign_house(
             int(result.gulika_longitude // 30), asc_sign_idx
@@ -907,7 +875,7 @@ def _render_varshaphala(person, natal_positions, natal_asc_lon, birth_dt_utc, en
     if annual_view == "Karta":
         st.components.v1.html(f'<div style="height:445px;display:flex;justify-content:center">{svg}</div><style>svg {{max-height:440px;width:auto;max-width:100%;}}</style>', height=455)
         st.caption(
-            "AL = Arudha Lagna, Mu = Muntha, BP = Bhrigu Bindu, GK = Gulika, Md = Mandi. "
+            "AL = Arudha Lagna, Mu = Muntha, GK = Gulika, Md = Mandi. "
             "S = pojednostavljena snaga kuće (vladar + stanari, NE puni Bhava Bala). "
             "P = broj aktivnih Argala izvora od mogućih 4."
         )
@@ -922,13 +890,6 @@ def _render_varshaphala(person, natal_positions, natal_asc_lon, birth_dt_utc, en
         st.write(f"**Muntha:** {result.muntha_sign}")
         st.write(f"**Arudha Lagna:** {result.arudha_lagna_sign}")
     
-        bp_nak_display = get_nakshatra(result.bhrigu_bindu_longitude)
-        bp_house_display = whole_sign_house(int(result.bhrigu_bindu_longitude // 30), asc_sign_idx)
-        st.write(
-            f"**Bhrigu Bindu:** {RASHI[int(result.bhrigu_bindu_longitude // 30)]} "
-            f"{result.bhrigu_bindu_longitude % 30:.2f}°, K{bp_house_display} (kuća), "
-            f"{bp_nak_display.name} pada {bp_nak_display.pada}"
-        )
         if result.gulika_longitude is not None:
             gk_nak_display = get_nakshatra(result.gulika_longitude)
             gk_house_display = whole_sign_house(int(result.gulika_longitude // 30), asc_sign_idx)
@@ -1115,9 +1076,6 @@ def _render_varshaphala(person, natal_positions, natal_asc_lon, birth_dt_utc, en
         # znak vrijedi za svih 12 Masa unutar te godine, samo se kuća preračunava
         # relativno na ascendent TOG mjeseca.
         masa_label_house_map["Mu"] = whole_sign_house(muntha_sign_idx, masa_asc_sign_idx)
-        masa_label_house_map[format_point_label("BP", chosen_masa.bhrigu_bindu_longitude)] = whole_sign_house(
-            int(chosen_masa.bhrigu_bindu_longitude // 30), masa_asc_sign_idx
-        )
         if chosen_masa.gulika_longitude is not None:
             masa_label_house_map[format_point_label("GK", chosen_masa.gulika_longitude)] = whole_sign_house(
                 int(chosen_masa.gulika_longitude // 30), masa_asc_sign_idx
@@ -1158,7 +1116,6 @@ def _render_varshaphala(person, natal_positions, natal_asc_lon, birth_dt_utc, en
                 "Mjesec (planet)": f"{m.planet_positions['Mjesec'].sign} {m.planet_positions['Mjesec'].degree_in_sign:.1f}°",
                 "Arudha Lagna": RASHI[m.arudha_lagna_sign_index],
                 f"Muntha lord ({muntha_lord})": f"{muntha_lord_pos.sign} {muntha_lord_pos.degree_in_sign:.1f}°, {muntha_lord_house}. kuća",
-                "Bhrigu Bindu": f"{RASHI[int(m.bhrigu_bindu_longitude // 30)]} {m.bhrigu_bindu_longitude % 30:.1f}°",
                 "Gulika": (
                     f"{RASHI[int(m.gulika_longitude // 30)]} {m.gulika_longitude % 30:.1f}°"
                     if m.gulika_longitude is not None else "-"
@@ -1181,20 +1138,13 @@ def _render_varshaphala(person, natal_positions, natal_asc_lon, birth_dt_utc, en
         )
         st.caption(
             "AL = Arudha Lagna, Mu = Muntha (isti Munthin znak kao za cijelu godinu - "
-            "Muntha se pomiče samo jednom godišnje, ne mjesečno), BP = Bhrigu Bindu, "
+            "Muntha se pomiče samo jednom godišnje, ne mjesečno), "
             "GK = Gulika, Md = Mandi. S = pojednostavljena snaga kuće, P = broj aktivnih "
             "Argala izvora od mogućih 4 (isti sustav kao za godišnju kartu)."
         )
 
         st.write(f"**Arudha Lagna:** {RASHI[chosen_masa.arudha_lagna_sign_index]}")
         st.write(f"**Muntha:** {result.muntha_sign} (ista kao za cijelu godinu)")
-        masa_bp_nak = get_nakshatra(chosen_masa.bhrigu_bindu_longitude)
-        masa_bp_house = whole_sign_house(int(chosen_masa.bhrigu_bindu_longitude // 30), masa_asc_sign_idx)
-        st.write(
-            f"**Bhrigu Bindu:** {RASHI[int(chosen_masa.bhrigu_bindu_longitude // 30)]} "
-            f"{chosen_masa.bhrigu_bindu_longitude % 30:.2f}°, K{masa_bp_house} (kuća), "
-            f"{masa_bp_nak.name} pada {masa_bp_nak.pada}"
-        )
         if chosen_masa.gulika_longitude is not None:
             masa_gk_nak = get_nakshatra(chosen_masa.gulika_longitude)
             masa_gk_house = whole_sign_house(int(chosen_masa.gulika_longitude // 30), masa_asc_sign_idx)

@@ -13,7 +13,6 @@ public struct NatalSpecialPoints: Codable, Sendable {
     public let arudhaSign: Int
     public let upapadaSign: Int
     public let darapadaSign: Int
-    public let bhriguBinduLongitude: Double
     public let gulika: GulikaResult?
     /// Polar-night / unavailable horizon-event failures remain visible as data.
     public let gulikaError: String?
@@ -36,34 +35,19 @@ public enum SpecialPoints {
         return result
     }
 
-    /// Preserve the Python FORWARD Rahu-to-Moon arc. Its introductory docstring
-    /// calls this the shorter arc, but the implemented formula is the forward arc.
-    public static func bhriguBindu(moonLongitude: Double, rahuLongitude: Double) throws -> Double {
-        let moon = try NatalMath.longitude(moonLongitude)
-        let rahu = try NatalMath.longitude(rahuLongitude)
-        return Astro.normalize(rahu + Astro.normalize(moon - rahu) / 2)
-    }
-
     public static func compute(chart: Chart, localDate: String, latitude: Double,
                                 longitude: Double, timeZone: TimeZone? = nil, timeConvention: EphemerisTimeConvention = .currentSwiss) throws -> NatalSpecialPoints {
-        guard let moon = chart.positions["Mjesec"] else {
-            throw NatalCalculationError.missingPlanet("Mjesec")
-        }
-        guard let rahu = chart.positions["Rahu"] else {
-            throw NatalCalculationError.missingPlanet("Rahu")
-        }
         let al = try arudha(houseSign: chart.ascendantSign, positions: chart.positions)
         let ul = try arudha(houseSign: (chart.ascendantSign + 11) % 12, positions: chart.positions)
         let a7 = try arudha(houseSign: (chart.ascendantSign + 6) % 12, positions: chart.positions)
-        let bp = try bhriguBindu(moonLongitude: moon.longitude, rahuLongitude: rahu.longitude)
         do {
             let result = try gulika(julianDay: chart.julianDay, localDate: localDate,
                                     latitude: latitude, longitude: longitude, timeZone: timeZone, timeConvention: timeConvention)
             return NatalSpecialPoints(arudhaSign: al, upapadaSign: ul, darapadaSign: a7,
-                                      bhriguBinduLongitude: bp, gulika: result, gulikaError: nil)
+                                      gulika: result, gulikaError: nil)
         } catch {
             return NatalSpecialPoints(arudhaSign: al, upapadaSign: ul, darapadaSign: a7,
-                                      bhriguBinduLongitude: bp, gulika: nil,
+                                      gulika: nil,
                                       gulikaError: error.localizedDescription)
         }
     }

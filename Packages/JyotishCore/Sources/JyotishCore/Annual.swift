@@ -35,7 +35,6 @@ public struct AnnualResult: Sendable {
     public let lunarNodeConvention: LunarNodeConvention
     public let timeConvention: EphemerisTimeConvention
     public let arudhaSign: Int
-    public let bhriguBinduLongitude: Double
     public let gulika: GulikaResult?
     public let gulikaError: String?
     public let relations: [TajikaRelation]
@@ -57,7 +56,6 @@ public struct MasaResult: Sendable, Identifiable {
         munthaLongitude.map { Astro.signLords[Int($0 / 30)] }
     }
     public let arudhaSign: Int
-    public let bhriguBinduLongitude: Double
     public let gulika: GulikaResult?
     public let gulikaError: String?
 }
@@ -166,7 +164,6 @@ public enum Annual {
         let munthaSign = Int(annualMuntha / 30)
         let isDay = try Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         let arudha = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
-        let bhrigu = try SpecialPoints.bhriguBindu(moonLongitude: chart.positions["Mjesec"]!.longitude, rahuLongitude: chart.positions["Rahu"]!.longitude)
         let gulika = optionalGulika(timeZone: birthTimeZone, julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         let fraction = try Dasha.lunarTimeFraction(chart: natal)
         return AnnualResult(timeZone: birthTimeZone,
@@ -177,7 +174,7 @@ public enum Annual {
             lunarTimeFraction: fraction, muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, elapsedFraction: fraction),
             natalMoonLongitude: moon.longitude,
             lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
-            arudhaSign: arudha, bhriguBinduLongitude: bhrigu, gulika: gulika.result, gulikaError: gulika.error,
+            arudhaSign: arudha, gulika: gulika.result, gulikaError: gulika.error,
             relations: try Tajika.relations(positions: chart.positions),
             varsheshwara: try Varsheshwara.calculate(natalAscendantSign: natal.ascendantSign, munthaSign: munthaSign, chart: chart, isDaytime: isDay, natalChart: natal)
         )
@@ -247,7 +244,6 @@ public enum Annual {
                 monthNumber: index + 1, returnDate: date, chart: chart,
                 munthaLongitude: monthlyMuntha, monthLord: monthlyLord,
                 arudhaSign: try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions),
-                bhriguBinduLongitude: try SpecialPoints.bhriguBindu(moonLongitude: chart.positions["Mjesec"]!.longitude, rahuLongitude: chart.positions["Rahu"]!.longitude),
                 gulika: gulika.result, gulikaError: gulika.error
             )
         }

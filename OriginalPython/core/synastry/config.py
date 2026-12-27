@@ -36,7 +36,7 @@ DEFAULT_NODE_ASPECT_MODE = "seventh_only"
 # ---------------------------------------------------------------------------
 # Orbisi za međukartne (sinastrijske) konjunkcije, u stupnjevima.
 # "_sensitive" pokriva posebne točke bez vlastite "prirodne" veličine tijela
-# (AL/UL/A7/BP/Lagna).
+# (AL/UL/A7/Lagna).
 # ---------------------------------------------------------------------------
 DEFAULT_CONJUNCTION_ORBS: Dict[str, float] = {
     "Sunce": 8.0, "Mjesec": 8.0,

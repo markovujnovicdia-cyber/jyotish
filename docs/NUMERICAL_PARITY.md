@@ -1,6 +1,6 @@
 # Native/Python numerical parity
 
-The oracle is the unchanged `OriginalPython/core` implementation. No reference
+The oracle is the `OriginalPython/core` implementation. No reference
 formulas or expected results were rewritten to make a native test pass.
 
 Regenerate fixtures from the repository root:
@@ -22,7 +22,7 @@ full mahadasha sequences and five active dasha levels. XCTest compares:
 - All nine planetary longitudes, daily speeds, retrograde flags, signs, degrees,
   nakshatras/padas/lords, and ascendant.
 - D1, D7, D9, D10 and D12 for all planets and the ascendant.
-- Natal Arudha Lagna, Upapada, Darapada, Bhrigu Bindu, Gulika and the separate
+- Natal Arudha Lagna, Upapada, Darapada, Gulika and the separate
   fixed-ghatika Mandi method, including horizon-period metadata.
 - Annual return/next-return times, completed years, Muntha, actual solar
   day/night status, all twenty sahams and all Mudda periods.
@@ -112,31 +112,28 @@ from formula-port parity; no tolerance was widened to hide them.
    weekday handling are retained. Mandi remains a distinct fixed-ghatika
    alternative; it is not silently relabeled as seasonal Gulika. Missing polar
    sunrise/sunset is reported, not replaced with invented values.
-5. **Bhrigu Bindu:** Python's code uses the forward Rahu→Moon arc even though
-   an introductory comment calls it the shorter arc. Native preserves the
-   implemented forward-arc formula.
-6. **Nakshatra boundaries:** Native reproduces Python floating floor-division
+5. **Nakshatra boundaries:** Native reproduces Python floating floor-division
    behavior at representable boundaries, including `40 // (360/27) == 2`.
    The port does not silently switch to a different boundary convention.
-7. **Tajika speed conventions:** Annual aspects use actual Swiss daily speeds.
+6. **Tajika speed conventions:** Annual aspects use actual Swiss daily speeds.
    The existing selected-pair yoga module uses signed mean speeds. Its
    Isarapha predicate includes exact/stationary aspects via `!isApplying`,
    while annual relations explicitly distinguish applying/exact/separating.
    Nakta/Yamaya helper detection requires both aspects within orb but does not
    additionally require applying, despite prose mentioning Ithasala. Native
    preserves these differences and labels the legacy mean-speed convention.
-8. **Varsheshwara source tables:** The imported Egyptian Hadda table and
+7. **Varsheshwara source tables:** The imported Egyptian Hadda table and
    triplicity table are retained. This verifies computational parity with the
    selected source, not independent historical authority for the Hadda table.
 
-9. **Canonical angle normalization:** adding 360 to a negative subnormal
+8. **Canonical angle normalization:** adding 360 to a negative subnormal
    floating-point number can round to exactly 360. Native maps that equivalent
    circular endpoint back to 0, avoiding an out-of-bounds thirteenth-sign lookup.
    This numeric boundary hardening has a regression test; ordinary reference
    longitudes are unchanged.
 
 No interpretive prose is part of the native calculation models or these
-fixtures. The original Python tree remains unchanged as the numerical oracle.
+fixtures. The Python implementation provides the reference calculations.
 
 ## macOS / Linux speed comparison (2026-11-02)
 

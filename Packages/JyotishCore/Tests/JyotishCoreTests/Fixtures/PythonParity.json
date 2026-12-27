@@ -2,7 +2,7 @@
   "metadata": {
     "generator": "scripts/generate_parity_fixtures.py",
     "swissephVersion": "2.10.03",
-    "reference": "Unmodified OriginalPython modules with bundled Swiss files and Lahiri; synthetic inputs only",
+    "reference": "OriginalPython modules with bundled Swiss files and Lahiri; synthetic inputs only",
     "files": {
       "semo_18.se1": "1ca07bd67c24374d77226180c20a4f9996cba013697894810518e7eb582ca4f7",
       "sepl_18.se1": "ca1393ceab3a44fbc895887cf789c68819ae6a1cbc9b22225872dbe4ccd99a66"
@@ -255,7 +255,6 @@
           "arudhaSign": 8,
           "upapadaSign": 1,
           "darapadaSign": 1,
-          "bhriguBinduLongitude": 50.890526905793095,
           "gulika": {
             "longitude": 77.37658011424988,
             "mandiLongitude": 83.66111937182727,
@@ -589,7 +588,6 @@
             "Paradesa": 96.84153925524257
           },
           "arudhaSign": 3,
-          "bhriguBinduLongitude": 340.2441870928201,
           "gulika": {
             "longitude": 258.9282597074563,
             "mandiLongitude": 303.4570535480378,
@@ -1009,7 +1007,6 @@
               },
               "returnTimeMinute": 1762236840.0,
               "arudhaSign": 3,
-              "bhriguBinduLongitude": 340.2441870928201,
               "gulika": {
                 "longitude": 258.9282597074563,
                 "mandiLongitude": 303.4570535480378,
@@ -1235,7 +1232,6 @@
               },
               "returnTimeMinute": 1764806820.0,
               "arudhaSign": 7,
-              "bhriguBinduLongitude": 356.7531343300906,
               "gulika": {
                 "longitude": 183.84196241513476,
                 "mandiLongitude": 173.53000653439364,
@@ -1461,7 +1457,6 @@
               },
               "returnTimeMinute": 1767354360.0,
               "arudhaSign": 4,
-              "bhriguBinduLongitude": 11.39499602339697,
               "gulika": {
                 "longitude": 274.8744579763595,
                 "mandiLongitude": 303.8747968376551,
@@ -1687,7 +1682,6 @@
               },
               "returnTimeMinute": 1769900940.0,
               "arudhaSign": 9,
-              "bhriguBinduLongitude": 25.7458673998226,
               "gulika": {
                 "longitude": 189.13797745738782,
                 "mandiLongitude": 189.88811128650033,
@@ -1913,7 +1907,6 @@
               },
               "returnTimeMinute": 1772468220.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 41.30506669638777,
               "gulika": {
                 "longitude": 91.1244621229976,
                 "mandiLongitude": 111.79660143889168,
@@ -2139,7 +2132,6 @@
               },
               "returnTimeMinute": 1775072940.0,
               "arudhaSign": 3,
-              "bhriguBinduLongitude": 58.956138133971535,
               "gulika": {
                 "longitude": 168.589582641463,
                 "mandiLongitude": 177.6536716612278,
@@ -2365,7 +2357,6 @@
               },
               "returnTimeMinute": 1777722480.0,
               "arudhaSign": 8,
-              "bhriguBinduLongitude": 78.95409844242852,
               "gulika": {
                 "longitude": 15.271088010781597,
                 "mandiLongitude": 32.88628178677848,
@@ -2591,7 +2582,6 @@
               },
               "returnTimeMinute": 1780412220.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 101.1890431350489,
               "gulika": {
                 "longitude": 140.87806572611484,
                 "mandiLongitude": 134.83673847850716,
@@ -2817,7 +2807,6 @@
               },
               "returnTimeMinute": 1783126140.0,
               "arudhaSign": 5,
-              "bhriguBinduLongitude": 125.51677153317019,
               "gulika": {
                 "longitude": 0.3818452826495218,
                 "mandiLongitude": 60.2083471530151,
@@ -3043,7 +3032,6 @@
               },
               "returnTimeMinute": 1785841080.0,
               "arudhaSign": 4,
-              "bhriguBinduLongitude": 331.7368706888669,
               "gulika": {
                 "longitude": 189.10972156049968,
                 "mandiLongitude": 187.89043227370973,
@@ -3269,7 +3257,6 @@
               },
               "returnTimeMinute": 1788533520.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 358.3090597681419,
               "gulika": {
                 "longitude": 155.10096757934463,
                 "mandiLongitude": 163.72911896265433,
@@ -3495,7 +3482,6 @@
               },
               "returnTimeMinute": 1791186780.0,
               "arudhaSign": 3,
-              "bhriguBinduLongitude": 22.12880985581944,
               "gulika": {
                 "longitude": 251.89677444961512,
                 "mandiLongitude": 279.44933456058016,
@@ -3749,7 +3735,6 @@
             "Paradesa": 270.725015635801
           },
           "arudhaSign": 1,
-          "bhriguBinduLongitude": 41.52889856798362,
           "gulika": {
             "longitude": 240.80531572045993,
             "mandiLongitude": 268.70415325432276,
@@ -4169,7 +4154,6 @@
               },
               "returnTimeMinute": 1793795220.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 41.52889856798362,
               "gulika": {
                 "longitude": 240.80531572045993,
                 "mandiLongitude": 268.70415325432276,
@@ -4395,7 +4379,6 @@
               },
               "returnTimeMinute": 1796365200.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 57.08934494051073,
               "gulika": {
                 "longitude": 240.49390185144767,
                 "mandiLongitude": 258.91472410770217,
@@ -4621,7 +4604,6 @@
               },
               "returnTimeMinute": 1798912680.0,
               "arudhaSign": 6,
-              "bhriguBinduLongitude": 70.31338790138125,
               "gulika": {
                 "longitude": 144.1501407672937,
                 "mandiLongitude": 143.0146517557453,
@@ -4847,7 +4829,6 @@
               },
               "returnTimeMinute": 1801459080.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 82.88952811679394,
               "gulika": {
                 "longitude": 148.50982699939755,
                 "mandiLongitude": 153.43977084836706,
@@ -5073,7 +5054,6 @@
               },
               "returnTimeMinute": 1804026180.0,
               "arudhaSign": 9,
-              "bhriguBinduLongitude": 96.42786390304593,
               "gulika": {
                 "longitude": 156.6294098550257,
                 "mandiLongitude": 165.7544489082962,
@@ -5299,7 +5279,6 @@
               },
               "returnTimeMinute": 1806630720.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 112.33334392192262,
               "gulika": {
                 "longitude": 251.1387832602497,
                 "mandiLongitude": 282.45504807727065,
@@ -5525,7 +5504,6 @@
               },
               "returnTimeMinute": 1809280200.0,
               "arudhaSign": 4,
-              "bhriguBinduLongitude": 311.858962313535,
               "gulika": {
                 "longitude": 158.28211232097345,
                 "mandiLongitude": 154.156445988936,
@@ -5751,7 +5729,6 @@
               },
               "returnTimeMinute": 1811970000.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 336.0656447559368,
               "gulika": {
                 "longitude": 228.8440791576141,
                 "mandiLongitude": 238.88584880629196,
@@ -5977,7 +5954,6 @@
               },
               "returnTimeMinute": 1814684040.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 4.496661455682727,
               "gulika": {
                 "longitude": 209.75727183505896,
                 "mandiLongitude": 195.21969311387724,
@@ -6203,7 +6179,6 @@
               },
               "returnTimeMinute": 1817399100.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 33.64433728138687,
               "gulika": {
                 "longitude": 168.33863148916427,
                 "mandiLongitude": 169.61556030626937,
@@ -6429,7 +6404,6 @@
               },
               "returnTimeMinute": 1820091720.0,
               "arudhaSign": 4,
-              "bhriguBinduLongitude": 59.41959527047311,
               "gulika": {
                 "longitude": 74.32768484946745,
                 "mandiLongitude": 95.54287433358269,
@@ -6655,7 +6629,6 @@
               },
               "returnTimeMinute": 1822744980.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 80.2158936541295,
               "gulika": {
                 "longitude": 232.5231345487394,
                 "mandiLongitude": 251.83424099163085,
@@ -6891,7 +6864,6 @@
           "arudhaSign": 0,
           "upapadaSign": 6,
           "darapadaSign": 2,
-          "bhriguBinduLongitude": 150.3289762654544,
           "gulika": {
             "longitude": 173.27431323100512,
             "mandiLongitude": 220.12178192339812,
@@ -7225,7 +7197,6 @@
             "Paradesa": 204.3737046677542
           },
           "arudhaSign": 4,
-          "bhriguBinduLongitude": 1.4604665906539367,
           "gulika": {
             "longitude": 300.1131504609749,
             "mandiLongitude": 305.2053758919852,
@@ -7645,7 +7616,6 @@
               },
               "returnTimeMinute": 1767239880.0,
               "arudhaSign": 4,
-              "bhriguBinduLongitude": 1.4604665906539367,
               "gulika": {
                 "longitude": 300.1131504609749,
                 "mandiLongitude": 305.2053758919852,
@@ -7871,7 +7841,6 @@
               },
               "returnTimeMinute": 1769786040.0,
               "arudhaSign": 11,
-              "bhriguBinduLongitude": 16.1512728707213,
               "gulika": {
                 "longitude": 235.63012729243835,
                 "mandiLongitude": 268.0834182459715,
@@ -8097,7 +8066,6 @@
               },
               "returnTimeMinute": 1772351940.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 32.15212382254168,
               "gulika": {
                 "longitude": 78.38005507589449,
                 "mandiLongitude": 90.55553188285873,
@@ -8323,7 +8291,6 @@
               },
               "returnTimeMinute": 1774954740.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 50.24615329033713,
               "gulika": {
                 "longitude": 200.4231703719826,
                 "mandiLongitude": 216.29300179459827,
@@ -8549,7 +8516,6 @@
               },
               "returnTimeMinute": 1777602300.0,
               "arudhaSign": 6,
-              "bhriguBinduLongitude": 70.5605825074685,
               "gulika": {
                 "longitude": 31.961389805183245,
                 "mandiLongitude": 45.1828965443984,
@@ -8775,7 +8741,6 @@
               },
               "returnTimeMinute": 1780290480.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 92.86499026593833,
               "gulika": {
                 "longitude": 152.39117311179288,
                 "mandiLongitude": 206.42681039798143,
@@ -9001,7 +8966,6 @@
               },
               "returnTimeMinute": 1783003800.0,
               "arudhaSign": 7,
-              "bhriguBinduLongitude": 116.88047379047828,
               "gulika": {
                 "longitude": 29.341633252927416,
                 "mandiLongitude": 27.638033606985015,
@@ -9227,7 +9191,6 @@
               },
               "returnTimeMinute": 1785719220.0,
               "arudhaSign": 4,
-              "bhriguBinduLongitude": 322.41373634248816,
               "gulika": {
                 "longitude": 236.26920492693046,
                 "mandiLongitude": 266.2609777671568,
@@ -9453,7 +9416,6 @@
               },
               "returnTimeMinute": 1788413160.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 348.5000955540351,
               "gulika": {
                 "longitude": 197.93003299119627,
                 "mandiLongitude": 218.65169180230365,
@@ -9679,7 +9641,6 @@
               },
               "returnTimeMinute": 1791068400.0,
               "arudhaSign": 11,
-              "bhriguBinduLongitude": 12.547685337928158,
               "gulika": {
                 "longitude": 164.5453662697617,
                 "mandiLongitude": 182.45159884616913,
@@ -9905,7 +9866,6 @@
               },
               "returnTimeMinute": 1793678820.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 32.51901550598427,
               "gulika": {
                 "longitude": 292.45763365381396,
                 "mandiLongitude": 297.9390324449529,
@@ -10131,7 +10091,6 @@
               },
               "returnTimeMinute": 1796250180.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 48.587799918047494,
               "gulika": {
                 "longitude": 295.85813479429993,
                 "mandiLongitude": 298.96457325514086,
@@ -10367,7 +10326,6 @@
           "arudhaSign": 0,
           "upapadaSign": 1,
           "darapadaSign": 8,
-          "bhriguBinduLongitude": 64.08776989143894,
           "gulika": {
             "longitude": 173.85283461482962,
             "mandiLongitude": 174.78473847302877,
@@ -10701,7 +10659,6 @@
             "Paradesa": 35.299883627674774
           },
           "arudhaSign": 1,
-          "bhriguBinduLongitude": 130.10959291172117,
           "gulika": {
             "longitude": 301.7906830275633,
             "mandiLongitude": 340.1227625126183,
@@ -11149,7 +11106,6 @@
               },
               "returnTimeMinute": 1750005060.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 130.10959291172117,
               "gulika": {
                 "longitude": 301.7906830275633,
                 "mandiLongitude": 340.1227625126183,
@@ -11375,7 +11331,6 @@
               },
               "returnTimeMinute": 1752722400.0,
               "arudhaSign": 2,
-              "bhriguBinduLongitude": 337.9165218985893,
               "gulika": {
                 "longitude": 133.87717370774305,
                 "mandiLongitude": 141.22132401829376,
@@ -11601,7 +11556,6 @@
               },
               "returnTimeMinute": 1755430380.0,
               "arudhaSign": 5,
-              "bhriguBinduLongitude": 6.248784404405399,
               "gulika": {
                 "longitude": 247.98576732041386,
                 "mandiLongitude": 255.99661420647803,
@@ -11827,7 +11781,6 @@
               },
               "returnTimeMinute": 1758107640.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 31.303921018446545,
               "gulika": {
                 "longitude": 209.26199410303568,
                 "mandiLongitude": 221.9944284265543,
@@ -12053,7 +12006,6 @@
               },
               "returnTimeMinute": 1760741880.0,
               "arudhaSign": 7,
-              "bhriguBinduLongitude": 51.401302455345785,
               "gulika": {
                 "longitude": 117.70106816249171,
                 "mandiLongitude": 129.98169473426015,
@@ -12279,7 +12231,6 @@
               },
               "returnTimeMinute": 1763332560.0,
               "arudhaSign": 9,
-              "bhriguBinduLongitude": 67.31239474140426,
               "gulika": {
                 "longitude": 101.43976603689437,
                 "mandiLongitude": 109.27832042158354,
@@ -12505,7 +12456,6 @@
               },
               "returnTimeMinute": 1765890600.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 80.49528196309615,
               "gulika": {
                 "longitude": 61.394218320050584,
                 "mandiLongitude": 72.3850647312722,
@@ -12731,7 +12681,6 @@
               },
               "returnTimeMinute": 1768434960.0,
               "arudhaSign": 5,
-              "bhriguBinduLongitude": 92.5270349927257,
               "gulika": {
                 "longitude": 90.92073849071784,
                 "mandiLongitude": 101.16615494824617,
@@ -12957,7 +12906,6 @@
               },
               "returnTimeMinute": 1770987840.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 105.08668210911247,
               "gulika": {
                 "longitude": 205.39885870323303,
                 "mandiLongitude": 215.31117175466198,
@@ -13183,7 +13131,6 @@
               },
               "returnTimeMinute": 1773569460.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 119.89036994633557,
               "gulika": {
                 "longitude": 112.29699584646212,
                 "mandiLongitude": 130.59478503602395,
@@ -13409,7 +13356,6 @@
               },
               "returnTimeMinute": 1776192900.0,
               "arudhaSign": 5,
-              "bhriguBinduLongitude": 318.5861681889877,
               "gulika": {
                 "longitude": 199.2057984248916,
                 "mandiLongitude": 212.09162656271891,
@@ -13635,7 +13581,6 @@
               },
               "returnTimeMinute": 1778860740.0,
               "arudhaSign": 5,
-              "bhriguBinduLongitude": 342.45858098670993,
               "gulika": {
                 "longitude": 310.4367971699985,
                 "mandiLongitude": 358.78896211654563,
@@ -13871,7 +13816,6 @@
           "arudhaSign": 6,
           "upapadaSign": 7,
           "darapadaSign": 8,
-          "bhriguBinduLongitude": 265.4215454416427,
           "gulika": {
             "longitude": 121.47534687201667,
             "mandiLongitude": 136.68563042472866,
@@ -14205,7 +14149,6 @@
             "Paradesa": 156.37572322283359
           },
           "arudhaSign": 0,
-          "bhriguBinduLongitude": 340.6595029562651,
           "gulika": {
             "longitude": 227.17106770622334,
             "mandiLongitude": 243.84197195747907,
@@ -14639,7 +14582,6 @@
               },
               "returnTimeMinute": 1774085640.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 340.6595029562651,
               "gulika": {
                 "longitude": 227.17106770622334,
                 "mandiLongitude": 243.84197195747907,
@@ -14865,7 +14807,6 @@
               },
               "returnTimeMinute": 1776718140.0,
               "arudhaSign": 2,
-              "bhriguBinduLongitude": 2.784552788849169,
               "gulika": {
                 "longitude": 127.17836072137038,
                 "mandiLongitude": 131.3411391123928,
@@ -15091,7 +15032,6 @@
               },
               "returnTimeMinute": 1779393960.0,
               "arudhaSign": 9,
-              "bhriguBinduLongitude": 28.220369329416087,
               "gulika": {
                 "longitude": 87.42652095621503,
                 "mandiLongitude": 91.52517912605899,
@@ -15317,7 +15257,6 @@
               },
               "returnTimeMinute": 1782101160.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 54.207851794414864,
               "gulika": {
                 "longitude": 284.1935366682368,
                 "mandiLongitude": 325.1645632214378,
@@ -15543,7 +15482,6 @@
               },
               "returnTimeMinute": 1784818560.0,
               "arudhaSign": 8,
-              "bhriguBinduLongitude": 78.93291590591167,
               "gulika": {
                 "longitude": 138.37050794783036,
                 "mandiLongitude": 142.5326814375204,
@@ -15769,7 +15707,6 @@
               },
               "returnTimeMinute": 1787521980.0,
               "arudhaSign": 1,
-              "bhriguBinduLongitude": 101.81418149741273,
               "gulika": {
                 "longitude": 246.9008605259696,
                 "mandiLongitude": 251.14938863388707,
@@ -15995,7 +15932,6 @@
               },
               "returnTimeMinute": 1790191380.0,
               "arudhaSign": 10,
-              "bhriguBinduLongitude": 122.70328986280424,
               "gulika": {
                 "longitude": 208.98440154235993,
                 "mandiLongitude": 221.60524925570445,
@@ -16221,7 +16157,6 @@
               },
               "returnTimeMinute": 1792816620.0,
               "arudhaSign": 7,
-              "bhriguBinduLongitude": 321.48045104116034,
               "gulika": {
                 "longitude": 107.53601340205077,
                 "mandiLongitude": 114.49301878555997,
@@ -16447,7 +16382,6 @@
               },
               "returnTimeMinute": 1795399680.0,
               "arudhaSign": 6,
-              "bhriguBinduLongitude": 338.02491721524353,
               "gulika": {
                 "longitude": 88.65320289718785,
                 "mandiLongitude": 93.78802498418185,
@@ -16673,7 +16607,6 @@
               },
               "returnTimeMinute": 1797953280.0,
               "arudhaSign": 0,
-              "bhriguBinduLongitude": 352.7525734636728,
               "gulika": {
                 "longitude": 337.0779536457563,
                 "mandiLongitude": 35.70032205765604,
@@ -16899,7 +16832,6 @@
               },
               "returnTimeMinute": 1800497460.0,
               "arudhaSign": 2,
-              "bhriguBinduLongitude": 6.960363046302291,
               "gulika": {
                 "longitude": 224.04936169385866,
                 "mandiLongitude": 220.5553235965226,
@@ -17125,7 +17057,6 @@
               },
               "returnTimeMinute": 1803054360.0,
               "arudhaSign": 3,
-              "bhriguBinduLongitude": 22.359046431656395,
               "gulika": {
                 "longitude": 338.53287854595703,
                 "mandiLongitude": 4.880662165276089,

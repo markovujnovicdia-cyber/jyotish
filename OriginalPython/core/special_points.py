@@ -27,10 +27,6 @@ Posebne osjetljive točke (upagraha/pada), dodatne uz 9 planeta:
   formula i ISTA iznimka kao AL (vidi gore), samo primijenjena na 7.
   kuću.
 
-- BP (Bhrigu Bindu): matematička sredina između Rahua i Mjeseca, računajući
-  KRAĆI luk od Rahua prema Mjesecu (u smjeru kretanja). Potvrđeno protiv
-  više neovisnih izvora s brojčanim primjerima.
-
 - GK (Gulika, zvana i Mandi): osjetljiva točka vezana uz Saturn. Dan (ili
   noć) rođenja dijeli se na 8 jednakih dijelova, svaki dio ima svog
   "vladara" (planetu) prema danu u tjednu; Gulika je ascendent koji je bio
@@ -121,12 +117,6 @@ def compute_darapada_sign_index(ascendant_sign_index: int, planet_sign_index_map
     """
     seventh_house_sign_index = (ascendant_sign_index + 6) % 12
     return compute_arudha_pada_sign_index(seventh_house_sign_index, planet_sign_index_map)
-
-
-def compute_bhrigu_bindu(moon_longitude: float, rahu_longitude: float) -> float:
-    """Vraća apsolutnu sidereal dužinu (0-360) Bhrigu Bindua."""
-    forward_arc = (moon_longitude - rahu_longitude) % 360.0
-    return (rahu_longitude + forward_arc / 2.0) % 360.0
 
 
 @dataclass

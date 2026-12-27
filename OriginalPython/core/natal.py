@@ -1,6 +1,6 @@
 """
 Zajednički natalni kontekst osobe - Julijanski dan, ascendent, pozicije
-planeta i posebne točke (AL/UL/A7/BP/GK/Mandi).
+planeta i posebne točke (AL/UL/A7/GK/Mandi).
 
 Izdvojeno iz ui/pages_chart.py (gdje je ranije bilo kao privatne funkcije
 _get_natal_context/_compute_natal_special_points) da bi se ISTA logika
@@ -19,7 +19,6 @@ from core.special_points import (
     compute_arudha_lagna_sign_index,
     compute_upapada_lagna_sign_index,
     compute_darapada_sign_index,
-    compute_bhrigu_bindu,
     compute_gulika_from_birth_data,
 )
 from core.constants import PLANET_ORDER
@@ -38,14 +37,13 @@ class NatalContext:
 
 def compute_special_points(person, jd_ut: float, asc_lon: float, asc_sign_idx: int, positions: Dict) -> Dict:
     """
-    Vraća dict s AL/UL/A7 (sign_index) i BP/GK/Mandi (longitude, GK/Mandi
+    Vraća dict s AL/UL/A7 (sign_index) i GK/Mandi (longitude, GK/Mandi
     mogu biti None ako izračun ne uspije - vidi core/special_points.py).
     """
     planet_sign_index = {name: positions[name].sign_index for name in PLANET_ORDER}
     al_sign_idx = compute_arudha_lagna_sign_index(asc_sign_idx, planet_sign_index)
     ul_sign_idx = compute_upapada_lagna_sign_index(asc_sign_idx, planet_sign_index)
     a7_sign_idx = compute_darapada_sign_index(asc_sign_idx, planet_sign_index)
-    bp_lon = compute_bhrigu_bindu(positions["Mjesec"].longitude, positions["Rahu"].longitude)
 
     gk_lon = None
     mandi_lon = None
@@ -60,7 +58,7 @@ def compute_special_points(person, jd_ut: float, asc_lon: float, asc_sign_idx: i
 
     return {
         "AL_sign_index": al_sign_idx, "UL_sign_index": ul_sign_idx, "A7_sign_index": a7_sign_idx,
-        "BP_longitude": bp_lon, "GK_longitude": gk_lon,
+        "GK_longitude": gk_lon,
         "MANDI_longitude": mandi_lon, "MANDI_ghatikas": mandi_ghatikas,
     }
 

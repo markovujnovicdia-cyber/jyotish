@@ -44,7 +44,7 @@ final class NatalTests: XCTestCase {
         }
     }
 
-    func testArudhaExceptionsAndForwardBhriguArc() throws {
+    func testArudhaExceptions() throws {
         func positions(lordSign: Int) -> [String: PlanetPosition] {
             ["Mars": PlanetPosition(name: "Mars", longitude: Double(lordSign) * 30 + 1, speed: 1)]
         }
@@ -52,11 +52,6 @@ final class NatalTests: XCTestCase {
         XCTAssertEqual(try SpecialPoints.arudha(houseSign: 0, positions: positions(lordSign: 3)), 3)
         XCTAssertEqual(try SpecialPoints.arudha(houseSign: 0, positions: positions(lordSign: 2)), 4)
         XCTAssertThrowsError(try SpecialPoints.arudha(houseSign: 0, positions: [:]))
-        XCTAssertEqual(try SpecialPoints.bhriguBindu(moonLongitude: 20, rahuLongitude: 340), 0,
-                       accuracy: 1e-12)
-        // Deliberately forward arc (340-20)=320, not the shorter 40-degree arc.
-        XCTAssertEqual(try SpecialPoints.bhriguBindu(moonLongitude: 340, rahuLongitude: 20), 180,
-                       accuracy: 1e-12)
     }
 
     func testGulikaDayAndPreSunriseWeekdayShift() throws {

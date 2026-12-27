@@ -1,7 +1,7 @@
 from ui.colors import ABBR_COLORS, SAHAM_COLOR
 """
 Kružni "kotač" tranzita s dva prstena:
-- unutarnji prsten: natalni planeti + AL/BP/GK/Md + Sahami, na TOČNOJ
+- unutarnji prsten: natalni planeti + AL/GK/Md + Sahami, na TOČNOJ
   natalnoj poziciji
 - vanjski prsten: tranzitni planeti, na TOČNOJ tranzitnoj poziciji
 
@@ -39,7 +39,7 @@ tranzitni planet aktivira natalnu točku i aspektom, ne samo konjunkcijom):
 s brojem dodira (do gornje granice).
 
 Svih 9 grahe ima SVOJU boju (ne samo 6) - Mjesec/Rahu/Ketu su ranije bili
-crni kao i AL/BP/GK/Md, što je otežavalo razlikovanje; sad su AL/BP/GK/Md
+crni kao i AL/GK/Md, što je otežavalo razlikovanje; sad su AL/GK/Md
 (izračunate točke, ne fizički planeti) jedini koji ostaju neutralno crni.
 """
 
@@ -59,7 +59,7 @@ _COLOR_ASC = "#1a1a1a"
 _COLOR_CIRCLE = "#4d4d4d"
 
 # Boja po planetu (ista boja bez obzira je li na natalnom ili tranzitnom
-# prstenu - identitet planeta, ne prsten, određuje boju). Samo AL/BP/GK/Md
+# prstenu - identitet planeta, ne prsten, određuje boju). Samo AL/GK/Md
 # (izračunate točke, ne fizički planeti) ostaju neutralno crni.
 _COLOR_BLACK = "#1a1a1a"
 _COLOR_SAHAM = SAHAM_COLOR  # ljubičasta - Sahami (osjetljive točke)
@@ -69,7 +69,7 @@ _PLANET_ABBR_COLOR = ABBR_COLORS
 
 def _color_for_label(label: str) -> str:
     """Skida eventualni 'R' (retrogradan) sufiks pa traži boju po planetu;
-    Sahami su ljubičasti; AL/BP/GK/Md (izračunate točke) ostaju crne."""
+    Sahami su ljubičasti; AL/GK/Md (izračunate točke) ostaju crne."""
     if label.endswith("S"):
         return _COLOR_SAHAM
     base = label[:-1] if label.endswith("R") and label[:-1] in _PLANET_ABBR_COLOR else label
@@ -330,7 +330,7 @@ def render_transit_wheel_svg(
     svg_parts.append(
         f'<circle cx="24" cy="{legend_y2}" r="5.5" fill="{_COLOR_BLACK}"/>'
         f'<text x="35" y="{legend_y2}" font-size="13" fill="{_COLOR_SIGN_TEXT}" dominant-baseline="middle">'
-        f'AL/BP/GK/Md (izračunate točke) = crno</text>'
+        f'AL/GK/Md (izračunate točke) = crno</text>'
         f'<circle cx="380" cy="{legend_y2}" r="5.5" fill="{_COLOR_SAHAM}"/>'
         f'<text x="391" y="{legend_y2}" font-size="13" fill="{_COLOR_SIGN_TEXT}" dominant-baseline="middle">'
         f'Sahami = ljubičasta</text>'

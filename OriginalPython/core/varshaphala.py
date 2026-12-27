@@ -7,7 +7,7 @@ Implementirano:
 - Ascendent godišnje karte (na trenutak solarnog povratka).
 - Muntha: točka koja se svake godine pomiče jedan znak dalje od natalnog
   ascendenta (klasična formula: natal_asc_sign + broj_navršenih_godina).
-- Arudha Lagna, Bhrigu Bindu i Gulika GODIŠNJE karte (iste formule kao za
+- Arudha Lagna i Gulika GODIŠNJE karte (iste formule kao za
   natalnu kartu, vidi core/special_points.py, samo primijenjene na
   Varshin ascendent/planete).
 - Tajika aspekti (Ithasala/Isarapha/Kamboola) i 5 Sahama (Punya, Vidya,
@@ -50,10 +50,7 @@ from core.houses import whole_sign_house
 from core.time_utils import utc_to_julian_day
 from core.sahams import compute_sahams, is_daytime
 from core.dasha import get_mudda_dasha_sequence, DashaPeriod
-from core.special_points import (
-    compute_arudha_lagna_sign_index,
-    compute_bhrigu_bindu,
-)
+from core.special_points import compute_arudha_lagna_sign_index
 from core.tajika import (
     TAJIKA_PLANETS,
     PlanetPairRelation,
@@ -79,7 +76,6 @@ class VarshaphalaResult:
     muntha_sign: str
     planet_positions: dict
     arudha_lagna_sign: str
-    bhrigu_bindu_longitude: float
     gulika_longitude: Optional[float]
     mandi_longitude: Optional[float]
     mandi_ghatikas: Optional[float]
@@ -229,12 +225,9 @@ def compute_varshaphala(natal_sun_longitude: float, natal_ascendant_longitude: f
     # Julijanski dan -> UTC datetime uz očuvane sekunde/mikrosekunde
     return_dt = _jd_to_utc_datetime(jd_return)
 
-    # --- Arudha Lagna, Bhrigu Bindu (Varshine) ---
+    # --- Arudha Lagna (Varshine) ---
     planet_sign_index = {name: pos.sign_index for name, pos in planet_positions.items()}
     al_sign_index = compute_arudha_lagna_sign_index(asc_sign_index, planet_sign_index)
-    bp_longitude = compute_bhrigu_bindu(
-        planet_positions["Mjesec"].longitude, planet_positions["Rahu"].longitude
-    )
 
     # Dan/noć se računa prema stvarnoj visini Sunca u trenutku povratka.
     is_day_birth = is_daytime(jd_return, lat, lon)
@@ -297,7 +290,6 @@ def compute_varshaphala(natal_sun_longitude: float, natal_ascendant_longitude: f
         muntha_sign=muntha,
         planet_positions=planet_positions,
         arudha_lagna_sign=RASHI[al_sign_index],
-        bhrigu_bindu_longitude=bp_longitude,
         gulika_longitude=gulika_longitude,
         mandi_longitude=mandi_longitude,
         mandi_ghatikas=mandi_ghatikas,

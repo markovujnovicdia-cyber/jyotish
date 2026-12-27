@@ -1,5 +1,5 @@
 """
-Pomoćne funkcije za formatiranje oznaka planeta i posebnih točaka (AL/BP/GK)
+Pomoćne funkcije za formatiranje oznaka planeta i posebnih točaka (AL/GK)
 na kartama - kratica + nakshatra (kratica) + pada, u jednom kompaktnom
 retku, da karte ostanu čitke.
 """
@@ -18,7 +18,7 @@ def format_planet_label(name: str, longitude: float, is_retrograde: bool = False
 
 
 def format_point_label(abbr: str, longitude: float) -> str:
-    """Za posebne točke (AL, BP, GK) - bez retrogradnosti."""
+    """Za posebne točke (AL, GK) - bez retrogradnosti."""
     nak = get_nakshatra(longitude)
     nak_abbr = NAKSHATRA_ABBR[nak.index]
     return f"{abbr} {nak_abbr}-{nak.pada}"

@@ -34,7 +34,6 @@ final class PythonParityTests: XCTestCase {
     }
     private struct ReferenceSpecial: Decodable {
         let arudhaSign: Int, upapadaSign: Int, darapadaSign: Int
-        let bhriguBinduLongitude: Double
         let gulika: ReferenceGulika
     }
     private struct ReferenceGulika: Decodable {
@@ -51,7 +50,7 @@ final class PythonParityTests: XCTestCase {
     }
     private struct ReferenceAnnual: Decodable {
         let year: Int, completedYears: Int, munthaSignIndex: Int, arudhaSign: Int
-        let returnTime: Double, nextJulianDay: Double, bhriguBinduLongitude: Double
+        let returnTime: Double, nextJulianDay: Double
         let isDay: Bool
         let chart: ReferenceChart
         let sahams: [String: Double]
@@ -64,7 +63,7 @@ final class PythonParityTests: XCTestCase {
     }
     private struct ReferenceMasa: Decodable {
         let monthNumber: Int, arudhaSign: Int
-        let returnTimeMinute: Double, bhriguBinduLongitude: Double
+        let returnTimeMinute: Double
         let chart: ReferenceChart
         let gulika: ReferenceGulika
     }
@@ -158,7 +157,6 @@ final class PythonParityTests: XCTestCase {
             XCTAssertEqual(a.arudhaSign, e.arudhaSign, c.id)
             XCTAssertEqual(a.upapadaSign, e.upapadaSign, c.id)
             XCTAssertEqual(a.darapadaSign, e.darapadaSign, c.id)
-            assertAngle(a.bhriguBinduLongitude, e.bhriguBinduLongitude, c.id)
             try assertGulika(a.gulika, e.gulika, c.id + "/natal")
             let moon = try XCTUnwrap(n.chart.positions["Mjesec"]).longitude
             assertPeriods(try Dasha.mahadashas(moonLongitude: moon, birthDate: birth, elapsedFraction: Nakshatra.at(longitude: moon).fractionElapsed), c.mahadashas, c.id + "/maha", epoch: c.utc)
@@ -226,9 +224,6 @@ final class PythonParityTests: XCTestCase {
                     // actual solver instant while preserving chart positions.
                     XCTAssertEqual(floor(a.returnDate.timeIntervalSince1970 / 60) * 60, e.returnTimeMinute, accuracy: 0.001, label)
                     XCTAssertEqual(a.arudhaSign, e.arudhaSign, label)
-                    let moon = a.chart.positions["Mjesec"]!.longitude
-                    let node = a.chart.positions["Rahu"]!.longitude
-                    assertAngle(a.bhriguBinduLongitude, node + Astro.normalize(moon - node) / 2, label)
                     try assertGulika(a.gulika, e.gulika, label)
                     count += 1
                 }

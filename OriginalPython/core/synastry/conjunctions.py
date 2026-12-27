@@ -62,7 +62,7 @@ def find_conjunctions(
 ) -> List[ConjunctionContact]:
     """
     person_a_points / person_b_points: {oznaka: apsolutna_duzina} - obično
-    9 planeta + Lagna + AL/UL/A7/BP (posebne točke bez vlastite "brzine").
+    9 planeta + Lagna + AL/UL/A7 (posebne točke bez vlastite "brzine").
     seventh_lord_a/b: naziv vladara 7. kuće te osobe (za isticanje kad je
     baš taj planet uključen u konjunkciju - vidi specifikacija 2.3).
     """

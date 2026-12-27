@@ -23,7 +23,6 @@ from core.ephemeris import get_ascendant, get_planet_positions, SIDEREAL_FLAG
 from core.constants import RASHI
 from core.special_points import (
     compute_arudha_lagna_sign_index,
-    compute_bhrigu_bindu,
     compute_gulika_from_birth_data,
 )
 
@@ -38,7 +37,6 @@ class MasaPraveshaResult:
     ascendant_sign: str
     planet_positions: Dict
     arudha_lagna_sign_index: int
-    bhrigu_bindu_longitude: float
     gulika_longitude: Optional[float]
     mandi_longitude: Optional[float]
     mandi_ghatikas: Optional[float]
@@ -101,9 +99,6 @@ def compute_masa_pravesha_sequence(
 
         planet_sign_index = {name: pos.sign_index for name, pos in planet_positions.items()}
         al_sign_index = compute_arudha_lagna_sign_index(asc_sign_index, planet_sign_index)
-        bp_longitude = compute_bhrigu_bindu(
-            planet_positions["Mjesec"].longitude, planet_positions["Rahu"].longitude
-        )
 
         gulika_lon = None
         mandi_lon = None
@@ -123,7 +118,6 @@ def compute_masa_pravesha_sequence(
             ascendant_sign=RASHI[asc_sign_index],
             planet_positions=planet_positions,
             arudha_lagna_sign_index=al_sign_index,
-            bhrigu_bindu_longitude=bp_longitude,
             gulika_longitude=gulika_lon,
             mandi_longitude=mandi_lon,
             mandi_ghatikas=mandi_ghatikas,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the native oracle from unmodified OriginalPython modules.
+"""Generate the native oracle from OriginalPython modules.
 
 Uses synthetic birth inputs, never the uploaded persons database.  Pin the same
 Swiss Ephemeris C version and bundled data in both runtimes.  The original
@@ -109,7 +109,7 @@ def annual(birth, local_birth, natal, lat, lon, year):
            "returnTime": result.return_datetime_utc.timestamp(), "nextJulianDay": next_jd,
            "completedYears": year - local_birth.year, "munthaSignIndex": RASHI.index(result.muntha_sign),
            "isDay": result.is_day_birth, "sahams": compute_sahams(result.ascendant_longitude, result.planet_positions, result.is_day_birth),
-           "arudhaSign": RASHI.index(result.arudha_lagna_sign), "bhriguBinduLongitude": result.bhrigu_bindu_longitude,
+           "arudhaSign": RASHI.index(result.arudha_lagna_sign),
            "gulika": gulika(at_jd, result.return_datetime_utc.strftime("%Y-%m-%d"), lat, lon),
            "mudda": [period(p) for p in result.mudda_dasha],
            "candidates": [candidate(c, result.planet_positions) for c in result.varsheshwara["candidates"]],
@@ -122,7 +122,6 @@ def annual(birth, local_birth, natal, lat, lon, year):
         mjd = at_jd if i == 0 else _find_sun_longitude_jd(target, at_jd + i * (365.2425 / 12))
         out["masa"].append({"monthNumber": m.month_number, "chart": chart(mjd, lat, lon, m.planet_positions, m.ascendant_longitude),
                             "returnTimeMinute": m.datetime_utc.timestamp(), "arudhaSign": m.arudha_lagna_sign_index,
-                            "bhriguBinduLongitude": m.bhrigu_bindu_longitude,
                             "gulika": gulika(mjd, m.datetime_utc.strftime("%Y-%m-%d"), lat, lon)})
     return out
 
@@ -141,7 +140,7 @@ def main():
         ps = get_planet_positions(natal["julianDay"])
         sp = compute_special_points(person, natal["julianDay"], natal["ascendant"], int(natal["ascendant"] // 30), ps)
         natal["special"] = {"arudhaSign": sp["AL_sign_index"], "upapadaSign": sp["UL_sign_index"], "darapadaSign": sp["A7_sign_index"],
-                             "bhriguBinduLongitude": sp["BP_longitude"], "gulika": gulika(natal["julianDay"], person.birth_date, lat, lon)}
+                             "gulika": gulika(natal["julianDay"], person.birth_date, lat, lon)}
         at = datetime(2026, 11, 1, 12, tzinfo=timezone.utc)
         cases.append({"id": identifier, "utc": birth.timestamp(), "latitude": lat, "longitude": lon, "timeZone": zone,
                       "localDate": person.birth_date, "natal": natal, "dashaAt": at.timestamp(),
@@ -158,7 +157,7 @@ def main():
                 max_arcseconds[name] = max(max_arcseconds[name], delta)
                 max_speed[name] = max(max_speed[name], abs(no_data[3] - bundled[3]))
     metadata = {"generator": "scripts/generate_parity_fixtures.py", "swissephVersion": swe.version,
-                "reference": "Unmodified OriginalPython modules with bundled Swiss files and Lahiri; synthetic inputs only",
+                "reference": "OriginalPython modules with bundled Swiss files and Lahiri; synthetic inputs only",
                 "files": {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(DATA.glob("*.se1"))},
                 "originalMoshierDifferenceMaxArcseconds": max_arcseconds,
                 "originalMoshierDifferenceMaxSpeedDegreesPerDay": max_speed,
