@@ -294,7 +294,29 @@ struct TajikaChartReport: Equatable, Sendable {
     }
 }
 
+/// Resolved off the main thread for each requested chart. A house calculation
+/// failure never changes the original zodiac or blocks the other reports.
+enum BhavaReport: Sendable {
+    case calculated(BhavaChalit)
+    case unavailable(String)
+
+    init(chart: Chart, person: Person) {
+        do {
+            self = .calculated(try BhavaChalit(chart: chart, latitude: person.latitude,
+                                              longitude: person.longitude))
+        } catch {
+            self = .unavailable(error.localizedDescription)
+        }
+    }
+
+    var layout: BhavaChalit? {
+        if case .calculated(let layout) = self { return layout }
+        return nil
+    }
+}
+
 struct CalculationOutput: Sendable {
+    var bhavas: [Double: BhavaReport] = [:]
     let natal: Chart
     let specialPoints: NatalSpecialPoints?
     let annual: AnnualResult?
@@ -326,6 +348,10 @@ enum NativeCalculations {
         try person.validate()
         let natal = try Ephemeris.chart(date: person.birthDate, latitude: person.latitude, longitude: person.longitude)
         try Task.checkCancellation()
+        var bhavas: [Double: BhavaReport] = [:]
+        func addBhavas(_ chart: Chart) {
+            bhavas[chart.julianDay] = BhavaReport(chart: chart, person: person)
+        }
         var special: NatalSpecialPoints?
         var annual: AnnualResult?
         var months: [MasaResult] = []
@@ -350,6 +376,7 @@ enum NativeCalculations {
         }
         switch request.kind {
         case .natal:
+            addBhavas(natal)
             natalYogas = try NatalYoga.calculate(chart: natal)
             if request.sahamaMonth != nil { try lots(natal) }
             special = try SpecialPoints.compute(chart: natal, localDate: BirthMoment.localDateString(person.birthDate, zoneID: person.timeZone), latitude: person.latitude, longitude: person.longitude, timeZone: TimeZone(identifier: person.timeZone), timeConvention: timeConvention)
@@ -376,6 +403,7 @@ enum NativeCalculations {
             )
             try Task.checkCancellation()
             if let annual {
+                addBhavas(annual.chart)
                 annualTajika = try TajikaChartReport(chart: annual.chart, isDay: annual.isDay)
                 annualStrength = try PlanetaryStrength.calculate(chart: annual.chart, isDaytime: annual.isDay)
                 if request.kind == .annual && request.sahamaMonth != nil { try lots(annual.chart) }
@@ -387,6 +415,7 @@ enum NativeCalculations {
                 months = allMonths
                 for month in months {
                     try Task.checkCancellation()
+                    addBhavas(month.chart)
                     let day = try Ephemeris.isDaytime(julianDay: month.chart.julianDay, latitude: person.latitude, longitude: person.longitude)
                     monthlyTajika[month.monthNumber] = try TajikaChartReport(chart: month.chart, isDay: day)
                     monthlyStrength[month.monthNumber] = try PlanetaryStrength.calculate(chart: month.chart, isDaytime: day)
@@ -401,7 +430,7 @@ enum NativeCalculations {
             jaimini = Jaimini(chart: natal)
         }
         try Task.checkCancellation()
-        return CalculationOutput(natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
+        return CalculationOutput(bhavas: bhavas, natal: natal, specialPoints: special, annual: annual, months: months, mahaDashas: major, currentDashas: current, transit: transit, ashtakavarga: ashtakavarga, vimshottariYear: vimshottariYear,
                                  annualTajika: annualTajika, monthlyTajika: monthlyTajika,
                                  natalShadbala: natalShadbala, shadbalaError: shadbalaError,
                                  annualStrength: annualStrength, monthlyStrength: monthlyStrength,

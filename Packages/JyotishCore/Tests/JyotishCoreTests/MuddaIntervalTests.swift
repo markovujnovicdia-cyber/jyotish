@@ -7,27 +7,29 @@ final class MuddaIntervalTests: XCTestCase {
         try XCTUnwrap(ISO8601DateFormatter().date(from: value))
     }
 
-    private func chart() throws -> (AnnualResult, Double) {
+    private func chart() throws -> (AnnualResult, Chart) {
         let birth = try date("1976-12-26T10:55:00Z")
         let natal = try Ephemeris.chart(date: birth, latitude: 45.45, longitude: 16.0 + 22.0 / 60.0)
         let annual = try Annual.calculate(birthDate: birth, latitude: 45.45, longitude: 16.0 + 22.0 / 60.0,
                                          year: 2026, birthTimeZone: TimeZone(identifier: "Europe/Zagreb")!)
-        return (annual, try XCTUnwrap(natal.positions["Mjesec"]?.longitude))
+        return (annual, natal)
     }
 
     func testInitialBalanceUsesActualTime() throws {
-        let (annual, _) = try chart()
-        let first = try XCTUnwrap(annual.muddaDasha.first)
+        let (annual, natal) = try chart()
+        let fraction = try Dasha.lunarTimeFraction(chart: natal)
+        let first = try XCTUnwrap(try Dasha.historicalMudda(natal: natal, annual: annual).first)
         let duration = annual.nextReturnDate.timeIntervalSince(annual.returnDate)
         XCTAssertEqual(first.end.timeIntervalSince(first.start) / duration,
-            (1 - annual.lunarTimeFraction) * Dasha.lordYears[first.lord]! / 120, accuracy: 1e-10)
+            (1 - fraction) * Dasha.lordYears[first.lord]! / 120, accuracy: 1e-10)
     }
 
     func testEveryChildStaysWithinItsVisibleParent() throws {
-        let (annual, _) = try chart()
-        for p in annual.muddaDasha {
+        let (annual, natal) = try chart()
+        let fraction = try Dasha.lunarTimeFraction(chart: natal)
+        for p in try Dasha.historicalMudda(natal: natal, annual: annual) {
             let parts = try Dasha.muddaSubperiods(parent: p, annualStart: annual.returnDate,
-                annualEnd: annual.nextReturnDate, elapsedFraction: annual.lunarTimeFraction)
+                annualEnd: annual.nextReturnDate, elapsedFraction: fraction)
             XCTAssertEqual(try XCTUnwrap(parts.first).start.timeIntervalSince(p.start), 0, accuracy: 1e-5)
             XCTAssertEqual(try XCTUnwrap(parts.last).end.timeIntervalSince(p.end), 0, accuracy: 1e-5)
             for (a,b) in zip(parts, parts.dropFirst()) { XCTAssertEqual(a.end, b.start) }

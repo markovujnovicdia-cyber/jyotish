@@ -165,11 +165,15 @@ final class OfflineFlowTests: XCTestCase {
         revealScreen("annual", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)
         assertTajikaReport("annual-tajika-aspects", in: app)
+        revealResult(app.descendants(matching: .any).matching(identifier: "annual-patyamsa").firstMatch, in: app)
+        XCTAssertFalse(app.staticTexts["Mudda daše"].exists)
         assertNoModelOrQuestionHouseSelector(in: app)
 
         revealScreen("masa", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "monthly-planet-strength").firstMatch, in: app)
         assertTajikaReport("monthly-tajika-aspects", in: app)
+        revealResult(app.descendants(matching: .any).matching(identifier: "monthly-patyamsa").firstMatch, in: app)
+        XCTAssertFalse(app.staticTexts["Mudda daše"].exists)
         assertNoModelOrQuestionHouseSelector(in: app)
     }
 

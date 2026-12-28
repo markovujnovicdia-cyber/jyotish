@@ -66,7 +66,7 @@ def check_production_sources(app, core):
     require((app / 'JaiminiViews.swift').is_file(), 'Missing Jaimini views')
     require((core / 'Jaimini.swift').is_file(), 'Missing Jaimini calculation')
     retired = re.compile(
-        r'tithi|firstPhaseReturn|panchangaHora|planetary(?:hour|hora)|planetarn\w* sat'
+        r'mudda|tithi|firstPhaseReturn|panchangaHora|planetary(?:hour|hora)|planetarn\w* sat'
         r'|\bhora|\bhor[eu]\b|vladar hore|horaSchedule|horaLord', re.I)
     for folder in (app, core):
         for path in folder.rglob('*'):

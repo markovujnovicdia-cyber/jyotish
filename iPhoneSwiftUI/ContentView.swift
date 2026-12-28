@@ -401,18 +401,18 @@ private struct ModulePage: View {
     @ViewBuilder private func results(_ output: CalculationOutput, person: Person) -> some View {
         switch screen {
         case .natal:
-            NatalView(chart: output.natal, special: output.specialPoints,
+            NatalView(chart: output.natal, report: output.bhavas[output.natal.julianDay], special: output.specialPoints,
                       shadbala: output.natalShadbala, shadbalaError: output.shadbalaError,
                       yogas: output.natalYogas)
         case .dasha:
             DashaView(periods: output.mahaDashas, current: output.currentDashas, referenceDate: referenceDate, zoneID: person.timeZone)
         case .annual:
             if let annual = output.annual {
-                AnnualView(annual: annual, zoneID: person.timeZone, tajika: output.annualTajika,
-                           strength: output.annualStrength)
+                AnnualView(annual: annual, report: output.bhavas[annual.chart.julianDay], zoneID: person.timeZone, tajika: output.annualTajika,
+                           strength: output.annualStrength, referenceDate: referenceDate)
             }
         case .masa:
-            MasaView(months: output.months, zoneID: person.timeZone, tajikaReports: output.monthlyTajika,
+            MasaView(months: output.months, bhavas: output.bhavas, zoneID: person.timeZone, tajikaReports: output.monthlyTajika,
                      strengthReports: output.monthlyStrength, referenceDate: referenceDate,
                      selectedMonth: monthSelection)
         case .transit:
@@ -459,6 +459,7 @@ private struct ErrorCard: View {
 
 private struct NatalView: View {
     let chart: Chart
+    let report: BhavaReport?
     let special: NatalSpecialPoints?
     let shadbala: [ShadbalaRow]?
     let shadbalaError: String?
@@ -471,7 +472,7 @@ private struct NatalView: View {
             }.pickerStyle(.menu)
                 .accessibilityIdentifier("natal-results")
         }
-        ChartDataView(chart: chart, varga: varga, includesLagnaInList: varga == .d1)
+        ChartDataView(chart: chart, varga: varga, includesLagnaInList: varga == .d1, report: report)
         NatalYogaCard(yogas: NatalYoga.summary(yogas))
         ShadbalaCard(rows: shadbala, error: shadbalaError)
         if let special {
@@ -665,7 +666,17 @@ struct ChartDataView: View {
     let chart: Chart
     var varga: Varga = .d1
     let includesLagnaInList: Bool
-    init(chart: Chart, varga: Varga = .d1, includesLagnaInList: Bool = false) {
+    let report: BhavaReport?
+    let muntha: Double?
+    @AppStorage("chart.d1.showBhavas") private var showBhavas = false
+    private var layout: BhavaChalit? { varga == .d1 ? report?.layout : nil }
+    private var selectedBhavas: BhavaChalit? { showBhavas ? layout : nil }
+    private var columnCount: Int { varga != .d1 ? 3 : (layout == nil ? 4 : 5) }
+
+    init(chart: Chart, varga: Varga = .d1, includesLagnaInList: Bool = false,
+         report: BhavaReport? = nil, muntha: Double? = nil) {
+        self.report = report
+        self.muntha = muntha
         self.chart = chart
         self.varga = varga
         self.includesLagnaInList = includesLagnaInList
@@ -673,10 +684,28 @@ struct ChartDataView: View {
     private var ascendantSign: Int? { try? varga.signIndex(longitude: chart.ascendantLongitude) }
     var body: some View {
         DataCard {
-            Text(varga.label).font(.headline)
+            if layout != nil {
+                Picker("Prikaz karte", selection: $showBhavas) {
+                    Text("D1 · Rāśi").tag(false)
+                    Text("Bhāva Chalit").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: 420)
+                .accessibilityIdentifier("d1-chart-mode")
+                Text(showBhavas
+                     ? "Śrīpati · Brojevi u karti označavaju kuće. Znakovi planeta ostaju isti."
+                     : "Rāśi · Brojevi u karti označavaju znakove zodijaka.")
+                    .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
+            } else {
+                Text(varga.label).font(.headline)
+                if varga == .d1, case .unavailable(let message) = report {
+                    Text("Bhāva Chalit nije dostupan. \(message)")
+                        .font(.subheadline).foregroundStyle(AppPalette.warning)
+                }
+            }
             if let ascendantSign {
                 MonitorColumns {
-                    NorthIndianChart(chart: chart, varga: varga, ascendantSign: ascendantSign)
+                    NorthIndianChart(chart: chart, varga: varga, ascendantSign: ascendantSign, bhavas: selectedBhavas)
                         .frame(maxWidth: 420)
                         .frame(maxWidth: .infinity)
                 } right: {
@@ -689,10 +718,32 @@ struct ChartDataView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                if let layout {
+                    if let muntha {
+                        let signHouse = Astro.house(sign: Int(Astro.normalize(muntha) / 30), ascendantSign: ascendantSign)
+                        LabeledContent("Muntha", value: "Rāśi \(signHouse) · Bhāva \(bhavaLabel(muntha, layout))")
+                            .font(.subheadline).monospacedDigit()
+                    }
+                    BhavaLimits(layout: layout)
+                }
             } else {
                 Text("Divizijsku kartu nije moguće izračunati.").foregroundStyle(AppPalette.error)
             }
         }
+    }
+
+    private func bhavaLabel(_ longitude: Double, _ layout: BhavaChalit) -> String {
+        if let number = layout.house(at: longitude) { return String(number) }
+        if let edge = layout.junction(at: longitude) { return "\(edge.before)/\(edge.after)" }
+        return "—"
+    }
+
+    private func houseValue(_ label: String, bhava: Bool) -> some View {
+        let active = layout != nil && showBhavas == bhava
+        return Text(label).monospacedDigit()
+            .fontWeight(active ? .bold : .regular)
+            .foregroundStyle(active ? AppPalette.accent : Color.primary)
+            .accessibilityLabel((bhava ? "Kuća po Śrīpatiju " : "Kuća po znaku ") + label)
     }
 
     private func planetTable(ascendantSign: Int) -> some View {
@@ -700,28 +751,32 @@ struct ChartDataView: View {
             if !includesLagnaInList {
                 LabeledContent("Lagna", value: Astro.signs[ascendantSign])
             }
-            Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 5) {
+            Grid(alignment: .leading, horizontalSpacing: layout == nil ? 14 : 10, verticalSpacing: 5) {
                 GridRow {
                     Text(includesLagnaInList ? "Točka" : "Planet")
                     Text("Znak")
                     if varga == .d1 { Text("Stupanj") }
-                    Text("Kuća")
+                    if layout != nil {
+                        Text("Rāśi")
+                        Text("Bhāva")
+                    } else { Text("Kuća") }
                 }
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppPalette.secondaryText)
-                Divider().gridCellColumns(varga == .d1 ? 4 : 3)
+                Divider().gridCellColumns(columnCount)
                 if includesLagnaInList {
                     GridRow {
                         Text("Lagna").fontWeight(.semibold)
                         Text(Astro.signs[ascendantSign])
                         Text("\(chart.ascendantLongitude.truncatingRemainder(dividingBy: 30), specifier: "%.2f")°")
                             .monospacedDigit()
-                        Text("1").monospacedDigit()
+                        houseValue("1", bhava: false)
+                        if layout != nil { houseValue("1", bhava: true) }
                     }
                     if varga == .d1, let nak = try? Nakshatra.at(longitude: chart.ascendantLongitude) {
                         Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
                             .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                            .gridCellColumns(4)
+                            .gridCellColumns(columnCount)
                     }
                 }
                 ForEach(Astro.planetOrder, id: \.self) { name in
@@ -730,12 +785,15 @@ struct ChartDataView: View {
                             Text(name + (position.isRetrograde ? " ᴿ" : "")).fontWeight(.medium)
                             Text(Astro.signs[sign])
                             if varga == .d1 { Text("\(position.degree, specifier: "%.2f")°").monospacedDigit() }
-                            Text("\(Astro.house(sign: sign, ascendantSign: ascendantSign))").monospacedDigit()
+                            houseValue(String(Astro.house(sign: sign, ascendantSign: ascendantSign)), bhava: false)
+                            if let layout {
+                                houseValue(bhavaLabel(position.longitude, layout), bhava: true)
+                            }
                         }
                         if varga == .d1, let nak = try? Nakshatra.at(longitude: position.longitude) {
                             Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
                                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                                .gridCellColumns(4)
+                                .gridCellColumns(columnCount)
                         }
                     }
                 }
@@ -779,8 +837,16 @@ struct ChartDataView: View {
                         Text(Astro.signs[sign])
                     }
                     if varga == .d1 {
-                        Text("\(position.degree, specifier: "%.5f")° · kuća \(Astro.house(sign: sign, ascendantSign: ascendantSign))")
-                            .font(.body).monospacedDigit()
+                        let bySign = Astro.house(sign: sign, ascendantSign: ascendantSign)
+                        Text("\(position.degree, specifier: "%.5f")°").monospacedDigit()
+                        if let layout {
+                            HStack(spacing: 12) {
+                                houseValue("Rāśi \(bySign)", bhava: false)
+                                houseValue("Bhāva " + bhavaLabel(position.longitude, layout), bhava: true)
+                            }.font(.subheadline)
+                        } else {
+                            Text("Kuća \(bySign)").font(.subheadline)
+                        }
                         if let nak = try? Nakshatra.at(longitude: position.longitude) {
                             Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
                                 .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
@@ -796,6 +862,51 @@ struct ChartDataView: View {
         }
     }
 
+}
+
+private struct BhavaLimits: View {
+    let layout: BhavaChalit
+    @Environment(\.monitorLayout) private var wide
+
+    var body: some View {
+        DisclosureGroup("Granice i središta kuća · Śrīpati") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Rāśi broji znakove od Lagne. Bhāva prikazuje kuću između dviju granica. Na samoj granici prikazana su oba broja, npr. 7/8.")
+                Text("Hāyanaratna 1.9 · Kuće za učinke položaja, znakovi za dostojanstva i aspekte.")
+                    .foregroundStyle(AppPalette.secondaryText)
+                if wide {
+                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 7) {
+                        GridRow {
+                            Text("Kuća")
+                            Text("Početak")
+                            Text("Središte")
+                            Text("Kraj")
+                        }.fontWeight(.semibold)
+                        ForEach(layout.houses) { house in
+                            GridRow {
+                                Text(String(house.number)).fontWeight(.semibold)
+                                Text(AstroMath.positionDMS(house.start))
+                                Text(AstroMath.positionDMS(house.middle)).fontWeight(.medium)
+                                Text(AstroMath.positionDMS(house.end))
+                            }
+                        }
+                    }
+                } else {
+                    ForEach(layout.houses) { house in
+                        Divider()
+                        Text("Kuća \(house.number)").fontWeight(.semibold)
+                        LabeledContent("Početak", value: AstroMath.positionDMS(house.start))
+                        LabeledContent("Središte", value: AstroMath.positionDMS(house.middle))
+                        LabeledContent("Kraj", value: AstroMath.positionDMS(house.end))
+                    }
+                }
+            }
+            .padding(.top, 8)
+            .font(.subheadline).monospacedDigit().textSelection(.enabled)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityIdentifier("d1-bhava-limits")
+    }
 }
 
 struct NorthIndianChartFrame: Shape {
@@ -818,6 +929,7 @@ private struct NorthIndianChart: View {
     let chart: Chart
     let varga: Varga
     let ascendantSign: Int
+    let bhavas: BhavaChalit?
     private let centers: [CGPoint] = [
         CGPoint(x: 0.50, y: 0.25), CGPoint(x: 0.25, y: 0.085), CGPoint(x: 0.085, y: 0.25),
         CGPoint(x: 0.25, y: 0.50), CGPoint(x: 0.085, y: 0.75), CGPoint(x: 0.25, y: 0.915),
@@ -827,7 +939,13 @@ private struct NorthIndianChart: View {
     private let shortNames = ["Sunce": "Su", "Mjesec": "Mo", "Mars": "Ma", "Merkur": "Me", "Jupiter": "Ju", "Venera": "Ve", "Saturn": "Sa", "Rahu": "Ra", "Ketu": "Ke"]
     private func names(in house: Int) -> String {
         Astro.planetOrder.compactMap { name -> String? in
-            guard let position = chart.positions[name], let sign = try? varga.signIndex(longitude: position.longitude), Astro.house(sign: sign, ascendantSign: ascendantSign) == house else { return nil }
+            guard let position = chart.positions[name] else { return nil }
+            if let bhavas {
+                guard bhavas.house(at: position.longitude) == house else { return nil }
+            } else {
+                guard let sign = try? varga.signIndex(longitude: position.longitude),
+                      Astro.house(sign: sign, ascendantSign: ascendantSign) == house else { return nil }
+            }
             return (shortNames[name] ?? name) + (position.isRetrograde ? "ᴿ" : "")
         }.joined(separator: " ")
     }
@@ -838,7 +956,7 @@ private struct NorthIndianChart: View {
                 NorthIndianChartFrame().stroke(AppPalette.outline, lineWidth: 2)
                 ForEach(0..<12, id: \.self) { index in
                     VStack(spacing: 2) {
-                        Text("\((ascendantSign + index) % 12 + 1)")
+                        Text(String(bhavas == nil ? (ascendantSign + index) % 12 + 1 : index + 1))
                             .font(.system(size: max(14, side * 0.036), weight: .semibold))
                         Text(names(in: index + 1))
                             .font(.system(size: max(14, side * 0.044), weight: .bold))
@@ -853,7 +971,15 @@ private struct NorthIndianChart: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Sjevernoindijska \(varga.label) karta. Lagna \(Astro.signs[ascendantSign]). Položaji su navedeni u tablici ispod.")
+        .accessibilityLabel("Sjevernoindijska \(bhavas == nil ? varga.label : "Bhāva Chalit") karta. Lagna \(Astro.signs[ascendantSign]). Položaji su navedeni u tablici.")
+        if let bhavas {
+            ForEach(Astro.planetOrder, id: \.self) { name in
+                if let planet = chart.positions[name], let edge = bhavas.junction(at: planet.longitude) {
+                    Text("\(name) na granici kuća \(edge.before) i \(edge.after)")
+                        .font(.caption).foregroundStyle(AppPalette.secondaryText)
+                }
+            }
+        }
     }
 }
 
@@ -966,17 +1092,49 @@ private struct TajikaAspectsCard: View {
     }
 }
 
+private struct PatyamsaRows: View {
+    let dasha: PatyamsaDasha
+    let referenceDate: Date
+    let zoneID: String
+
+    var body: some View {
+        ForEach(dasha.periods, id: \.lord) { period in
+            DisclosureGroup {
+                if let children = try? dasha.subperiods(of: period) {
+                    ForEach(children, id: \.lord) { child in
+                        row(child)
+                    }
+                } else {
+                    Text("Podrazdoblja nisu dostupna.").foregroundStyle(AppPalette.secondaryText)
+                }
+            } label: {
+                row(period)
+            }
+        }
+    }
+
+    private func row(_ period: DashaPeriod) -> some View {
+        let active = period.contains(referenceDate)
+        let title = active ? period.lord + " · na datum pregleda" : period.lord
+        return PeriodRow(period: period, title: title, zoneID: zoneID)
+            .foregroundStyle(active ? AppPalette.accent : Color.primary)
+    }
+}
+
 private struct AnnualView: View {
     let annual: AnnualResult
+    let report: BhavaReport?
     let zoneID: String
     let tajika: TajikaChartReport?
     let strength: [PlanetaryStrengthRow]
-    @State private var fixedMuddaOffset = false
-    private var muddaZoneID: String {
-        ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedMuddaOffset)
+    let referenceDate: Date
+    @State private var fixedOffset = false
+    private var reportZoneID: String {
+        ReportTimeZonePicker.displayZone(base: zoneID, referenceDate: annual.returnDate, fixed: fixedOffset)
     }
     var body: some View {
-        ChartDataView(chart: annual.chart, includesLagnaInList: true)
+        ChartDataView(chart: annual.chart, includesLagnaInList: true,
+                      report: report, muntha: annual.munthaLongitude)
         PlanetStrengthCard(rows: strength, identifier: "annual-planet-strength")
         aspectsCard
         MonitorColumns {
@@ -987,7 +1145,7 @@ private struct AnnualView: View {
         } right: {
             VStack(alignment: .leading, spacing: 16) {
                 lordCard
-                muddaCard
+                patyamsaCard
             }
         }
     }
@@ -1039,33 +1197,19 @@ private struct AnnualView: View {
         }
     }
 
-    private var muddaCard: some View {
+    private var patyamsaCard: some View {
         DataCard {
-            Text("Mudda daše").font(.headline)
-            ReportTimeZonePicker(zoneID: zoneID, referenceDate: annual.returnDate, fixed: $fixedMuddaOffset)
-            ForEach(Array(annual.muddaDasha.enumerated()), id: \.offset) { _, period in
-                DisclosureGroup {
-                    if let children = try? Dasha.muddaSubperiods(
-                        parent: period,
-                        annualStart: annual.returnDate, annualEnd: annual.nextReturnDate,
-                        elapsedFraction: annual.lunarTimeFraction
-                    ) {
-                        ForEach(Array(children.enumerated()), id: \.offset) { _, child in
-                            PeriodRow(period: child, zoneID: muddaZoneID)
-                        }
-                    } else {
-                        Text("Podrazdoblja nisu dostupna.").foregroundStyle(AppPalette.secondaryText)
-                    }
-                } label: {
-                    PeriodRow(period: period, zoneID: muddaZoneID)
-                }
-            }
+            Text("Godišnje daše · Pātyāṃśa").font(.headline).accessibilityIdentifier("annual-patyamsa")
+            ReportTimeZonePicker(zoneID: zoneID, referenceDate: annual.returnDate, fixed: $fixedOffset)
+            PatyamsaRows(dasha: annual.patyamsa, referenceDate: referenceDate, zoneID: reportZoneID)
+                .id(annual.returnDate)
         }
     }
 }
 
 private struct MasaView: View {
     let months: [MasaResult]
+    let bhavas: [Double: BhavaReport]
     let zoneID: String
     let tajikaReports: [Int: TajikaChartReport]
     let strengthReports: [Int: [PlanetaryStrengthRow]]
@@ -1106,7 +1250,8 @@ private struct MasaView: View {
                     LabeledContent("Vladar Munthe", value: month.munthaLord ?? "—")
                 }
             }
-            ChartDataView(chart: month.chart, includesLagnaInList: true)
+            ChartDataView(chart: month.chart, includesLagnaInList: true,
+                          report: bhavas[month.chart.julianDay], muntha: month.munthaLongitude)
             if let strength = strengthReports[month.monthNumber] {
                 PlanetStrengthCard(rows: strength, identifier: "monthly-planet-strength")
             }
@@ -1117,6 +1262,11 @@ private struct MasaView: View {
             }
             DataCard {
                 GulikaRows(gulika: month.gulika, error: month.gulikaError)
+            }
+            DataCard {
+                Text("Mjesečne daše · Pātyāṃśa").font(.headline).accessibilityIdentifier("monthly-patyamsa")
+                PatyamsaRows(dasha: month.patyamsa, referenceDate: referenceDate, zoneID: reportZoneID)
+                    .id(month.returnDate)
             }
         }
     }

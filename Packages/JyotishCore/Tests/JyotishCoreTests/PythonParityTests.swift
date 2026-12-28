@@ -185,9 +185,12 @@ final class PythonParityTests: XCTestCase {
                 XCTAssertEqual(a.munthaSignIndex, e.munthaSignIndex)
                 XCTAssertEqual(a.isDay, e.isDay)
                 try assertGulika(a.gulika, e.gulika, label)
-                XCTAssertEqual(a.muddaDasha.first?.start, a.returnDate)
-                XCTAssertEqual(a.muddaDasha.last?.end, a.nextReturnDate)
-                XCTAssertEqual(a.muddaDasha.map(\.lord), e.mudda.map(\.lord))
+                XCTAssertEqual(a.patyamsa.periods.first?.start, a.returnDate)
+                XCTAssertEqual(a.patyamsa.periods.last?.end, a.nextReturnDate)
+                let natal = try Ephemeris.chart(date: Date(timeIntervalSince1970: c.utc),
+                    latitude: c.latitude, longitude: c.longitude)
+                let legacy = try Dasha.historicalMudda(natal: natal, annual: a)
+                XCTAssertEqual(legacy.map(\.lord), e.mudda.map(\.lord))
                 XCTAssertEqual(a.varsheshwara.candidates.count, 5)
                 for (ac, ec) in zip(a.varsheshwara.candidates, e.candidates) {
                     XCTAssertEqual(ac.role, ec.role)

@@ -116,8 +116,8 @@ final class BirthInputTests: XCTestCase {
         XCTAssertEqual(result.lunarNodeConvention, .swissSidereal)
         XCTAssertEqual(result.timeConvention, .currentSwiss)
         XCTAssertTrue(result.varsheshwara.candidates.allSatisfy { $0.strengthScore == $0.bala.total })
-        XCTAssertEqual(result.muddaDasha.first?.start, result.returnDate)
-        XCTAssertEqual(result.muddaDasha.last?.end, result.nextReturnDate)
+        XCTAssertEqual(result.patyamsa.periods.first?.start, result.returnDate)
+        XCTAssertEqual(result.patyamsa.periods.last?.end, result.nextReturnDate)
         let sun = try Ephemeris.sunLongitude(julianDay: Ephemeris.julianDay(date: birth))
         XCTAssertEqual(Astro.signedDifference(result.chart.positions["Sunce"]!.longitude - sun), 0, accuracy: 2e-9)
         XCTAssertEqual(Astro.normalize(result.chart.positions["Ketu"]!.longitude - result.chart.positions["Rahu"]!.longitude), 180, accuracy: 1e-10)
@@ -170,10 +170,26 @@ final class BirthInputTests: XCTestCase {
         ))
         let annual = try XCTUnwrap(annualOutput.annual)
         let monthlyAnnual = try XCTUnwrap(monthlyOutput.annual)
+        let annualHouses = try XCTUnwrap(annualOutput.bhavas[annual.chart.julianDay]?.layout)
+        XCTAssertEqual(annualHouses.houses.count, 12)
+        for month in monthlyOutput.months {
+            let houses = try XCTUnwrap(monthlyOutput.bhavas[month.chart.julianDay]?.layout)
+            XCTAssertEqual(houses.houses[0].middle, month.chart.ascendantLongitude, accuracy: 1e-8)
+            if month.monthNumber == 1 { XCTAssertEqual(houses, annualHouses) }
+        }
         XCTAssertEqual(annual.timeConvention, .currentSwiss)
         XCTAssertEqual(monthlyAnnual.timeConvention, .currentSwiss)
         XCTAssertEqual(annual.timeConvention, NativeCalculations.timeModel)
         XCTAssertEqual(monthlyOutput.months.first?.returnDate, annual.returnDate)
+        let first = try XCTUnwrap(monthlyOutput.months.first)
+        // Independent SwissReturns.json coordinates, listed in SolarEntryTests order.
+        let lords = ["Jupiter", "Merkur", "Sunce", "Lagna", "Saturn", "Mars", "Venera", "Mjesec"]
+        XCTAssertEqual(annual.patyamsa.periods.map(\.lord), lords)
+        XCTAssertEqual(first.patyamsa.periods.map(\.lord), lords)
+        let jupiter = try XCTUnwrap(first.patyamsa.periods.first)
+        XCTAssertEqual(jupiter.end.timeIntervalSince(first.returnDate) / 86_400, 2.73497719, accuracy: 1e-6)
+        XCTAssertEqual(first.patyamsa.periods.last?.end, monthlyOutput.months.dropFirst().first?.returnDate)
+        XCTAssertEqual(monthlyOutput.months.last?.patyamsa.periods.last?.end, annual.nextReturnDate)
         let annualReport = try XCTUnwrap(annualOutput.annualTajika)
         let firstMonthReport = try XCTUnwrap(monthlyOutput.monthlyTajika[1])
         let secondMonthReport = try XCTUnwrap(monthlyOutput.monthlyTajika[2])
@@ -204,6 +220,8 @@ final class BirthInputTests: XCTestCase {
             person: person, kind: .natal, year: 2026, referenceDate: birth
         ))
         XCTAssertNil(natalOutput.shadbalaError)
+        let natalHouses = try XCTUnwrap(natalOutput.bhavas[natalOutput.natal.julianDay]?.layout)
+        XCTAssertEqual(natalHouses.houses[0].middle, natalOutput.natal.ascendantLongitude, accuracy: 1e-8)
         XCTAssertEqual(natalOutput.natalYogas, try NatalYoga.calculate(chart: natalOutput.natal))
         let yogaSummary = NatalYoga.summary(natalOutput.natalYogas)
         XCTAssertFalse(yogaSummary.isEmpty)

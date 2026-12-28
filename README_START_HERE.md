@@ -5,6 +5,22 @@ ugrađeni Swiss Ephemeris C 2.10.03**. Za računanje na iPhoneu nije potreban Ma
 Python, internet ni vanjski server. Xcode na Macu potreban je za kompilaciju,
 simulator i instaliranje razvojne aplikacije.
 
+## Godišnje i mjesečne daše
+
+U **Varshaphali** otvori **Godišnje daše · Pātyāṃśa**. U **Māsa Praveši** odaberi
+mjesec, zatim potraži **Mjesečne daše · Pātyāṃśa**. Dodirni redak za podrazdoblja.
+Oznaka „na datum pregleda” prati odabrani trenutak. Natalna Vimšottari ostaje
+u kartici za daše. [Način izračuna i provjere](docs/PATYAMSA.md).
+
+Ovo je cjelovit projekt s prikazom Bhāva Chalit. Raspakiraj ga u zasebnu mapu
+i otvori `Jyotish.xcodeproj`. Za nadogradnju na istom uređaju zadrži svoj
+postojeći Team i Bundle Identifier. Nemoj brisati instaliranu aplikaciju
+ni postojeći projekt.
+
+## Rāśi i Bhāva Chalit
+
+Na natalnoj D1, u Varshaphali i u Māsa Praveši promijeni prikaz iznad karte. Podaci uz planet usporedno pokazuju kuću po znakovima i kuću po Śrīpatiju. [Upute, izvor i primjer izračuna](docs/BHAVA_CHALIT.md).
+
 ## Jaimini
 
 Na iPhoneu pomaknite gornji red kartica ulijevo do kartice **Jaimini**. Na Macu je

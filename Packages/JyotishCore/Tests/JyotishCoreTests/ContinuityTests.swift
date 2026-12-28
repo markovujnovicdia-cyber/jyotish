@@ -60,7 +60,7 @@ final class ContinuityTests: XCTestCase {
             2073968962.847275, 1789161622.847275, 1769175142.847275, 1755857762.597275, 1754104087.772275
         ], accuracy: 1)
 
-        let mudda = solar.muddaDasha
+        let mudda = try Dasha.historicalMudda(natal: natal, annual: solar)
         XCTAssertEqual(mudda.map(\.lord), [
             "Mjesec", "Mars", "Rahu", "Jupiter", "Saturn", "Merkur", "Ketu", "Venera", "Sunce", "Mjesec"
         ])

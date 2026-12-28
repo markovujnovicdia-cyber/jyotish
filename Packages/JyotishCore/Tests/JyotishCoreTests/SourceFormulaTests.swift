@@ -5,7 +5,7 @@ final class SourceFormulaTests: XCTestCase {
     func testWrappedArcIncludesBothEndpointsOnly() {
         let positions = ["Sunce": PlanetPosition(name:"Sunce", longitude:350, speed:1),
                          "Mjesec": PlanetPosition(name:"Mjesec", longitude:10, speed:13)]
-        for asc in [350.0.nextDown, 350, 350.0.nextUp, 0, 10.0.nextDown, 10, 10.0.nextUp] {
+        for asc in [(350.0).nextDown, 350, (350.0).nextUp, 0, (10.0).nextDown, 10, (10.0).nextUp] {
             let chart = Chart(julianDay:2451545, ascendantLongitude:asc, positions:positions)
             let context = SahamaChartContext(chart:chart, isDay:true, houseCusps:[])
             let row = SahamaCalculator.calculate(id:"Punya", context:context)

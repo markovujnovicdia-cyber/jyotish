@@ -20,7 +20,7 @@ final class AnnualTests: XCTestCase {
         }
     }
 
-    func testAnnualReferenceAndMuddaCoverWholeSolarYear() throws {
+    func testAnnualReferenceAndPatyamsaCoverWholeSolarYear() throws {
         let birth = try date("1985-11-04T00:15:00Z")
         let annual = try Annual.calculate(birthDate: birth, latitude: 45.45, longitude: 16.3667, year: 2026)
         XCTAssertEqual(annual.chart.ascendantSign, 9) // Jarac, unchanged Python fixture.
@@ -29,9 +29,9 @@ final class AnnualTests: XCTestCase {
         XCTAssertEqual(annual.lifeYear, 42)
         XCTAssertEqual(annual.relations.count, 21)
         XCTAssertEqual(annual.varsheshwara.candidates.count, 5)
-        XCTAssertEqual(annual.muddaDasha.first?.start, annual.returnDate)
-        XCTAssertEqual(annual.muddaDasha.last?.end, annual.nextReturnDate)
-        for (a, b) in zip(annual.muddaDasha, annual.muddaDasha.dropFirst()) { XCTAssertEqual(a.end, b.start) }
+        XCTAssertEqual(annual.patyamsa.periods.first?.start, annual.returnDate)
+        XCTAssertEqual(annual.patyamsa.periods.last?.end, annual.nextReturnDate)
+        for (a, b) in zip(annual.patyamsa.periods, annual.patyamsa.periods.dropFirst()) { XCTAssertEqual(a.end, b.start) }
         let natal = try Ephemeris.chart(date: birth, latitude: 45.45, longitude: 16.3667)
         let longitude = try Ephemeris.sunLongitude(julianDay: annual.chart.julianDay)
         XCTAssertLessThan(abs(Astro.signedDifference(longitude - natal.positions["Sunce"]!.longitude)), 1e-6)
@@ -45,6 +45,9 @@ final class AnnualTests: XCTestCase {
         let months = try Annual.masa(natalSunLongitude: sun, annualJulianDay: annual.chart.julianDay, latitude: 45.45, longitude: 16.3667)
         XCTAssertEqual(months.count, 12)
         XCTAssertEqual(months.first?.returnDate, annual.returnDate)
+        let last = try XCTUnwrap(months.last)
+        XCTAssertEqual(last.nextReturnDate.timeIntervalSince(annual.nextReturnDate), 0, accuracy: 0.001)
+        XCTAssertEqual(last.patyamsa.periods.last?.end, last.nextReturnDate)
         for (index, month) in months.enumerated() {
             XCTAssertEqual(month.monthNumber, index + 1)
             let result = try Ephemeris.sunLongitude(julianDay: month.chart.julianDay)

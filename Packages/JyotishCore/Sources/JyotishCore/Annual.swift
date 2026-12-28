@@ -29,9 +29,7 @@ public struct AnnualResult: Sendable {
     public let isDay: Bool
     public let latitude: Double
     public let longitude: Double
-    public let lunarTimeFraction: Double
-    public let muddaDasha: [DashaPeriod]
-    public let natalMoonLongitude: Double
+    public let patyamsa: PatyamsaDasha
     public let lunarNodeConvention: LunarNodeConvention
     public let timeConvention: EphemerisTimeConvention
     public let arudhaSign: Int
@@ -48,6 +46,8 @@ public struct MasaResult: Sendable, Identifiable {
     public var id: Int { monthNumber }
     /// Exact UTC return instant. Python truncated this display value to a minute.
     public let returnDate: Date
+    public let nextReturnDate: Date
+    public let patyamsa: PatyamsaDasha
     public let chart: Chart
     /// These require annual context; legacy callers with no context get nil.
     public let munthaLongitude: Double?
@@ -153,7 +153,7 @@ public enum Annual {
             throw AnnualError.invalidInput("Godina Varshaphale mora biti nakon godine rođenja.")
         }
         let natal = try Ephemeris.chart(date: birthDate, latitude: latitude, longitude: longitude, nodeConvention: nodeConvention, timeConvention: timeConvention)
-        guard let sun = natal.positions["Sunce"], let moon = natal.positions["Mjesec"] else { throw AnnualError.missingPlanet("Sunce/Mjesec") }
+        guard let sun = natal.positions["Sunce"] else { throw AnnualError.missingPlanet("Sunce") }
         let jd = try solarReturn(natalSunLongitude: sun.longitude, targetYear: year, birthMonth: month, birthDay: day, timeConvention: timeConvention)
         let nextJD = try solarReturn(natalSunLongitude: sun.longitude, targetYear: year + 1, birthMonth: month, birthDay: day, timeConvention: timeConvention)
         let start = Ephemeris.date(julianDay: jd)
@@ -165,14 +165,12 @@ public enum Annual {
         let isDay = try Ephemeris.isDaytime(julianDay: jd, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
         let arudha = try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions)
         let gulika = optionalGulika(timeZone: birthTimeZone, julianDay: jd, date: start, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
-        let fraction = try Dasha.lunarTimeFraction(chart: natal)
         return AnnualResult(timeZone: birthTimeZone,
             year: year, returnDate: start, nextReturnDate: end, completedYears: age,
             chart: chart, natalAscendantLongitude: natal.ascendantLongitude,
             munthaLongitude: annualMuntha, munthaSignIndex: munthaSign, isDay: isDay,
             latitude: latitude, longitude: longitude,
-            lunarTimeFraction: fraction, muddaDasha: try Dasha.mudda(natalMoonLongitude: moon.longitude, completedYears: age, start: start, end: end, elapsedFraction: fraction),
-            natalMoonLongitude: moon.longitude,
+            patyamsa: try PatyamsaDasha(chart: chart, start: start, end: end),
             lunarNodeConvention: nodeConvention, timeConvention: timeConvention,
             arudhaSign: arudha, gulika: gulika.result, gulikaError: gulika.error,
             relations: try Tajika.relations(positions: chart.positions),
@@ -221,9 +219,29 @@ public enum Annual {
         }
         let entries = try monthlyJulianDays(natalSunLongitude: natalSunLongitude,
                                             annualJulianDay: annualJulianDay, timeConvention: timeConvention)
+        // The last month ends at the next annual return. Reuse that exact
+        // instant when available, even across a leap year or DST transition.
+        let yearEnd: Date
+        if let annualContext {
+            yearEnd = annualContext.nextReturnDate
+        } else {
+            let nextJD = try findSolarLongitude(targetLongitude: Astro.normalize(natalSunLongitude),
+                guess: annualJulianDay + 365.25, initialWindow: 4, timeConvention: timeConvention)
+            yearEnd = Ephemeris.date(julianDay: nextJD)
+        }
+        var dates = entries.map { Ephemeris.date(julianDay: $0) }
+        if let annualContext { dates[0] = annualContext.returnDate }
+        dates.append(yearEnd)
         return try entries.enumerated().map { index, jd in
-            let date = Ephemeris.date(julianDay: jd)
-            let chart = try Ephemeris.chart(date: date, latitude: latitude, longitude: longitude, nodeConvention: nodeConvention, timeConvention: timeConvention)
+            try Task.checkCancellation()
+            let date = dates[index], end = dates[index + 1]
+            let chart: Chart
+            if index == 0, let annualContext {
+                chart = annualContext.chart
+            } else {
+                chart = try Ephemeris.chart(date: date, latitude: latitude, longitude: longitude,
+                                            nodeConvention: nodeConvention, timeConvention: timeConvention)
+            }
             let gulika = optionalGulika(timeZone: annualContext?.timeZone ?? BirthMoment.utc, julianDay: jd, date: date, latitude: latitude, longitude: longitude, timeConvention: timeConvention)
             let monthlyMuntha: Double?
             let monthlyLord: VarsheshwaraResult?
@@ -241,7 +259,8 @@ public enum Annual {
                 monthlyLord = nil
             }
             return MasaResult(
-                monthNumber: index + 1, returnDate: date, chart: chart,
+                monthNumber: index + 1, returnDate: date, nextReturnDate: end,
+                patyamsa: try PatyamsaDasha(chart: chart, start: date, end: end), chart: chart,
                 munthaLongitude: monthlyMuntha, monthLord: monthlyLord,
                 arudhaSign: try SpecialPoints.arudha(houseSign: chart.ascendantSign, positions: chart.positions),
                 gulika: gulika.result, gulikaError: gulika.error
