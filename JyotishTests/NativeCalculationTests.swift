@@ -5,6 +5,7 @@ import JyotishCore
 #if targetEnvironment(macCatalyst)
 import CoreGraphics
 import SwiftUI
+import UIKit
 
 final class MacChartRenderingTests: XCTestCase {
     @MainActor
@@ -43,8 +44,17 @@ final class MacChartRenderingTests: XCTestCase {
                     falling[y + half - 1 - x] += 1
                 }
             }
-            XCTAssertGreaterThan(rising.max() ?? 0, 220, "Missing chart diagonal at \(width) pt")
-            XCTAssertGreaterThan(falling.max() ?? 0, 220, "Missing chart diagonal at \(width) pt")
+            let first = rising.max() ?? 0
+            let second = falling.max() ?? 0
+            print("Chart at \(width) pt: \(gray.width) × \(gray.height), diagonals \(first), \(second)")
+            if let image = gray.makeImage() {
+                let picture = XCTAttachment(image: UIImage(cgImage: image))
+                picture.name = "Karta – Mac \(Int(width))"
+                picture.lifetime = .keepAlways
+                add(picture)
+            }
+            XCTAssertGreaterThan(first, 220, "Missing chart diagonal at \(width) pt")
+            XCTAssertGreaterThan(second, 220, "Missing chart diagonal at \(width) pt")
         }
     }
 }

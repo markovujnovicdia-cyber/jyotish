@@ -959,28 +959,37 @@ private struct NorthIndianChart: View {
             return (shortNames[name] ?? name) + (position.isRetrograde ? "ᴿ" : "")
         }.joined(separator: " ")
     }
-    var body: some View {
-        GeometryReader { geometry in
-            let side = min(geometry.size.width, geometry.size.height)
-            ZStack {
-                NorthIndianChartFrame().stroke(AppPalette.outline, lineWidth: 2)
-                ForEach(0..<12, id: \.self) { index in
-                    VStack(spacing: 2) {
-                        Text(String(bhavas == nil ? (ascendantSign + index) % 12 + 1 : index + 1))
-                            .font(.system(size: max(14, side * 0.036), weight: .semibold))
-                        Text(names(in: index + 1))
-                            .font(.system(size: max(14, side * 0.044), weight: .bold))
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.95)
-                            .lineLimit(3)
-                    }
-                    .frame(width: side * 0.20, height: side * 0.16)
-                    .position(x: side * centers[index].x, y: side * centers[index].y)
+    private func drawing(side: CGFloat) -> some View {
+        ZStack {
+            NorthIndianChartFrame().stroke(AppPalette.outline, lineWidth: 2)
+            ForEach(0..<12, id: \.self) { index in
+                VStack(spacing: 2) {
+                    Text(String(bhavas == nil ? (ascendantSign + index) % 12 + 1 : index + 1))
+                        .font(.system(size: max(14, side * 0.036), weight: .semibold))
+                    Text(names(in: index + 1))
+                        .font(.system(size: max(14, side * 0.044), weight: .bold))
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.95)
+                        .lineLimit(3)
                 }
+                .frame(width: side * 0.20, height: side * 0.16)
+                .position(x: side * centers[index].x, y: side * centers[index].y)
             }
         }
-        .aspectRatio(1, contentMode: .fit)
-        .frame(width: sideLength, height: sideLength)
+        .frame(width: side, height: side)
+    }
+
+    var body: some View {
+        Group {
+            if let sideLength {
+                drawing(side: sideLength)
+            } else {
+                GeometryReader { geometry in
+                    drawing(side: min(geometry.size.width, geometry.size.height))
+                }
+                .aspectRatio(1, contentMode: .fit)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Sjevernoindijska \(bhavas == nil ? varga.label : "Bhāva Chalit") karta. Lagna \(Astro.signs[ascendantSign]). Položaji su navedeni u tablici.")
         if let bhavas {
