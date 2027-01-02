@@ -746,6 +746,28 @@ struct ChartDataView: View {
             .accessibilityLabel((bhava ? "Kuća po Śrīpatiju " : "Kuća po znaku ") + label)
     }
 
+    @ViewBuilder private func nakshatraDetails(_ longitude: Double) -> some View {
+        if varga == .d1,
+           let nak = try? Nakshatra.at(longitude: longitude),
+           let sign = try? Varga.d9.signIndex(longitude: longitude) {
+            let nakshatra = Text("\(nak.name) · pada \(nak.pada) · vladar \(nak.lord)")
+            let navamsha = Text("Navamša (D9) · \(Astro.signs[sign])")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    nakshatra
+                    navamsha
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    nakshatra
+                    navamsha
+                }
+            }
+            .font(.subheadline)
+            .foregroundStyle(AppPalette.secondaryText)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func planetTable(ascendantSign: Int) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if !includesLagnaInList {
@@ -773,11 +795,8 @@ struct ChartDataView: View {
                         houseValue("1", bhava: false)
                         if layout != nil { houseValue("1", bhava: true) }
                     }
-                    if varga == .d1, let nak = try? Nakshatra.at(longitude: chart.ascendantLongitude) {
-                        Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
-                            .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                            .gridCellColumns(columnCount)
-                    }
+                    nakshatraDetails(chart.ascendantLongitude)
+                        .gridCellColumns(columnCount)
                 }
                 ForEach(Astro.planetOrder, id: \.self) { name in
                     if let position = chart.positions[name], let sign = try? varga.signIndex(longitude: position.longitude) {
@@ -790,11 +809,8 @@ struct ChartDataView: View {
                                 houseValue(bhavaLabel(position.longitude, layout), bhava: true)
                             }
                         }
-                        if varga == .d1, let nak = try? Nakshatra.at(longitude: position.longitude) {
-                            Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
-                                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                                .gridCellColumns(columnCount)
-                        }
+                        nakshatraDetails(position.longitude)
+                            .gridCellColumns(columnCount)
                     }
                 }
             }
@@ -813,10 +829,7 @@ struct ChartDataView: View {
                 }
                 Text("\(chart.ascendantLongitude.truncatingRemainder(dividingBy: 30), specifier: "%.5f")° · kuća 1")
                     .font(.body).monospacedDigit()
-                if varga == .d1, let nak = try? Nakshatra.at(longitude: chart.ascendantLongitude) {
-                    Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
-                        .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                }
+                nakshatraDetails(chart.ascendantLongitude)
             }
             .accessibilityElement(children: .combine)
         } else {
@@ -847,10 +860,7 @@ struct ChartDataView: View {
                         } else {
                             Text("Kuća \(bySign)").font(.subheadline)
                         }
-                        if let nak = try? Nakshatra.at(longitude: position.longitude) {
-                            Text("\(nak.name) · pada \(nak.pada) · \(nak.lord)")
-                                .font(.subheadline).foregroundStyle(AppPalette.secondaryText)
-                        }
+                        nakshatraDetails(position.longitude)
                     } else {
                         Text("Kuća \(Astro.house(sign: sign, ascendantSign: ascendantSign)) · natalna dužina \(position.longitude, specifier: "%.5f")°")
                             .font(.subheadline).monospacedDigit().foregroundStyle(AppPalette.secondaryText)

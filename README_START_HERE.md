@@ -5,6 +5,12 @@ ugrađeni Swiss Ephemeris C 2.10.03**. Za računanje na iPhoneu nije potreban Ma
 Python, internet ni vanjski server. Xcode na Macu potreban je za kompilaciju,
 simulator i instaliranje razvojne aplikacije.
 
+## Navamša u popisu planeta
+
+U natalnoj karti D1, Varshaphali i Māsa Praveši uz nakšatru, padu i vladara
+prikazuje se znak navamše (D9) za svaki planet i Lagnu. Znak se računa iz
+položaja u odabranoj karti. Ostaje isti pri prelasku s Rāśija na Bhāva Chalit.
+
 ## Godišnje i mjesečne daše
 
 U **Varshaphali** otvori **Godišnje daše · Pātyāṃśa**. U **Māsa Praveši** odaberi

@@ -156,6 +156,7 @@ final class OfflineFlowTests: XCTestCase {
         save.tap()
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "natal-results")
             .firstMatch.waitForExistence(timeout: 30))
+        assertMoonDetails("Swati · pada 4 · vladar Rahu", navamsha: "Ribe", in: app)
         let sb = app.descendants(matching: .any).matching(identifier: "natal-shadbala").firstMatch
         revealResult(sb, in: app)
         XCTAssertFalse(app.staticTexts["Uchcha Bala · natalna D1 · 0–60 virupa"].exists)
@@ -163,6 +164,7 @@ final class OfflineFlowTests: XCTestCase {
         XCTAssertEqual(sb.label, "SB · Shadbala · natalna D1")
 
         revealScreen("annual", in: app)
+        assertMoonDetails("Rohini · pada 2 · vladar Mjesec", navamsha: "Bik", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-planet-strength").firstMatch, in: app)
         assertTajikaReport("annual-tajika-aspects", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "annual-patyamsa").firstMatch, in: app)
@@ -170,11 +172,20 @@ final class OfflineFlowTests: XCTestCase {
         assertNoModelOrQuestionHouseSelector(in: app)
 
         revealScreen("masa", in: app)
+        assertMoonDetails("Ashlesha · pada 1 · vladar Merkur", navamsha: "Strijelac", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "monthly-planet-strength").firstMatch, in: app)
         assertTajikaReport("monthly-tajika-aspects", in: app)
         revealResult(app.descendants(matching: .any).matching(identifier: "monthly-patyamsa").firstMatch, in: app)
         XCTAssertFalse(app.staticTexts["Mudda daše"].exists)
         assertNoModelOrQuestionHouseSelector(in: app)
+    }
+
+    private func assertMoonDetails(_ nakshatra: String, navamsha: String, in app: XCUIApplication) {
+        let row = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label CONTAINS %@ AND label CONTAINS %@ AND label CONTAINS %@",
+            "Mjesec", nakshatra, "Navamša (D9) · " + navamsha
+        )).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "Mjesec · \(nakshatra) · D9 \(navamsha)")
     }
 
     private func assertTajikaReport(_ id: String, in app: XCUIApplication) {
