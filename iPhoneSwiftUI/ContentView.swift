@@ -761,7 +761,6 @@ struct ChartDataView: View {
             Text("\(nak.name) · pada \(nak.pada) · vladar \(nak.lord)\nNavamša (D9) · \(Astro.signs[sign])")
                 .font(.subheadline)
                 .foregroundStyle(AppPalette.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -794,7 +793,6 @@ struct ChartDataView: View {
                     }
                     nakshatraDetails(chart.ascendantLongitude)
                         .gridCellColumns(columnCount)
-                        .gridCellUnsizedAxes(.horizontal)
                 }
                 ForEach(Astro.planetOrder, id: \.self) { name in
                     if let position = chart.positions[name], let sign = try? varga.signIndex(longitude: position.longitude) {
@@ -809,7 +807,6 @@ struct ChartDataView: View {
                         }
                         nakshatraDetails(position.longitude)
                             .gridCellColumns(columnCount)
-                            .gridCellUnsizedAxes(.horizontal)
                     }
                 }
             }
@@ -961,10 +958,7 @@ private struct NorthIndianChart: View {
     }
     private func drawing(side: CGFloat) -> some View {
         ZStack {
-            NorthIndianChartFrame()
-                .path(in: CGRect(x: 0, y: 0, width: side, height: side))
-                .stroke(Color.primary.opacity(0.75), lineWidth: 2)
-                .frame(width: side, height: side)
+            NorthIndianChartFrame().stroke(AppPalette.outline, lineWidth: 2)
             ForEach(0..<12, id: \.self) { index in
                 VStack(spacing: 2) {
                     Text(String(bhavas == nil ? (ascendantSign + index) % 12 + 1 : index + 1))
