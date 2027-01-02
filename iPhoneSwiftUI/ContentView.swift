@@ -663,6 +663,7 @@ private struct PlanetStrengthCard: View {
 
 struct ChartDataView: View {
     @Environment(\.monitorLayout) private var wide
+    @Environment(\.workspaceSize) private var workspaceSize
     let chart: Chart
     var varga: Varga = .d1
     let includesLagnaInList: Bool
@@ -704,17 +705,24 @@ struct ChartDataView: View {
                 }
             }
             if let ascendantSign {
-                MonitorColumns {
+                if wide {
+                    // Reserve the drawing before the grid measures its longest planet row.
+                    let side = min(420, (workspaceSize.width * 0.4).rounded(.down))
+                    HStack(alignment: .top, spacing: 20) {
+                        VStack {
+                            NorthIndianChart(chart: chart, varga: varga, ascendantSign: ascendantSign,
+                                             bhavas: selectedBhavas, sideLength: side)
+                        }
+                        .frame(width: side)
+                        planetTable(ascendantSign: ascendantSign)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                } else {
                     NorthIndianChart(chart: chart, varga: varga, ascendantSign: ascendantSign, bhavas: selectedBhavas)
                         .frame(maxWidth: 420)
                         .frame(maxWidth: .infinity)
-                } right: {
                     VStack(alignment: .leading, spacing: 8) {
-                        if wide {
-                            planetTable(ascendantSign: ascendantSign)
-                        } else {
-                            planetDetails(ascendantSign: ascendantSign)
-                        }
+                        planetDetails(ascendantSign: ascendantSign)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -750,21 +758,10 @@ struct ChartDataView: View {
         if varga == .d1,
            let nak = try? Nakshatra.at(longitude: longitude),
            let sign = try? Varga.d9.signIndex(longitude: longitude) {
-            let nakshatra = Text("\(nak.name) · pada \(nak.pada) · vladar \(nak.lord)")
-            let navamsha = Text("Navamša (D9) · \(Astro.signs[sign])")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) {
-                    nakshatra
-                    navamsha
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    nakshatra
-                    navamsha
-                }
-            }
-            .font(.subheadline)
-            .foregroundStyle(AppPalette.secondaryText)
-            .fixedSize(horizontal: false, vertical: true)
+            Text("\(nak.name) · pada \(nak.pada) · vladar \(nak.lord)\nNavamša (D9) · \(Astro.signs[sign])")
+                .font(.subheadline)
+                .foregroundStyle(AppPalette.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -797,6 +794,7 @@ struct ChartDataView: View {
                     }
                     nakshatraDetails(chart.ascendantLongitude)
                         .gridCellColumns(columnCount)
+                        .gridCellUnsizedAxes(.horizontal)
                 }
                 ForEach(Astro.planetOrder, id: \.self) { name in
                     if let position = chart.positions[name], let sign = try? varga.signIndex(longitude: position.longitude) {
@@ -811,6 +809,7 @@ struct ChartDataView: View {
                         }
                         nakshatraDetails(position.longitude)
                             .gridCellColumns(columnCount)
+                            .gridCellUnsizedAxes(.horizontal)
                     }
                 }
             }
@@ -940,6 +939,7 @@ private struct NorthIndianChart: View {
     let varga: Varga
     let ascendantSign: Int
     let bhavas: BhavaChalit?
+    var sideLength: CGFloat? = nil
     private let centers: [CGPoint] = [
         CGPoint(x: 0.50, y: 0.25), CGPoint(x: 0.25, y: 0.085), CGPoint(x: 0.085, y: 0.25),
         CGPoint(x: 0.25, y: 0.50), CGPoint(x: 0.085, y: 0.75), CGPoint(x: 0.25, y: 0.915),
@@ -980,6 +980,7 @@ private struct NorthIndianChart: View {
             }
         }
         .aspectRatio(1, contentMode: .fit)
+        .frame(width: sideLength, height: sideLength)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Sjevernoindijska \(bhavas == nil ? varga.label : "Bhāva Chalit") karta. Lagna \(Astro.signs[ascendantSign]). Položaji su navedeni u tablici.")
         if let bhavas {
