@@ -672,7 +672,7 @@ struct ChartDataView: View {
     @AppStorage("chart.d1.showBhavas") private var showBhavas = false
     private var layout: BhavaChalit? { varga == .d1 ? report?.layout : nil }
     private var selectedBhavas: BhavaChalit? { showBhavas ? layout : nil }
-    private var columnCount: Int { varga != .d1 ? 3 : (layout == nil ? 4 : 5) }
+    private var columnCount: Int { varga != .d1 ? 3 : (layout == nil ? 5 : 6) }
 
     init(chart: Chart, varga: Varga = .d1, includesLagnaInList: Bool = false,
          report: BhavaReport? = nil, muntha: Double? = nil) {
@@ -754,13 +754,21 @@ struct ChartDataView: View {
             .accessibilityLabel((bhava ? "Kuća po Śrīpatiju " : "Kuća po znaku ") + label)
     }
 
+    private func navamsha(_ longitude: Double) -> String {
+        guard let sign = try? Varga.d9.signIndex(longitude: longitude) else { return "—" }
+        return Astro.signs[sign]
+    }
+
     @ViewBuilder private func nakshatraDetails(_ longitude: Double) -> some View {
-        if varga == .d1,
-           let nak = try? Nakshatra.at(longitude: longitude),
-           let sign = try? Varga.d9.signIndex(longitude: longitude) {
-            Text("\(nak.name) · pada \(nak.pada) · vladar \(nak.lord)\nNavamša (D9) · \(Astro.signs[sign])")
+        if varga == .d1, let nak = try? Nakshatra.at(longitude: longitude) {
+            Text("\(nak.name) · pada \(nak.pada) · vladar \(nak.lord)")
                 .font(.subheadline)
                 .foregroundStyle(AppPalette.secondaryText)
+            if !wide {
+                Text("Navamša (D9) · \(navamsha(longitude))")
+                    .font(.subheadline)
+                    .foregroundStyle(AppPalette.secondaryText)
+            }
         }
     }
 
@@ -773,7 +781,10 @@ struct ChartDataView: View {
                 GridRow {
                     Text(includesLagnaInList ? "Točka" : "Planet")
                     Text("Znak")
-                    if varga == .d1 { Text("Stupanj") }
+                    if varga == .d1 {
+                        Text("Stupanj")
+                        Text("Navamša (D9)")
+                    }
                     if layout != nil {
                         Text("Rāśi")
                         Text("Bhāva")
@@ -788,6 +799,7 @@ struct ChartDataView: View {
                         Text(Astro.signs[ascendantSign])
                         Text("\(chart.ascendantLongitude.truncatingRemainder(dividingBy: 30), specifier: "%.2f")°")
                             .monospacedDigit()
+                        Text(navamsha(chart.ascendantLongitude))
                         houseValue("1", bhava: false)
                         if layout != nil { houseValue("1", bhava: true) }
                     }
@@ -799,7 +811,10 @@ struct ChartDataView: View {
                         GridRow {
                             Text(name + (position.isRetrograde ? " ᴿ" : "")).fontWeight(.medium)
                             Text(Astro.signs[sign])
-                            if varga == .d1 { Text("\(position.degree, specifier: "%.2f")°").monospacedDigit() }
+                            if varga == .d1 {
+                                Text("\(position.degree, specifier: "%.2f")°").monospacedDigit()
+                                Text(navamsha(position.longitude))
+                            }
                             houseValue(String(Astro.house(sign: sign, ascendantSign: ascendantSign)), bhava: false)
                             if let layout {
                                 houseValue(bhavaLabel(position.longitude, layout), bhava: true)
