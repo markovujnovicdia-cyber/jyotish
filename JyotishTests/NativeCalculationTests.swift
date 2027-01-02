@@ -11,30 +11,32 @@ final class MacChartRenderingTests: XCTestCase {
     func testWidePlanetTableKeepsChartVisible() throws {
         let chart = try Ephemeris.chart(date: Date(timeIntervalSince1970: 946_728_000),
                                         latitude: 45.44, longitude: 16.28)
-        let houses = try BhavaChalit(chart: chart, latitude: 45.44, longitude: 16.28)
         for width in [CGFloat(820), 1180] {
-            let view = ChartDataView(chart: chart, includesLagnaInList: true, report: .calculated(houses))
+            // Omit the system segmented control, which ImageRenderer cannot render.
+            let view = ChartDataView(chart: chart, includesLagnaInList: true)
                 .environment(\.monitorLayout, true)
                 .environment(\.workspaceSize, CGSize(width: width, height: 800))
                 .environment(\.colorScheme, .light)
                 .padding(20)
                 .frame(width: width)
                 .background(Color.white)
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 1
-            let image = try XCTUnwrap(renderer.cgImage)
-            let gray = try XCTUnwrap(CGContext(data: nil, width: image.width, height: image.height,
-                bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceGray(),
-                bitmapInfo: CGImageAlphaInfo.none.rawValue))
-            gray.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            // Use a CPU bitmap on the headless Mac runner, which has no Metal device.
+            var bitmap: CGContext?
+            ImageRenderer(content: view).render { size, draw in
+                bitmap = CGContext(data: nil, width: Int(size.width.rounded(.up)),
+                    height: Int(size.height.rounded(.up)), bitsPerComponent: 8, bytesPerRow: 0,
+                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+                if let bitmap { draw(bitmap) }
+            }
+            let gray = try XCTUnwrap(bitmap)
             let pixels = try XCTUnwrap(gray.data).assumingMemoryBound(to: UInt8.self)
 
             // Both diagonals of the chart must actually be drawn to the left of the table.
             // Count dark pixels on each 45° line independently of the card's vertical offset.
-            let half = image.width / 2
-            var rising = [Int](repeating: 0, count: half + image.height)
+            let half = gray.width / 2
+            var rising = [Int](repeating: 0, count: half + gray.height)
             var falling = rising
-            for y in 0..<image.height {
+            for y in 0..<gray.height {
                 let row = y * gray.bytesPerRow
                 for x in 0..<half where pixels[row + x] < 160 {
                     rising[y + x] += 1
