@@ -30,6 +30,7 @@ final class MacChartRenderingTests: XCTestCase {
                 if let bitmap { draw(bitmap) }
             }
             let gray = try XCTUnwrap(bitmap)
+            gray.flush()
             let pixels = try XCTUnwrap(gray.data).assumingMemoryBound(to: UInt8.self)
 
             // Both diagonals of the chart must actually be drawn to the left of the table.
@@ -47,6 +48,21 @@ final class MacChartRenderingTests: XCTestCase {
             let first = rising.max() ?? 0
             let second = falling.max() ?? 0
             print("Chart at \(width) pt: \(gray.width) × \(gray.height), diagonals \(first), \(second)")
+            if min(first, second) <= 220 {
+                // Include a small contrast map of the fixed test profile in headless CI logs.
+                for y in stride(from: 0, to: gray.height - 11, by: 12) {
+                    var line = ""
+                    for x in stride(from: 0, to: gray.width - 7, by: 8) {
+                        var darkest: UInt8 = 255
+                        for row in y..<(y + 12) {
+                            let offset = row * gray.bytesPerRow + x
+                            for index in offset..<(offset + 8) { darkest = min(darkest, pixels[index]) }
+                        }
+                        line += darkest < 160 ? "#" : darkest < 210 ? "+" : darkest < 240 ? "." : " "
+                    }
+                    print("Layout |\(line)|")
+                }
+            }
             if let image = gray.makeImage() {
                 let picture = XCTAttachment(image: UIImage(cgImage: image))
                 picture.name = "Karta – Mac \(Int(width))"
